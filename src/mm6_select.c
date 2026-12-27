@@ -701,7 +701,12 @@ static int which_game(const uint8_t *d, size_t n)       /* 1-5, 0 none of them *
 {
     const uint32_t h = fnv(d, n);
     for (int g = 1; g <= GAMES; ++g) if (k_sel_games[g - 1].size == (uint32_t)n && k_sel_games[g - 1].fnv == h) return g;
-    return mm6_crossover_is_mm4(d, n) ? 4 : 0;           /* (its other revision) */
+    if (mm6_crossover_is_mm4(d, n)) return 4;            /* (its other revision) */
+    /* The same game under another file header (old tools wrote their name into it, or other flags): all that is read is what follows the header.
+     * MM1 and MM2 have no picture data of their own, so that is the program alone. */
+    static const struct { uint32_t size, fnv; } k_data[2] = {{131072, 0xA4E4DC08u}, {262144, 0xD2973A69u}};
+    for (int g = 1; g <= 2; ++g) if (n == 16 + k_data[g - 1].size && !memcmp(d, "NES\x1a", 4) && d[4] == k_data[g - 1].size >> 14 && fnv(d + 16, n - 16) == k_data[g - 1].fnv) return g;
+    return 0;
 }
 int mm6_select_add_rom(const char *path, int game)
 {

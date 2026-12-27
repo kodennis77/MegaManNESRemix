@@ -1,0 +1,29 @@
+/* Mega Man 7 (SNES, USA) for the crossover (mm6_crossover7.c): the player's own ROM and its stages' blocks, and what is ours of a stage: its
+ * route and its NES colours. mm6_crossover9.c makes the MM6 pages of it. */
+#ifndef MM6_CROSSOVER7_H
+#define MM6_CROSSOVER7_H
+#include <stdint.h>
+
+/* --mm7-rom FILE: Mega Man 7 (USA), with or without a copier header, checked by FNV; 0 when it is not */
+int mm6_crossover_set_mm7_rom(const char *path);
+int mm6_crossover_has_mm7(void);
+
+/* One of our stages, MM6X_MM7_FIRST + i */
+enum { MM7_ZONES = 3 };                                  /* parts of a stage with colours of their own */
+typedef struct {
+    uint8_t stage;                                      /* MM7's number of it */
+    struct { uint8_t page, zone; } run[6];              /* zone from page on, in page order (after the last: page 0) */
+    uint8_t back[MM7_ZONES];                            /* the colour shared by all four palettes: the sky, or black */
+    uint8_t pal[MM7_ZONES][4][3];
+} Mm7Look;
+const Mm7Look *mm6x7_look(int i);
+int mm6x7_zone(const Mm7Look *l, int page);
+
+/* A stage's data, by MM7's stage number; everything returns 0 when it is outside the ROM or the map */
+int mm6x7_open(int stage);                              /* unpacks its tiles and palette for the calls below */
+int mm6x7_room(int gx, int gy, uint16_t block[16][16]); /* the front map's room at (gx, gy) */
+int mm6x7_attr(unsigned block);                         /* the block's collision: MM7_* */
+int mm6x7_block(unsigned block, uint8_t px[256]);       /* its 16 x 16 pixels: palette << 4 | colour, 0 transparent */
+const uint8_t *mm6x7_rgb(void);                         /* the 128 colours, 3 bytes each */
+enum { MM7_AIR = 0x00, MM7_LADDER = 0x0E, MM7_LTOP = 0x0F, MM7_HALF = 0x3C /* solid in its upper half */, MM7_WALL = 0x3D, MM7_SPIKE = 0x3F };
+#endif

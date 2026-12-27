@@ -28,6 +28,7 @@
  * the rows of the page the camera is on, and leaves a row the page does not use as it is: the page left behind is
  * still in view while a room change scrolls. */
 #include "mm6_crossover9.h"
+#include "mm6_crossover7.h"   /* [MM7] */
 #include "mm6_net.h"
 #include "mm6_music10.h"   /* [MM10] */
 #include "mm6_crossover.h"
@@ -40,16 +41,20 @@
 #include "mm6_scene10.h"
 #include "mm6_select.h"
 #include "cyc_mod.h"
+#include "cyc_core.h"
 #include "mod_function_hooks.h"
 #include "mod_savestate.h"
 #include "mm6_keep.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 
 #define R(a) cyc_mod_peek((uint16_t)(a))
 #define W(a, v) cyc_mod_poke((uint16_t)(a), (uint8_t)(v))
-#define NST (MM6X_X9_MM10 + MM6X_MM10_STAGES)          /* MM9 0-54, [MM10] 55 up (mm6x_x9_stage) */
+#define NST (MM6X_X9_MM7 + MM6X_MM7_STAGES)            /* [MM7] 113 up: build_stage7 */
+#define MM7 MM6X_X9_MM7
+#define NX9 (MM6X_X9_MM10 + MM6X_MM10_STAGES)          /* MM9 0-54, [MM10] 55 up (mm6x_x9_stage) */
 #define MM10 MM6X_X9_MM10
 #define ROOM_ROWS 14
 #define NPAL 16
@@ -225,6 +230,12 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM10 + 15] = {0x875bf640u, 25, 22, 9, {16, 23}, {5, 12, 17}, {12, 11, 12},
            {{1, 3}, {2, 3}, {3, 3}, {4, 3}, {4, 2}, {4, 1}, {5, 1}, {6, 1}, {7, 1}, {8, 1}, {9, 1}, {10, 1}, {11, 1}, {11, 2}, {10, 3}, {11, 3},
             {11, 4}, {11, 5}, {12, 5}, {13, 5}, {14, 5}, {15, 5}, {16, 5}, {17, 5}, {18, 5}}, .nlink = 1, .link = {{13, 15}}, .col = 6},
+    /* [MM7] Cloud Man: right, up in the first tower (x 7), right, up at x 11, right, up into the building (18, 3), right, up at x 20, out into the
+     * open and right to the boss doors (x 6384 and 6640, rows 8-11). MM7's rooms have 16 rows: the last one is left out. Left out too: the side rooms
+     * (16, 3)-(17, 3) and (19, 1). */
+    [MM7] = {0, 31, 28, 8, {12, 29}, {6, 12, 19, 23}, {9, 12, 12},
+           {{1, 6}, {2, 6}, {3, 6}, {4, 6}, {5, 6}, {6, 6}, {7, 6}, {7, 5}, {8, 5}, {9, 5}, {10, 5}, {11, 5}, {11, 4}, {12, 4}, {13, 4}, {14, 4},
+            {15, 4}, {16, 4}, {17, 4}, {18, 4}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {20, 1}, {21, 1}, {22, 1}, {23, 1}, {24, 1}, {25, 1}, {26, 1}}, 1ull << 24},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -417,7 +428,7 @@ int mm6_crossover_part_wii(int game) { return s_seen[game == 10]; }
  * their files as a whole keep the old ones until then: they are the same, or the game is not complete) */
 void mm6_crossover_forget_wii(int game)
 {
-    const int from = game == 10 ? MM10 : 0, to = game == 10 ? NST : MM10;
+    const int from = game == 10 ? MM10 : 0, to = game == 10 ? NX9 : MM10;
     for (int s = from; s < to; ++s) {
         const int shared = (s > END9 && s < END9 + MM6X_END9_STAGES) || (s > END10 && s < END10 + MM6X_END10_STAGES);
         if (!shared) free(s_file[s]);
@@ -431,7 +442,7 @@ int mm6_crossover_set_mm9_dir(const char *dir)
     static const char *const sub[] = {"", "/02_0000000d", "/game/02_0000000d"};
     int any = 0, all = 1, parts = 0;
     s_given9 = 1;
-    for (int s = 0; s < NST; ++s) {
+    for (int s = 0; s < NX9; ++s) {
         if (!k_route[s].pages || s >= SPECIAL) continue;
         for (unsigned i = 0; i < sizeof sub / sizeof sub[0]; ++i) {
             char path[1024];
@@ -463,7 +474,7 @@ int mm6_crossover_set_mm10_dir(const char *dir)
     static const char *const sub[] = {"", "/02_0000000d", "/game/02_0000000d"};
     int any = 0, all = 1, parts = 0;
     s_given10 = 1;
-    for (int s = MM10; s < NST; ++s) {
+    for (int s = MM10; s < NX9; ++s) {
         if (!k_route[s].pages || s >= MM10 + SPEC10) continue;
         for (unsigned i = 0; i < sizeof sub / sizeof sub[0]; ++i) {
             char path[1024];
@@ -1543,12 +1554,153 @@ static int build_stage(int s)
     }
     return 1;
 }
+/* ---- [MM7] ------------------------------------------------------------------------ */
+/* MM7's blocks (mm6_crossover7.c) in the four palettes of the page's zone: each block takes the one that comes nearest, and each pixel the nearest of
+ * its colours (CIELAB: in RGB the dark greens go to black). The whole stage has some 850 different tiles, so a tile has its BG number only while
+ * it can be seen: every page's CHR has the tiles of the pages before and after it as well, and a tile keeps its number as long as it is in
+ * use without a gap. mm6x9_frame writes the page's into CHR-RAM. */
+enum { TILES7 = 2048 };
+static uint8_t s_chr7[MM6X_MM7_STAGES][M4_MAX_PAGES][0x1000];
+static void lab7(double r, double g, double b, double out[3])
+{
+    double c[3] = {r / 255, g / 255, b / 255}, f[3];
+    for (int i = 0; i < 3; ++i) c[i] = c[i] > .04045 ? pow((c[i] + .055) / 1.055, 2.4) : c[i] / 12.92;
+    const double x[3] = {(.4124 * c[0] + .3576 * c[1] + .1805 * c[2]) / .9505, .2126 * c[0] + .7152 * c[1] + .0722 * c[2], (.0193 * c[0] + .1192 * c[1] + .9505 * c[2]) / 1.089};
+    for (int i = 0; i < 3; ++i) f[i] = x[i] > .008856 ? cbrt(x[i]) : 7.787 * x[i] + 16. / 116;
+    out[0] = 116 * f[1] - 16; out[1] = 500 * (f[0] - f[1]); out[2] = 200 * (f[1] - f[2]);
+}
+/* how far MM7 colour c (0-127) is from NES colour n; past 50 it is just wrong */
+static uint16_t s_far7[128][64];
+static void far7(void)
+{
+    const uint8_t *rgb = mm6x7_rgb();
+    for (int n = 0; n < 64; ++n) {
+        double a[3], b[3];
+        const unsigned v = mm6_select_nes_rgb(n);
+        lab7(v >> 16 & 255, v >> 8 & 255, v & 255, a);
+        for (int c = 0; c < 128; ++c) {
+            lab7(rgb[c * 3], rgb[c * 3 + 1], rgb[c * 3 + 2], b);
+            const double d = (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]);
+            s_far7[c][n] = (uint16_t)(d > 2500 ? 2500 : d);
+        }
+    }
+}
+/* the block's four tiles in the zone's nearest palette, which it returns */
+static int draw7(const Mm7Look *l, int zone, unsigned block, uint8_t tile[4][16])
+{
+    uint8_t px[256], out[256], best[256];
+    int at = 0;
+    long bd = -1;
+    memset(tile, 0, 4 * 16);
+    if (!mm6x7_block(block, px)) return 0;
+    for (int r = 0; r < 4; ++r) {
+        long d = 0;
+        for (int i = 0; i < 256; ++i) {
+            int k = 0, e = px[i] ? s_far7[px[i]][l->back[zone]] : 0;
+            for (int j = 0; px[i] && j < 3; ++j) if (s_far7[px[i]][l->pal[zone][r][j]] < e) { e = s_far7[px[i]][l->pal[zone][r][j]]; k = j + 1; }
+            d += e; out[i] = (uint8_t)k;
+        }
+        if (bd < 0 || d < bd) { bd = d; at = r; memcpy(best, out, sizeof best); }
+    }
+    for (int i = 0; i < 256; ++i) {
+        uint8_t *t = tile[(i >> 7) * 2 + (i >> 3 & 1)] + (i >> 4 & 7);
+        t[0] |= (uint8_t)((best[i] & 1) << (7 - (i & 7))); t[8] |= (uint8_t)((best[i] >> 1) << (7 - (i & 7)));
+    }
+    return at;
+}
+/* the pixels two tiles differ in */
+static int differ7(const uint8_t *a, const uint8_t *b)
+{
+    int n = 0;
+    for (int y = 0; y < 8; ++y) n += bits((unsigned)((a[y] ^ b[y]) | (a[y + 8] ^ b[y + 8])));
+    return n;
+}
+static int build_stage7(int s)
+{
+    static uint8_t tile[TILES7][16];
+    static uint16_t cell[M4_MAX_PAGES][16][16][4];
+    static uint8_t used[M4_MAX_PAGES][TILES7];
+    const Route *r = &k_route[s];
+    const Mm7Look *l = mm6x7_look(s - MM7);
+    if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
+    far7();
+    for (int near = 0; near < 8; ++near) {               /* tiles that differ in so few pixels are one: until 256 numbers are enough */
+        int n = 1, most = 0, full = 0;
+        memset(tile[0], 0, 16); memset(used, 0, sizeof used);
+        for (int p = 0; p < r->pages; ++p) {
+            uint16_t room[16][16];
+            const int zone = mm6x7_zone(l, p);
+            if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
+            for (int y = 0; y < 16; ++y)
+                for (int x = 0; x < 16; ++x) {
+                    const int ry = y < 15 ? y : 14, far_door = x == 0 && p > r->door_page && y >= r->door_row && y < r->door_row + 4;   /* (MM6's door is one cell wide) */
+                    Cell9 *c = &s_cell[s][p][y][x];
+                    uint8_t t[4][16];
+                    memset(c, 0, sizeof *c);
+                    if (far_door) memset(t, 0, sizeof t);
+                    else {
+                        const int a = mm6x7_attr(room[ry][x]);
+                        c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
+                        c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
+                    }
+                    for (int q = 0; q < 4; ++q) {
+                        int i = 0;
+                        while (i < n && (i ? differ7(tile[i], t[q]) > near : memcmp(tile[0], t[q], 16) != 0)) ++i;
+                        if (i == n) { if (n == TILES7) return nofit(s, __LINE__); memcpy(tile[n++], t[q], 16); }
+                        cell[p][y][x][q] = (uint16_t)i; used[p][i] = 1;
+                    }
+                }
+        }
+        static uint8_t id[M4_MAX_PAGES][TILES7];
+        memset(id, 0, sizeof id); memset(s_chr7[s - MM7], 0, sizeof s_chr7[0]);
+        for (int p = 0; p < r->pages; ++p) {
+            uint8_t taken[256] = {1};
+            int count = 1, at = 1;
+            #define SEEN7(p, i) (used[p][i] || ((p) && used[(p) - 1][i]) || ((p) + 1 < r->pages && used[(p) + 1][i]))
+            for (int i = 1; i < n; ++i) if (SEEN7(p, i)) { ++count; if (p && id[p - 1][i]) taken[id[p][i] = id[p - 1][i]] = 1; }
+            if (count > most) most = count;
+            if (count > 256) { full = 1; break; }
+            for (int i = 1; i < n; ++i) {
+                if (!SEEN7(p, i)) continue;
+                if (!id[p][i]) { while (taken[at]) ++at; taken[at] = 1; id[p][i] = (uint8_t)at; }
+                memcpy(s_chr7[s - MM7][p] + id[p][i] * 16, tile[i], 16);
+            }
+            #undef SEEN7
+        }
+        if (getenv("MM6X_LAYOUT")) fprintf(stderr, "[crossover] MM7 stage %d: %d tiles, %d at most on three pages (one when %d pixels differ)\n", l->stage, n, most, near);
+        if (full) continue;
+        for (int p = 0; p < r->pages; ++p) {
+            const int zone = mm6x7_zone(l, p);
+            for (int i = 0; i < 256 * 4; ++i) s_cell[s][p][i >> 6][i >> 2 & 15].tile[i & 3] = id[p][cell[p][i >> 6][i >> 2 & 15][i & 3]];
+            for (int i = 0; i < 16; ++i) s_pal[s][p][i] = i & 3 ? l->pal[zone][i >> 2][(i & 3) - 1] : l->back[zone];
+            memset(s_src[s][p], 0xFF, 16);
+            s_free[s][p] = 0; s_own[s][p] = 15;
+        }
+        memcpy(s_chr[s], s_chr7[s - MM7][0], 0x1000);
+        s_ntiles[s] = 256;
+        return 1;
+    }
+    return nofit(s, __LINE__);
+}
+/* the page's tiles into CHR-RAM, when that has those of another page of the stage */
+static void page_chr7(int s, int page)
+{
+    size_t len = 0;
+    const uint8_t *ram = cyc_chr_ram(&len), *want = s_chr7[s - MM7][page];
+    if (!ram || len < 0x1000 || !memcmp(ram, want, 0x1000)) return;
+    int p = 0;
+    while (p < s_lay[s].pages && memcmp(ram, s_chr7[s - MM7][p], 0x1000)) ++p;
+    if (p == s_lay[s].pages) return;
+    for (int i = 0; i < 0x1000; ++i) if (ram[i] != want[i]) cyc_mod_chr_poke((uint16_t)i, want[i]);
+}
+
 static const char *const k_front_hook[4] = {"mm6.mm9.front0", "mm6.mm9.front1", "mm6.mm9.front2", "mm6.mm9.front3"};
 int mm6x9_build(void)
 {
     int any = 0;
     s_nalt = 0;
     for (int s = 0; s < NST; ++s) {
+        if (s >= NX9) { s_have[s] = (uint8_t)(mm6_crossover_has_mm7() && build_stage7(s)); any |= s_have[s]; continue; }   /* [MM7] */
         s_have[s] = (uint8_t)(s_file[s] && build_stage(s));
         if (s_file[s] && !s_have[s]) fprintf(stderr, "[crossover] MM%d stage %d: layout does not fit MM6\n", s >= MM10 ? 10 : 9, s >= MM10 ? s - MM10 + 1 : s + 1);
         any |= s_have[s];
@@ -1716,7 +1868,7 @@ static int ss_set(const uint8_t *in, int len)
  * priority bit, whose transparent colour is the backdrop's, as MM9's is there. Over other cells with a picture too, the larger share counts. */
 int mm6x9_front(int x, int y)
 {
-    const int s = mm6x_x9_stage(mm6_crossover_current());
+    const int s = mm6x_t9_stage(mm6_crossover_current());
     int front = 0, other = 0;
     if (s < 0 || !s_have[s] || x < 0 || R(0x51) != 0) return 0;
     for (int i = 0; i < 4; ++i) {
@@ -1735,7 +1887,7 @@ int mm6x9_front(int x, int y)
 static int on_part9(uint16_t addr)
 {
     (void)addr;
-    if (cyc_mod_isolated() || mm6x_x9_stage(mm6_crossover_current()) < 0 || R(0x58)) return 0;   /* (not while a room change scrolls) */
+    if (cyc_mod_isolated() || mm6x_t9_stage(mm6_crossover_current()) < 0 || R(0x58)) return 0;   /* (not while a room change scrolls) */
     CycModRegs r;
     cyc_mod_regs(&r);
     const int o = (r.x + 252) & 255;
@@ -1754,7 +1906,7 @@ void mm6x9_register(void)
 /* The BG colours follow from the camera's page, the clocks above and MM6's own palette RAM. */
 void mm6x9_frame(int k)
 {
-    int s = mm6x_x9_stage(k);
+    int s = mm6x_t9_stage(k);
     if (s < 0 || !s_have[s] || cyc_mod_isolated() || R(0x51) != 0) return;
     /* in play: a scroll object, or the player (MM6 types 3 / 4); not on the weapon-get screen */
     if ((R(0x03A0 + 0x16) != 0x80 && R(0x03A0) != 0x03 && R(0x03A0) != 0x04) || R(0x0698)) return;
@@ -1762,6 +1914,7 @@ void mm6x9_frame(int k)
     const M4Layout *L = &s_lay[s];
     int page = R(0x57), changed = 0;
     if (page >= L->pages) return;
+    if (s >= MM7) page_chr7(s, page);
     uint8_t now[16];
     cycles_step(s, page);
     page_colours(s, page, now);

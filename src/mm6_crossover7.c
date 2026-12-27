@@ -1,0 +1,145 @@
+/* Mega Man 7's stages, read from the player's own ROM (--mm7-rom FILE). Nothing of the ROM is in this source: it holds offsets, the
+ * decoded format and what is ours, the NES colours. tools/crossover/mm7/MM7_STAGES.md describes the format, mm7lib.py there reads it too.
+ *
+ * File offsets are the HiROM address & $3FFFFF. A stage's front map is a grid of rooms of 256 x 256 px; a room is 8 x 8 structures of 2 x 2
+ * blocks; a block is four SNES tilemap words and one collision byte. Tiles and palettes: the stage's first set of each. */
+#include "mm6_crossover7.h"
+#include "mm6_net.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+enum { ROM_SIZE = 0x200000, MM7_FNV = 0x436C09AC, STAGES = 14, VRAM = 0x8000, BG_WORD = 0x1000, FIRST_SET = 0x10,
+       PAL_SETS = 0x8456, ROOMS = 0x914F, ROOM_WORDS = 0x9179, FG_MAP = 0x9195, BLOCKS = 0x91CD, ATTRS = 0x91F7,
+       PACKED = 0xE993, PACKED_COUNT = 184, TILE_SETS = 0xED2B, STAGE_PALS = 0xFB04, STRUCTS = 0xA5600 };
+
+static uint8_t *s_rom;
+static struct { uint32_t map, rooms, structs, blocks, attrs; unsigned nrooms, w, h; } S;
+static uint8_t s_vram[VRAM], s_rgb[128 * 3];
+
+/* (reads outside the ROM are 0: all offsets come from its own tables) */
+static unsigned u8(uint32_t a) { return a < ROM_SIZE ? s_rom[a] : 0; }
+static unsigned u16(uint32_t a) { return u8(a) | u8(a + 1) << 8; }
+static uint32_t ptr(uint32_t a) { return (u16(a) | (uint32_t)u8(a + 2) << 16) & 0x3FFFFF; }
+
+int mm6_crossover_set_mm7_rom(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    long n = fseek(f, 0, SEEK_END) ? -1 : ftell(f);
+    const long head = n == ROM_SIZE + 512 ? 512 : 0;
+    uint8_t *d = n == ROM_SIZE + head ? malloc(ROM_SIZE) : NULL;
+    int ok = d && !fseek(f, head, SEEK_SET) && fread(d, 1, ROM_SIZE, f) == ROM_SIZE;
+    fclose(f);
+    uint32_t h = 2166136261u;
+    for (int i = 0; ok && i < ROM_SIZE; ++i) h = (h ^ d[i]) * 16777619u;
+    if (!ok || h != MM7_FNV) { free(d); fprintf(stderr, "[crossover] %s is not Mega Man 7 (USA)\n", path); return 0; }
+    mm6_net_file(MM7_FNV);
+    free(s_rom);
+    s_rom = d;
+    return 1;
+}
+int mm6_crossover_has_mm7(void) { return s_rom != NULL; }
+
+/* LZ: a control byte, high bit first; 1 = a copy (6 bits length, 10 bits distance), 0 = a byte. Its length, 0 when it is not good */
+static unsigned unpack(unsigned index, uint8_t *out, unsigned cap)
+{
+    if (index >= PACKED_COUNT) return 0;
+    uint32_t src = ptr(PACKED + 5 * index);
+    const unsigned size = u16(PACKED + 5 * index + 3);
+    if (size > cap) return 0;
+    for (unsigned n = 0; n < size; ) {
+        const unsigned ctrl = u8(src++);
+        for (int bit = 7; bit >= 0 && n < size; --bit) {
+            if (!(ctrl >> bit & 1)) { out[n++] = (uint8_t)u8(src++); continue; }
+            unsigned len = u8(src) >> 2;
+            const unsigned back = (u8(src) & 3) << 8 | u8(src + 1);
+            src += 2;
+            if (!len || !back || back > n || n + len > size) return 0;
+            for (; len; --len, ++n) out[n] = out[n - back];
+        }
+    }
+    return size;
+}
+static int load_tiles(int stage)
+{
+    static uint8_t data[0x10000];
+    uint32_t a = u16(TILE_SETS + 2 * (FIRST_SET + (unsigned)stage));
+    const unsigned len = unpack(u8(a++), data, sizeof data);
+    unsigned at = 0;
+    memset(s_vram, 0, sizeof s_vram);
+    for (; len && !(u8(a) & 1); a += 4) {
+        const unsigned size = u16(a), word = u16(a + 2), to = (word - BG_WORD) * 2;
+        if (word < BG_WORD || to + size > VRAM || at + size > len) return 0;
+        memcpy(s_vram + to, data + at, size);
+        at += size;
+    }
+    return at != 0;
+}
+static void load_colours(int stage)
+{
+    memset(s_rgb, 0, sizeof s_rgb);
+    for (uint32_t p = u16(PAL_SETS + 2 * u8(STAGE_PALS + u16(STAGE_PALS + 2 * (unsigned)stage))); u8(p); p += 4)
+        for (unsigned k = 0; k < u8(p); ++k) {
+            const unsigned to = u8(p + 3) + k, c = u16((0x40000 | u16(p + 1)) + 2 * k);
+            for (unsigned i = 0; to < 128 && i < 3; ++i) s_rgb[to * 3 + i] = (uint8_t)((c >> (5 * i) & 31) * 255 / 31);
+        }
+}
+int mm6x7_open(int stage)
+{
+    if (!s_rom || stage < 0 || stage >= STAGES) return 0;
+    const unsigned s = (unsigned)stage;
+    S.map = 0x10000 | u16(FG_MAP + 2 * s);
+    S.w = u8(S.map); S.h = u8(S.map + 1);
+    S.rooms = ptr(ROOMS + 3 * s); S.nrooms = u16(ROOM_WORDS + 2 * s) / 64;
+    S.structs = STRUCTS + ptr(STRUCTS + 3 * s);
+    S.blocks = ptr(BLOCKS + 3 * s); S.attrs = ptr(ATTRS + 3 * s);
+    load_colours(stage);
+    return S.w && S.h && load_tiles(stage);
+}
+int mm6x7_room(int gx, int gy, uint16_t block[16][16])
+{
+    if (gx < 0 || gy < 0 || (unsigned)gx >= S.w || (unsigned)gy >= S.h) return 0;
+    const unsigned n = u8(S.map + 2 + S.w * (unsigned)gy + (unsigned)gx);
+    if (n >= S.nrooms) return 0;
+    for (unsigned i = 0; i < 64; ++i) {
+        const uint32_t st = S.structs + u16(S.rooms + 128 * n + 2 * i);
+        for (unsigned q = 0; q < 4; ++q) block[i / 8 * 2 + q / 2][i % 8 * 2 + q % 2] = (uint16_t)u16(st + 2 * q);
+    }
+    return 1;
+}
+int mm6x7_attr(unsigned block) { return (int)u8(S.attrs + block); }
+int mm6x7_block(unsigned block, uint8_t px[256])
+{
+    int any = 0;
+    for (unsigned q = 0; q < 4; ++q) {
+        const unsigned w = u16(S.blocks + 8 * block + 2 * q);
+        const uint8_t *t = s_vram + (w & 0x3FF) * 32;
+        for (unsigned i = 0; i < 64; ++i) {
+            const unsigned x = w & 0x4000 ? 7 - i % 8 : i % 8, y = w & 0x8000 ? 7 - i / 8 : i / 8, b = 7 - x;
+            const unsigned c = (t[2 * y] >> b & 1) | (t[2 * y + 1] >> b & 1) << 1 | (t[16 + 2 * y] >> b & 1) << 2 | (t[17 + 2 * y] >> b & 1) << 3;
+            px[((q >> 1) * 8 + i / 8) * 16 + (q & 1) * 8 + i % 8] = (uint8_t)(c ? (w >> 10 & 7) << 4 | c : 0);
+            any |= c != 0;
+        }
+    }
+    return any;
+}
+const uint8_t *mm6x7_rgb(void) { return s_rgb; }
+
+/* ---- the stages --------------------------------------------------------------- */
+/* MM7's palettes have 15 colours a block, the NES 3 and a shared one. These are chosen so that each zone needs four palettes in all: a row
+ * never changes while two of its rooms are in view. (Found by trying colours over the zone's blocks; see MM7_STAGES.md.) */
+static const Mm7Look k_look[] = {
+    /* Cloud Man: the sky, the building (black behind it), the boss's gate and room */
+    {2, {{0, 0}, {20, 1}, {25, 0}, {29, 2}}, {0x21, 0x0F, 0x21},
+     {{{0x1B, 0x27, 0x30}, {0x1B, 0x30, 0x3A}, {0x00, 0x30, 0x31}, {0x07, 0x1B, 0x27}},
+      {{0x17, 0x1B, 0x27}, {0x17, 0x27, 0x36}, {0x0C, 0x10, 0x17}, {0x00, 0x04, 0x05}},
+      {{0x0F, 0x1B, 0x28}, {0x0F, 0x11, 0x3C}, {0x0C, 0x10, 0x17}, {0x00, 0x0F, 0x10}}}},
+};
+const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
+int mm6x7_zone(const Mm7Look *l, int page)
+{
+    int z = l->run[0].zone;
+    for (unsigned i = 1; i < sizeof l->run / sizeof l->run[0] && l->run[i].page; ++i) if (page >= l->run[i].page) z = l->run[i].zone;
+    return z;
+}

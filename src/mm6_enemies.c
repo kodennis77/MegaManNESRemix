@@ -813,6 +813,7 @@ int mm6_enemies_build(uint8_t *img, const uint8_t *mm2_prg, const uint8_t *mm3_r
         if (mm6x_is_mm9((int)k)) continue;                  /* [MM9] (done) */
         if (mm6x_is_hub((int)k)) continue;                  /* [HUB] the rematch room: no enemies */
         if (mm6x_is_mm10((int)k)) continue;                 /* [MM10] none yet */
+        if (mm6x_is_mm7((int)k)) continue;                  /* [MM7] none yet */
         if (!*rom_of[game_of((int)k)]) continue;
         if (mm6x_is_wily2((int)k) && !build_wily((int)k)) continue;   /* (not converted: mm6_crossover.c drops it) */
         int x34 = mm6x_is_mm3x((int)k) ? mm6_en3x_ready((int)k) : mm6x_is_mm4x((int)k) ? mm6_en4x_ready((int)k)
