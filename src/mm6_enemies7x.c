@@ -24,9 +24,10 @@ enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        NST = MM6X_MM7_STAGES, MAXK = 32, MAXF = 512, MAXS = 8192, MAXV = 1792, MAXO = 128, MAXR = 8 };
 enum { T_LIFT = 18 };                                    /* MM7's own numbers */
 
+/* (The cloud hides MM7's player up to the hips. MM6's is smaller, so he stands 5 px higher in it: 34, not 24.) */
 /* first .. first + n - 1 of the set are the kind's frames, each over frame `under` + i % nunder of it when nunder is not 0 */
 static const struct { uint8_t type, set, block; uint16_t pal; const char *name; uint8_t w, h, hp, contact, first, n, under, nunder; } k_kind[] = {
-    {T_LIFT, 0x07, 0x0B, 0x0F, "Cloud lift", 48, 24, 0x7F, 0, 4, 1, 0, 4},
+    {T_LIFT, 0x07, 0x0B, 0x0F, "Cloud lift", 48, 34, 0x7F, 0, 4, 1, 0, 4},
 };
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
 /* The sprite colours of the pages from `page` on */
