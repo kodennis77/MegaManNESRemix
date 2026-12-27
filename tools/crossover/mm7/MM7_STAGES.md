@@ -1,8 +1,8 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: Cloud Man's level is in the game as a test stage: terrain, colours, ladders, spikes, restart points, the boss door and the moving clouds.
-Missing: enemies, items, Cloud Man himself, his weapon, the music, the intro and the select page.** Nobody is in the boss room yet, so the stage has no end.
+**State: Cloud Man's level is in the game as a test stage: terrain, colours, ladders, spikes, restart points, the boss door, the moving clouds and the
+enemies. Missing: items, Cloud Man himself, his weapon, the music, the intro and the select page.** Nobody is in the boss room yet, so the stage has no end.
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud
@@ -64,11 +64,13 @@ Found in: [Syndrome](https://github.com/parasyte/syndrome) (level editor), [Yosh
 - Checked in pieces, from the restart points with energy held: the whole way from the start to the boss room (31 pages), and a restart after a fall on page 13.
 
 Objects, measured in the running original: slots at $19C0, 64 bytes (type +10, subtype +11, x +5, y +8); player x $0C05, y $0C08. Enemy table at file
-$9489 + 5 * type: block, sprite set, two bytes, energy. The clouds are type 18, moved by the stage's controllers (type 2).
+$9489 + 5 * type: block, sprite set, damage, one byte, energy. An object's class in the stage's list: 3 enemies and items, 2 controllers, 1 scenery. The clouds are type 18, moved by the stage's controllers (class 2).
+The enemies' types, colours and behaviour are in `mm6_enemies7x.c`, each measured frame by frame. Simplified there: five chicks an egg, not eight; the
+weather robot does not turn over (nor the weather); the red walker does not come apart; the fan's reach is a guess.
 
 ## Steps
 
-1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds.
-2. Its enemies, items, boss and weapon.
+1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds and enemies.
+2. Its items, boss and weapon.
 3. Music, intro, and the page on the stage select. The ROM is optional until a stage is finished.
 4. The next stage.

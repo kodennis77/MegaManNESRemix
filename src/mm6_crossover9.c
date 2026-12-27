@@ -1570,7 +1570,7 @@ static void lab7(double r, double g, double b, double out[3])
     for (int i = 0; i < 3; ++i) f[i] = x[i] > .008856 ? cbrt(x[i]) : 7.787 * x[i] + 16. / 116;
     out[0] = 116 * f[1] - 16; out[1] = 500 * (f[0] - f[1]); out[2] = 200 * (f[1] - f[2]);
 }
-/* how far MM7 colour c is from NES colour n; past 50 it is just wrong */
+/* how far MM7 colour c is from NES colour n */
 static uint16_t s_far7[128][64];
 void mm6x7_far(const uint8_t *rgb, int count, uint16_t (*dist)[64])
 {
@@ -1581,7 +1581,7 @@ void mm6x7_far(const uint8_t *rgb, int count, uint16_t (*dist)[64])
         for (int c = 0; c < count; ++c) {
             lab7(rgb[c * 3], rgb[c * 3 + 1], rgb[c * 3 + 2], b);
             const double d = (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]);
-            dist[c][n] = (uint16_t)(d > 2500 ? 2500 : d);
+            dist[c][n] = (uint16_t)(d > 65535 ? 65535 : d);
         }
     }
 }
@@ -1624,6 +1624,7 @@ static int build_stage7(int s)
     const Mm7Look *l = mm6x7_look(s - MM7);
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
     mm6x7_far(mm6x7_rgb(), 128, s_far7);
+    for (int c = 0; c < 128; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
     for (int near = 0; near < 8; ++near) {               /* tiles that differ in so few pixels are one: until 256 numbers are enough */
         int n = 1, most = 0, full = 0;
         memset(tile[0], 0, 16); memset(used, 0, sizeof used);
