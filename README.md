@@ -45,8 +45,10 @@ This is a free fan project that runs as its own program on your computer. It con
   only been tested with Wine on Linux, not on a real Windows computer.
 - Your own copies of **all six NES games**, USA versions, as `.nes` files. The game won't start if one is missing. For
   Mega Man 4, both USA versions work.
-- Your own copies of the USA WiiWare versions of **Mega Man 9 and Mega Man 10**, with all of their downloadable extras (DLC), **each
-  unpacked into a folder**. The game can't read `.wad` files, and it won't start without these two games. See
+- Optional: your own copy of the SNES game **Mega Man 7** (USA), as a `.sfc` or `.smc` file. It adds the page of Mega Man 7 to the stage
+  select; so far Cloud Man's stage is there.
+- Optional: your own copies of the USA WiiWare versions of **Mega Man 9 and Mega Man 10**, with all of their downloadable extras (DLC),
+  **each unpacked into a folder**. The game can't read `.wad` files. Without these two games their stages are missing. See
   [Mega Man 9 and 10](#mega-man-9-and-10) below.
 
 Please don't ask for game files here. None are included, and none can be shared.
@@ -60,8 +62,8 @@ Download the version for your computer from the [releases page](https://github.c
 - **Mac:** open the disk image and drag the game to Applications. The app is not signed with an Apple developer account, so macOS stops it
   the first time: allow it in System Settings, under Privacy & Security.
 
-**Show it your games.** The window that opens lists all eight. Click **Browse** beside each one: pick the `.nes` file for Mega Man 1 to 6,
-and the folder with your unpacked files for Mega Man 9 and 10. The game checks each pick and remembers it. On Linux and Windows you can also
+**Show it your games.** The window that opens lists them all. Click **Browse** beside each one: pick the `.nes` file for Mega Man 1 to 6,
+the `.sfc` file for Mega Man 7, and the folder with your unpacked files for Mega Man 9 and 10. The game checks each pick and remembers it. On Linux and Windows you can also
 put them in the folders `roms`, `mm9` and `mm10` next to the game, and it finds them by itself. The `.nes` files can have any name.
 
 ### Mega Man 9 and 10

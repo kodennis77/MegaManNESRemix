@@ -105,3 +105,8 @@ Master, 21 intro, 24 the lab, 26 weapon get, 28 stage clear; the game over's is 
 - 0E-11 repeat (times, address), 12-15 leave it on its last time (bits as 04, address), 16 go to, 17 end.
 Checked against a recording of the original: notes and tempo of song 6 fit over 37 s. Ours: which tracks the four channels play (`k_song`; a new stage's song needs a row), the
 sounds (`k_tone`, `k_drum`), the bass an octave up; slides and echo are left out. QA: `MM6_MUSIC_DEBUG=1`, `--wav-out FILE`, `MM6_WGET_GAME=6` for the weapon get song (the other games' screens keep theirs).
+
+Windows build from Linux: use llvm-mingw (clang), not GNU MinGW: its linker gives wrong addresses for this project's weak functions, and the game crashes at the start
+(`en5x_*_kind`). `-DCMAKE_TOOLCHAIN_FILE=` one for `x86_64-w64-mingw32-clang`, `-DSDL2_DIR=` SDL2's mingw package, `-DNESRECOMP_DISK_RECOMPILER=` the `nesrecomp-host/NESRecomp` of a
+Linux build, `-DNESRECOMP_BUILD_PROFILE=release`, `-DCMAKE_EXE_LINKER_FLAGS=-static`. Checked in Wine: 26 pictures and the sound the same as Linux's. The program holds code made from
+the builder's own Mega Man 6: never share it.

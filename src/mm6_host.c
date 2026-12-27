@@ -344,7 +344,6 @@ static bool option(void *ctx,const char *name,const char *value) {
     if(!strcmp(name,"--mm6-controls-log")){if(s_log)fclose(s_log);s_log=fopen(value,"w");return s_log!=NULL;}
     {const int files=mm6_files_option(name,value);if(files>=0)return files!=0;}   /* where the games are */
     if(!strcmp(name,"--progress-file"))return mm6_save_set_path(value);
-    if(!strcmp(name,"--mm7-rom"))return mm6_crossover_set_mm7_rom(value);
     if(!strcmp(name,"--mm2-stage"))return mm6_crossover_set_stage(value);
     if(!strcmp(name,"--mm2-dump"))return mm6_crossover_set_dump(value);
     if(!strcmp(name,"--mm2-checkpoint"))return mm6_crossover_set_checkpoint(value);
@@ -533,9 +532,9 @@ const CycHostExtras *cyc_host_extras(void) {
         {"--mm3-rom",true,"FILE: Mega Man 3 (USA) for the crossover banks"},
         {"--mm4-rom",true,"FILE: Mega Man 4 (USA) (Rev 1 or Rev 0) for the crossover banks"},
         {"--mm5-rom",true,"FILE: Mega Man 5 (USA) for the crossover banks and the stage select"},
-        {"--mm7-rom",true,"FILE: Mega Man 7 (USA, SNES) for the crossover: Cloud Man's stage, terrain only so far (--mm2-stage cloud)"},
-        {"--mm9-dir",true,"DIR: unpacked Mega Man 9 (USA, WiiWare) files (the folder with stNN.bin, or the one above it); needed to play"},
-        {"--mm10-dir",true,"DIR: unpacked Mega Man 10 (USA, WiiWare) files, as --mm9-dir; needed to play"},
+        {"--mm7-rom",true,"FILE: Mega Man 7 (USA, SNES) for the crossover: Cloud Man's stage; optional"},
+        {"--mm9-dir",true,"DIR: unpacked Mega Man 9 (USA, WiiWare) files (the folder with stNN.bin, or the one above it); optional"},
+        {"--mm10-dir",true,"DIR: unpacked Mega Man 10 (USA, WiiWare) files, as --mm9-dir; optional"},
         {"--mm-rom-dir",true,"DIR: find the Mega Man 1-6 (USA) ROMs in DIR by their contents (default: roms beside the program)"},
         {"--progress-file",true,"FILE: crossover progress save (headless runs save only with this)"},
         {"--mm2-dump",true,"FILE: QA, write the patched PRG (holds ROM data; keep local)"},
