@@ -93,6 +93,26 @@ unsigned mm6x7_u16(uint32_t a) { return s_rom ? u16(a) : 0; }
 uint32_t mm6x7_ptr(uint32_t a) { return s_rom ? ptr(a) : 0; }
 unsigned mm6x7_unpack(unsigned index, uint8_t *out, unsigned cap) { return s_rom ? unpack(index, out, cap) : 0; }
 int mm6x7_colours(unsigned set, uint8_t rgb[16 * 3]) { return s_rom && colours(set, 128, 16, rgb); }   /* (sprites: 128 up) */
+/* The stage select's portraits: one packed block, 16 tiles a row; a picture is 6 x 6 tiles, its last two columns from a place of their own */
+int mm6x7_portrait(int cell, uint8_t rgb[48][48][3])
+{
+    enum { BLOCK = 26, SET = 0x20 };
+    static const struct { uint8_t left, right, pal; } k[9] = {{204, 104, 4}, {0, 4, 3}, {12, 96, 4}, {6, 10, 4}, {0, 0, 0}, {192, 196, 6}, {198, 202, 3}, {106, 110, 5}, {98, 102, 3}};
+    static uint8_t data[0x4000], pal[128 * 3];
+    if (!s_rom || cell < 0 || cell > 8 || cell == 4) return 0;
+    const unsigned len = unpack(BLOCK, data, sizeof data);
+    if (!len || !colours(SET, 0, 128, pal)) return 0;
+    for (int y = 0; y < 48; ++y)
+        for (int x = 0; x < 48; ++x) {
+            const int c = x / 8;
+            const unsigned at = 32u * (unsigned)((c < 4 ? k[cell].left + c : k[cell].right + c - 4) + 16 * (y / 8)) + 2u * (unsigned)(y & 7);
+            if (at + 17 >= len) return 0;
+            const int b = 7 - (x & 7);
+            const int v = (data[at] >> b & 1) | (data[at + 1] >> b & 1) << 1 | (data[at + 16] >> b & 1) << 2 | (data[at + 17] >> b & 1) << 3;
+            memcpy(rgb[y][x], pal + 3 * (16 * k[cell].pal + v), 3);
+        }
+    return 1;
+}
 int mm6x7_open(int stage)
 {
     if (!s_rom || stage < 0 || stage >= STAGES) return 0;

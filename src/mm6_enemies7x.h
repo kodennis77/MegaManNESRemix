@@ -20,6 +20,10 @@ const Mm2Frame *mm6_en7x_frame(unsigned i);
 const Mm2Spr *mm6_en7x_spr(unsigned i);
 const Mm2Anim *mm6_en7x_anim(unsigned i);
 int mm6_en7x_boss(int k, Mm2Boss *b);              /* the Robot Master's row; 0 = none */
+/* For his stage's intro (mm6_intro7.c). His name in our colours 0-3 (1: nothing there), and he in a pose of it (0 as he comes, 1 he turns,
+ * 2 he stands): sprites (y, tile, attributes, x from his middle) with their tiles, NES colours; returns their number */
+int mm6_en7x_name(int s, uint8_t px[16][96]);
+int mm6_en7x_intro(int k, int pose, int8_t oam[64][4], uint8_t chr[64][16], uint8_t pal[2][3]);
 const uint8_t *mm6_en7x_weapon_chr(void);          /* Thunder Bolt's tiles, NULL without the ROM */
 int mm6_en7x_item(uint8_t type, uint8_t sub);   /* the type of MM6's item for it, -1 none */
 int mm6_en7x_margin(uint8_t type);               /* how far outside the picture (px) a kind is kept */

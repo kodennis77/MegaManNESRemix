@@ -34,6 +34,7 @@ unsigned mm6x7_u16(uint32_t a);
 uint32_t mm6x7_ptr(uint32_t a);
 unsigned mm6x7_unpack(unsigned index, uint8_t *out, unsigned cap);   /* its length, 0: not good */
 int mm6x7_colours(unsigned set, uint8_t rgb[16 * 3]);
+int mm6x7_portrait(int cell, uint8_t rgb[48][48][3]);   /* its stage select's picture in a cell (0-8, not the centre) */
 void mm6x7_far(const uint8_t *rgb, int n, uint16_t (*dist)[64]);
 enum { MM7_AIR = 0x00, MM7_LADDER = 0x0E, MM7_LTOP = 0x0F, MM7_HALF = 0x3C /* solid in its upper half */, MM7_WALL = 0x3D, MM7_SPIKE = 0x3F };
 #endif

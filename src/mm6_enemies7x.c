@@ -107,19 +107,14 @@ const Mm2Anim *mm6_en7x_anim(unsigned i) { return i - MM6_EN7X_ABASE < 2 * s_nk 
 static uint8_t s_vram[VTILES * 32];
 static uint16_t s_far[16][64];                           /* [colour of the set][NES colour] */
 
-static int load_set(int t)
+/* a packed block into VRAM as its layout says; block 0: nothing */
+static int load_block(unsigned block)
 {
     static uint8_t data[0x10000];
-    uint8_t rgb[16 * 3];
-    const unsigned len = k_kind[t].block ? mm6x7_unpack(k_kind[t].block, data, sizeof data) : 0;
-    uint32_t a = LAYOUTS + mm6x7_u16(LAYOUTS + 2u * k_kind[t].block);
+    const unsigned len = block ? mm6x7_unpack(block, data, sizeof data) : 0;
+    uint32_t a = LAYOUTS + mm6x7_u16(LAYOUTS + 2u * block);
     memset(s_vram, 0, sizeof s_vram);
-    if (!k_kind[t].block) {
-        if (!mm6x7_colours(k_kind[t].pal, rgb)) return 0;
-        mm6x7_far(rgb, 16, s_far);
-        return 1;
-    }
-    if (!len || !mm6x7_colours(k_kind[t].pal, rgb)) return 0;
+    if (!len) return !block;
     if (!mm6x7_u8(a)) memcpy(s_vram, data, len < sizeof s_vram ? len : sizeof s_vram);
     else for (unsigned at = 0, last = 0; !last; a += 2) {
         unsigned n = mm6x7_u8(a) * 16u;
@@ -129,6 +124,12 @@ static int load_set(int t)
         memcpy(s_vram + to, data + at, n);
         at += n; last = f & 0x80;
     }
+    return 1;
+}
+static int load_set(int t)
+{
+    uint8_t rgb[16 * 3];
+    if (!load_block(k_kind[t].block) || !mm6x7_colours(k_kind[t].pal, rgb)) return 0;
     mm6x7_far(rgb, 16, s_far);
     return 1;
 }
@@ -365,6 +366,36 @@ int mm6_en7x_boss(int k, Mm2Boss *b)
     b->probe_x = 11; b->probe_y = 37; b->iframes = 60;
     memcpy(b->pal, colours(s, 255), sizeof b->pal);
     return 1;
+}
+/* ---- his stage's intro ------------------------------------------------------ */
+int mm6_en7x_name(int s, uint8_t px[16][96])
+{
+    enum { SET = 0x7F, BLOCK_NAMES = 132, X = -32, Y = -8 };
+    static const uint8_t frame[NST] = {0}, k_of[16] = {1, 3, 3, 3, 2, 2, 2};   /* (colours 1-6 from white down, 15 the edge) */
+    static uint8_t c[CANVAS][CANVAS];
+    memset(c, 0, sizeof c);
+    if (s < 0 || s >= NST || !load_block(BLOCK_NAMES) || !draw_set(SET, frame[s], 0, c)) return 0;
+    for (int y = 0; y < 16; ++y) for (int x = 0; x < 96; ++x) px[y][x] = k_of[c[MID + Y + y][MID + X + x]];
+    return 1;
+}
+int mm6_en7x_intro(int k, int pose, int8_t oam[64][4], uint8_t chr[64][16], uint8_t pal[2][3])
+{
+    static const uint8_t k_pose[NST][3] = {{0, 1, 6}};  /* frames of his kind */
+    if (!mm6_en7x_ready(k) || pose < 0 || pose > 2) return 0;
+    const int s = idx(k);
+    int i = 0;
+    while (i < s_st[s].def.nkinds && s_kind[s_st[s].kind[i] - MM6_EN7X_KBASE].type != k_master[s]) ++i;
+    if (i == s_st[s].def.nkinds) return 0;
+    const Mm2Frame *f = mm6_en7x_frame((unsigned)s_kind[s_st[s].kind[i] - MM6_EN7X_KBASE].frame + k_pose[s][pose]);
+    memcpy(pal, colours(s, 255), 6);
+    int n = 0;
+    for (; f && n < f->n && n < 64; ++n) {
+        const Mm2Spr *p = mm6_en7x_spr(f->spr + (unsigned)n);
+        const unsigned v = (unsigned)(p->attr >> 2 & 7) << 8 | p->chr;
+        oam[n][0] = p->y; oam[n][1] = (int8_t)n; oam[n][2] = (int8_t)(p->attr & 3); oam[n][3] = p->x;
+        memcpy(chr[n], s_chr[s][1] + (v - 256) * 16, 16);
+    }
+    return n;
 }
 static int last_room(int s) { return mm6_enemies_room() == s_st[s].def.nrooms - 1; }
 void mm6_en7x_dma(int k)

@@ -72,7 +72,7 @@ weather robot does not turn over (nor the weather); the red walker does not come
 
 1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds, enemies, items and boss.
 2. Done: its weapon.
-3. Music, intro, and the page on the stage select. The ROM is optional until a stage is finished.
+3. Done: the page on the stage select, and his intro. Open: the music.
 4. The next stage.
 
 Cloud Man (type 61; `mm6_enemies7x.c` ai_cloud), from the running original, 28 energy: slot byte +3 is his step, +46 his energy; the bolts are type 67, the
@@ -87,3 +87,11 @@ tiles raw for each frame as a Robot Master's (table $81:C09C). In MM7 the weapon
 stage's bit in `mm6_weapons_mm7` (save version 32), and has the menu's column MM7. Weak to it: the bosses that are weak to MM1's Thunder Beam (`mm6_weak.c`).
 Cloud Man's own weakness in MM7 is Danger Wrap; until that is in, bombs, drills and fire from the other games do 4 to him, our choice.
 QA: `MM6_WPN_MM7=1 MM6_WPN_EQUIP=69`.
+
+Stage select (`mm6_select.c` fit_mm7; page 14, as 7 was the rematch room's): the portraits are 48 x 48 px in packed block 26, 16 tiles a row, colour sets 4 and $20
+(`mm6x7_portrait`). Cells: Spring, Freeze, Slash / Cloud, -, Junk / Turbo, Burst, Shade; MM7's stage numbers there 8 1 5 / 2 - 3 / 4 7 6. A stage that is not made
+yet is grey and cannot be chosen; to open one, put our stage number and its picture's colours in `k_mm7_cell`. QA: `MM6_SELECT_PAGE=14`.
+To see the original's: in a stage, $0B79 = 0, $0B7A = 1, $DF = 4, $E0-$E2 = 0.
+
+Intro (`mm6_intro7.c`, run by `mm6_intro9.c`): the times and speeds are measured. Its border is tiles 400-411 of the same block, the names are sprite set $7F
+(block 132, frame 0 Cloud Man). A new stage needs its name's frame and colours, and three frames of its boss (`mm6_en7x_intro`).

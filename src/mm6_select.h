@@ -16,13 +16,14 @@ int mm6_select_identify(const char *path);
 typedef char Mm6RomPaths[7][1100];
 void mm6_select_scan_dir(const char *dir, Mm6RomPaths out);
 #define MM6_SPECIAL_PAGE 11     /* the page of the special stages: MM10's (Enker, Punk, Ballade), the boss rematch room, Fake Man */
+#define MM6_MM7_PAGE 14         /* [MM7] Mega Man 7's page (7 was the boss rematch room's own) */
 void mm6_select_power(void);
 void mm6_select_register(void);
 int mm6_select_icon(void);         /* MM6 has just put Mr. X's icon (its eight are beaten) into the centre: kept for MM6's own page */
 void mm6_select_frame_end(void);   /* mm6_host.c: the looks' (mm6_sellook_frame_end), also while a turned page waits for the NMI */
 /* The next stage select opens on the MM2 page (after MM2's ending, mm6_ending2.c). */
 void mm6_select_show_mm2(void);
-/* The next stage select opens on game g's page (1-5, 6 = MM6, 9 = MM9; mm6_exit.c). */
+/* The next stage select opens on game g's page (1-5, 6 = MM6, 7 = MM7, 9 = MM9; mm6_exit.c). */
 void mm6_select_show_game(int g);
 /* [MM9] The NES colour nearest to an RGB one (the select's colour table). */
 unsigned char mm6_select_nes_color(int r, int g, int b);

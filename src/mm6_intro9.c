@@ -16,6 +16,8 @@
 #include "mm6_intro9.h"
 #include "mm6_net.h"
 #include "mm6_intro10.h"
+#include "mm6_intro7.h"
+#include "mm6_enemies7x.h"
 #include "mm6_crossover.h"
 #include "mm6_enemies9x.h"
 #include "mm6_select.h"
@@ -80,6 +82,9 @@ static int slot(void) { int k = mm6_crossover_current(); return mm6x_is_wily9(k)
 /* [MM10] its stage, 0-7, when its own screen can be shown (mm6_intro10.c), else -1 */
 static int slot10(void) { int k = mm6_crossover_current(); return mm6x_is_mm10(k) && !mm6x_is_wily10(k) && !mm6x_is_spec10(k) && !mm6x_is_end10(k) && mm6_intro10_ready(k - MM6X_MM10_FIRST) ? k - MM6X_MM10_FIRST : -1; }
 
+/* [MM7] likewise (mm6_intro7.c) */
+static int slot7(void) { int k = mm6_crossover_current(); return mm6x_is_mm7(k) && mm6_intro7_ready(k - MM6X_MM7_FIRST) ? k - MM6X_MM7_FIRST : -1; }
+
 /* ---- the background: every line as MM9 scrolls it, then cut into tiles ----------------------------- */
 static int map_dot(const uint8_t *cell, int x, int y)
 {
@@ -134,7 +139,7 @@ static int cut(uint8_t (*dot)[256], const uint8_t band[15], uint8_t chr[0x1000],
         if (i == n) { if (n == 256) i = 0; else memcpy(chr + 16 * n++, b, 16); }
         nt[c] = (uint8_t)i;
     }
-    for (int r = 0; r < 15; ++r) if (band[r]) for (int i = 0; i < 8; ++i) nt[0x3C0 + r / 2 * 8 + i] |= r & 1 ? 0x50 : 0x05;
+    for (int r = 0; r < 15; ++r) if (band[r]) for (int i = 0; i < 8; ++i) nt[0x3C0 + r / 2 * 8 + i] |= (uint8_t)(band[r] * (r & 1 ? 0x50 : 0x05));
     return n;
 }
 static void background(int t)
@@ -254,12 +259,38 @@ static void frame10(int k, int t)
     s_was = set;
 }
 
+/* ---- [MM7] ----------------------------------------------------------------------------------------- */
+static void frame7(int k, int t)
+{
+    static uint8_t dot[240][256], chr[0x1000], tiles[64][16];
+    uint8_t nt[0x400], band[15], bg[16], pal[2][3] = {{0}};
+    int8_t spr[64][4];
+    int pose = 0, x = 0, y = 0, n = 0;
+    mm6_intro7_picture(k, t, dot, band);
+    const int used = cut(dot, band, chr, nt);
+    for (int i = 0; i < used * 16; ++i) cyc_mod_chr_poke((uint16_t)i, chr[i]);
+    cyc_mod_ciram_upload(0, nt, sizeof nt);
+    if (mm6_intro7_boss(k, t, &pose, &x, &y)) n = mm6_en7x_intro(MM6X_MM7_FIRST + k, pose, spr, tiles, pal);
+    if (n) for (int i = 0; i < 6; ++i) W(PAL_BUF + 25 + i / 3 * 4 + i % 3, pal[i / 3][i % 3]);
+    if (mm6_intro7_bg_colors(k, t, bg) || t == 1 || (n && x < 8)) W(PAL_DIRTY, 1);
+    for (int i = 0; i < 16; ++i) W(PAL_BUF + i, bg[i]);
+    W(PAL_BUF + 16, bg[0]);                                  /* (the backdrop's other name) */
+    const int first = pose & 1 ? 128 : 0;                    /* (the tiles are there at once, the sprites a frame later: two places in turn) */
+    for (int i = 0; i < n; ++i) for (int q = 0; q < 16; ++q) cyc_mod_chr_poke((uint16_t)(0x1000 + (first + i) * 16 + q), tiles[i][q]);
+    for (int i = 0; i < 64; ++i) {
+        const int8_t *s = n ? spr[(i + t * 7) % n] : NULL;
+        const int sx = s ? x + s[3] : 0, on = i < n && sx >= 0 && sx < 256;
+        W(OAM + 4 * i, on ? y + s[0] - 1 : 0xF8);
+        if (on) { W(OAM + 4 * i + 1, first + s[1]); W(OAM + 4 * i + 2, s[2]); W(OAM + 4 * i + 3, sx); }
+    }
+}
+
 /* ---- hooks -------------------------------------------------------------------------------------- */
 static int on_boss_show(uint16_t addr)                       /* 3C:80C5 */
 {
     (void)addr;
     S.on = 0;
-    if (!s_on || cyc_mod_isolated() || (slot10() < 0 && (!s_file || slot() < 0)) || R(0x51) != 0) return 0;
+    if (!s_on || cyc_mod_isolated() || (slot7() < 0 && slot10() < 0 && (!s_file || slot() < 0)) || R(0x51) != 0) return 0;
     CycModRegs r;
     cyc_mod_regs(&r);
     W(0x0100 | r.s, (LOOP - 1) >> 8); W(0x0100 | (uint8_t)(r.s - 1), LOOP - 1);
@@ -277,15 +308,16 @@ static int on_sprites(uint16_t addr)                         /* 3F:E1E1 */
 {
     (void)addr;
     if (!S.on || cyc_mod_isolated()) return 0;
-    const int k10 = slot10();
-    if (k10 < 0 && (!s_file || slot() < 0)) { S.on = 0; return 0; }
+    const int k7 = slot7(), k10 = slot10();
+    if (k7 < 0 && k10 < 0 && (!s_file || slot() < 0)) { S.on = 0; return 0; }
     int t = S.tick;
-    if (k10 >= 0) frame10(k10, t);
+    if (k7 >= 0) frame7(k7, t);
+    else if (k10 >= 0) frame10(k10, t);
     else { background(t); boss(t); palettes(); }
     W(MASK, 0x1E);
     W(FADE, t < T_OPEN ? 0x40 - t / 4 * 0x10 : 0);
     if (t <= T_OPEN && t % 4 == 0) W(PAL_DIRTY, 1);
-    if (++S.tick >= (k10 >= 0 ? mm6_intro10_end() : T_END)) { S.on = 0; W(COUNT, 1); } else W(COUNT, 2);
+    if (++S.tick >= (k7 >= 0 ? mm6_intro7_end() : k10 >= 0 ? mm6_intro10_end() : T_END)) { S.on = 0; W(COUNT, 1); } else W(COUNT, 2);
     return 1;
 }
 static int ss_get(uint8_t *out, int cap)
@@ -304,7 +336,7 @@ static int ss_set(const uint8_t *in, int len)
 }
 void mm6_intro9_enable(int on)
 {
-    s_on = on && (s_file || mm6_intro10_ready(0));
+    s_on = on && (s_file || mm6_intro10_ready(0) || mm6_intro7_ready(0));
     S.on = 0;
     nes_mod_set_function_hook_enabled("mm6.intro9.show", s_on);
     nes_mod_set_function_hook_enabled("mm6.intro9.sprites", s_on);
