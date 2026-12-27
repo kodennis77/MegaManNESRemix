@@ -17,8 +17,6 @@ typedef struct {
     uint8_t pal[MM7_ZONES][4][3];
 } Mm7Look;
 const Mm7Look *mm6x7_look(int i);
-/* Where MM7's jump (68 px high) is needed and MM6's (48 px) is not enough: w x h blocks of the page's room copied to another place in it */
-void mm6x7_steps(int i, int page, uint16_t block[16][16]);
 int mm6x7_zone(const Mm7Look *l, int page);
 
 /* A stage's data, by MM7's stage number; everything returns 0 when it is outside the ROM or the map */

@@ -75,10 +75,9 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {0, 30, {{0x0F, 0x22, 0x30}, {0x0F, 0x27, 0x30}}},   /* Cloud Man */
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
- * on its way each is at clock 0. In MM7 the last two go side by side, 144 px apart; MM6's jump is a block lower and shorter than MM7's, so
- * here they are half a turn apart and meet. */
+ * on its way each is at clock 0. The last two go side by side, 144 px apart. */
 static const struct { uint8_t stage, page, x, y, r; uint16_t period, at; } k_lift[] = {
-    {0, 13, 96, 144, 32, 180, 0}, {0, 14, 80, 128, 64, 480, 0}, {0, 14, 224, 96, 64, 480, 240},
+    {0, 13, 96, 144, 32, 180, 0}, {0, 14, 80, 128, 64, 480, 0}, {0, 14, 224, 96, 64, 480, 0},
 };
 enum { NLIFT = sizeof k_lift / sizeof k_lift[0] };
 

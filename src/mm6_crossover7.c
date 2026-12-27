@@ -178,23 +178,6 @@ static const Mm7Look k_look[] = {
       {{0x0F, 0x1B, 0x28}, {0x0F, 0x11, 0x3C}, {0x0C, 0x10, 0x17}, {0x00, 0x0F, 0x10}}}},
 };
 const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
-static const struct { uint8_t look, page, fx, fy, w, h, x, y; } k_step[] = {
-    /* Cloud Man. Gaps MM6's jump clears only to the pixel (4 blocks, or 3 with 2 up) are a block narrower: a platform's end goes one further */
-    {0, 2, 4, 8, 1, 4, 5, 8}, {0, 2, 3, 8, 1, 4, 4, 8}, {0, 2, 12, 8, 1, 4, 13, 8}, {0, 2, 11, 8, 1, 4, 12, 8},
-    {0, 3, 4, 10, 1, 4, 5, 10}, {0, 3, 3, 10, 1, 4, 4, 10}, {0, 3, 11, 8, 1, 4, 12, 8}, {0, 3, 10, 8, 1, 4, 11, 8},
-    {0, 8, 1, 10, 1, 1, 13, 10}, {0, 9, 5, 6, 1, 1, 4, 6}, {0, 9, 6, 6, 1, 1, 5, 6}, {0, 10, 3, 11, 1, 1, 4, 11}, {0, 10, 2, 11, 1, 1, 3, 11},
-    {0, 11, 13, 6, 2, 2, 8, 8}, {0, 11, 13, 6, 2, 2, 14, 4},   /* two blocks more on the way up to the ladder at (11, 5) */
-    {0, 19, 12, 8, 2, 2, 11, 8}, {0, 19, 14, 8, 1, 2, 13, 8},  /* the block before the ladder one nearer */
-    {0, 20, 6, 8, 1, 1, 10, 10}, {0, 20, 9, 8, 1, 1, 11, 10},  /* a step: the platform is 4 blocks above the floor */
-    {0, 25, 10, 10, 1, 1, 9, 10}, {0, 25, 11, 10, 1, 1, 10, 10}, {0, 25, 13, 10, 1, 1, 14, 10}, {0, 25, 12, 10, 1, 1, 13, 10},
-    {0, 26, 13, 8, 1, 1, 14, 8}, {0, 26, 12, 8, 1, 1, 13, 8}, {0, 27, 5, 6, 1, 1, 6, 6}, {0, 27, 4, 6, 1, 1, 5, 6},
-};
-void mm6x7_steps(int i, int page, uint16_t block[16][16])
-{
-    for (unsigned n = 0; n < sizeof k_step / sizeof k_step[0]; ++n)
-        for (int q = 0; k_step[n].look == i && k_step[n].page == page && q < k_step[n].w * k_step[n].h; ++q)
-            block[k_step[n].y + q / k_step[n].w][k_step[n].x + q % k_step[n].w] = block[k_step[n].fy + q / k_step[n].w][k_step[n].fx + q % k_step[n].w];
-}
 int mm6x7_zone(const Mm7Look *l, int page)
 {
     int z = l->run[0].zone;

@@ -50,17 +50,18 @@ Found in: [Syndrome](https://github.com/parasyte/syndrome) (level editor), [Yosh
 | 15 colours a tile, 8 palettes | 3 a cell and a shared one, 4 palettes | reduce per room (`nespal.py` is the first try), then by hand where it is not readable |
 | up to 1024 BG tiles | 256 at a time | tiles per part of the route, as Mega Man 4's rooms change theirs |
 | rooms 256 high, view 224 | pages 240 high | pages follow the camera's stops, as Mega Man 9's (14 rows and one repeated) |
-| larger Mega Man and enemies | NES size | Mega Man as he is; jumps and gaps have to be checked in play |
+| larger Mega Man and enemies | NES size | Mega Man as he is; he jumps and walks as MM7's (`mm6_player7.c`) |
 
 ## In the game
 
-- `src/mm6_crossover7.c`: reads the ROM (rooms, tiles, colours) and holds each stage's look and the blocks added to it. `mm6_crossover9.c`: the route
+- `src/mm6_crossover7.c`: reads the ROM (rooms, tiles, colours) and holds each stage's look. `mm6_crossover9.c`: the route
   (`[MM7]`) and the build. `src/mm6_enemies7x.c`: the objects; the clouds are its first kind.
 - MM7's room is 256 x 256 and a page takes its rows 0-14 one to one, so object places are the same numbers. MM7's player stands 16 px above his feet, MM6's 12.
-- **MM7's jump is 68 px high, MM6's about 48 and shorter.** Every climb and gap has to be tried, starting from where the player really arrives, not from a
-  restart point (page 20 passed that way although its platform was out of reach from the floor), and from many take-off points, not one. At equal height MM6 clears
-  4 blocks only to the pixel (3 frames to jump in), 3 blocks with 15 frames; 3 blocks with 2 up is tight, 2 blocks with 2 up is fine. Made narrower or easier in
-  `mm6x7_steps`: pages 2, 3, 8-11, 19, 20 and 25-27. The third cloud is half a turn away from the second.
+- **Mega Man has MM7's jump and walk in MM7's stages** (KODOS's decision, instead of changing the layout; `mm6_player7.c`): 67.9 px high, walk 1.80, fall 6.40 at
+  most, measured. With MM6's jump (51 px, walk 1.4C) the 4-block gaps were passable to the pixel only and page 20 was a dead end. Nothing is added to the
+  rooms and the clouds keep MM7's times. The slide is MM6's.
+- Try every climb and gap from where the player really arrives, not from a restart point (page 20's puts him on the platform he could not reach), and from
+  many take-off points, not one. Done on the main route: pages 1-4, 8-15, 19, 20, 24-28 (4-block gap: 16 frames to jump in).
 - **Bit 13 of a block's words is "in front of the sprites"** (clouds at the start, windmills): `mm6x7_front`, the cell's M9_FRONT.
 - **BG tiles 1-15 are in no tile set**: each is all of its colour (the insides of clouds and walls); `load_tiles` makes them.
 - A ladder that leads up from the left half of a room needs a gate before its page (the route's last field), or the camera is not still and the room does not change.

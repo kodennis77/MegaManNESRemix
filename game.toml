@@ -1880,3 +1880,15 @@ id = "mm6.stats.slide"
 addr = 0x828A
 length = 8
 crc32 = 0x9868B198
+
+[[mod_function_hook]]
+id = "mm6.player7.jump"
+addr = 0x80EF
+length = 8
+crc32 = 0x7CE03BAB
+
+[[mod_function_hook]]
+id = "mm6.player7.move"
+addr = 0x86D5
+length = 8
+crc32 = 0x2F187F3A

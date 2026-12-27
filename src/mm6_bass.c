@@ -14,6 +14,7 @@
  *
  * Machine-side state: savestate record "mm6.bass". */
 #include "mm6_bass.h"
+#include "mm6_player7.h"
 #include "mm6_char.h"
 #include "mm6_coop.h"
 #include "mm6_crossover.h"
@@ -549,7 +550,7 @@ static int input(uint16_t addr)
 static void double_jump(void)
 {
     if (R(0x94) != 7 || !R(0x5B1)) { S.jumped = 0; return; }
-    const int v = (int16_t)(R(0x5C8) << 8 | R(0x5B1)), to = R(0x64B) == 9 ? -0x434 : -0x534;
+    const int v = (int16_t)(R(0x5C8) << 8 | R(0x5B1)), to = R(0x64B) == 9 ? -0x434 : mm6_player7_here() ? -MM6_JUMP7 : -0x534;
     if (!R(0x9A) || S.jumped || v <= to || !mm6_shop_on(MM6_SHOP_JUMP) || mm6_shop_rescued() || mm6_jetski5_riding()) return;
     if (mm6x_player_upside() ? R(0x4B4) == 0xFF : !R(0x4B4) && R(0x4CB) >= 0xF0) return;   /* in a pit: too late */
     P(0x5C8, to >> 8); P(0x5B1, to);

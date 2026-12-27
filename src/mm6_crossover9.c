@@ -1632,7 +1632,6 @@ static int build_stage7(int s)
             uint16_t room[16][16];
             const int zone = mm6x7_zone(l, p);
             if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
-            mm6x7_steps(s - MM7, p, room);
             for (int y = 0; y < 16; ++y)
                 for (int x = 0; x < 16; ++x) {
                     const int ry = y < 15 ? y : 14, far_door = x == 0 && p > r->door_page && y >= r->door_row && y < r->door_row + 4;   /* (MM6's door is one cell wide) */
