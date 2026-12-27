@@ -543,7 +543,7 @@ def main():
         # 69, MM7's (game 7: mm6_en7x_weapon_chr, its own tiles from 0; that function has the same order). Thunder Bolt, sprite set $5C:
         # 0-3 the ball with its sparks (0, 2, 4, 6: the last two are the first turned over), 4 it gathers; then, tile set 1, 5-7 what it
         # does on an enemy (17-19), 8, 9 a half going up, 10, 11 down, a spark behind it. The sparks and 5 are white (MM6's row 1)
-        ("T.BOLT", (0x0F, 0x28, 0x12), 0, [big_ball + [(t, 1, 1, 1, x, y) for t, x, y in f] for f in sparks]
+        ("T.BOLT", (0x0F, 0x27, 0x12), 0, [big_ball + [(t, 1, 1, 1, x, y) for t, x, y in f] for f in sparks]
             + [big_ball + [(t, 1, 1, V | 1, x, -8 - y) for t, x, y in f] for f in sparks]
             + [quarters([[14]], -8, -8), quarters([[15, 16], [17, 18]], -16, -16, 1), quarters([[19], [20], [21]], -8, -24),
                quarters([[22], [23], [24], [25]], -8, -32)]
