@@ -17,6 +17,8 @@ typedef struct {
     uint8_t pal[MM7_ZONES][4][3];
 } Mm7Look;
 const Mm7Look *mm6x7_look(int i);
+/* Where MM7's jump (68 px high) is needed and MM6's (48 px) is not enough: w x h blocks of the page's room copied to another place in it */
+void mm6x7_steps(int i, int page, uint16_t block[16][16]);
 int mm6x7_zone(const Mm7Look *l, int page);
 
 /* A stage's data, by MM7's stage number; everything returns 0 when it is outside the ROM or the map */
@@ -25,5 +27,13 @@ int mm6x7_room(int gx, int gy, uint16_t block[16][16]); /* the front map's room 
 int mm6x7_attr(unsigned block);                         /* the block's collision: MM7_* */
 int mm6x7_block(unsigned block, uint8_t px[256]);       /* its 16 x 16 pixels: palette << 4 | colour, 0 transparent */
 const uint8_t *mm6x7_rgb(void);                         /* the 128 colours, 3 bytes each */
+/* For its objects (mm6_enemies7x.c): the ROM by file offset (0 outside it), a packed block, a set of 16 colours, and how far each of n
+ * colours (3 bytes) is from each NES colour (mm6_crossover9.c) */
+unsigned mm6x7_u8(uint32_t a);
+unsigned mm6x7_u16(uint32_t a);
+uint32_t mm6x7_ptr(uint32_t a);
+unsigned mm6x7_unpack(unsigned index, uint8_t *out, unsigned cap);   /* its length, 0: not good */
+int mm6x7_colours(unsigned set, uint8_t rgb[16 * 3]);
+void mm6x7_far(const uint8_t *rgb, int n, uint16_t (*dist)[64]);
 enum { MM7_AIR = 0x00, MM7_LADDER = 0x0E, MM7_LTOP = 0x0F, MM7_HALF = 0x3C /* solid in its upper half */, MM7_WALL = 0x3D, MM7_SPIKE = 0x3F };
 #endif

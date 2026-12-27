@@ -82,6 +82,7 @@ int b2w_part_themed(uint8_t type, uint8_t v);   /* [A] mm6_boss2w.c (its header 
 #include "mm6_enemies1x.h"
 #include "mm6_enemies5x.h"   /* [D5a] MM5 endgame kinds */
 #include "mm6_enemies9x.h"   /* [MM9] MM9 stage objects */
+#include "mm6_enemies7x.h"   /* [MM7] MM7 stage objects */
 #include "mm6_crossover9.h"
 #include "mm6_music.h"
 #include "cyc_mod.h"
@@ -162,6 +163,7 @@ static int mm6_item(int stage, uint8_t mm2, uint8_t sub)
      * $42 Magnet Beam is ours (magnet1) */
     int game = mm6x_game_of(stage);
     if (game == 9 || game == 10) return mm6_en9x_item(mm2);   /* [MM9] [MM10] */
+    if (game == 7) return -1;                             /* [MM7] none yet */
     if (game == 1) switch (mm2) {
     case 0x3D: return 0x49; case 0x3E: return 0x38; case 0x3F: return 0x4A;
     case 0x40: return 0x39; case 0x41: return 0x37;
@@ -274,21 +276,21 @@ static WilyData s_wily[NWILY];
 /* [S3] MM3's endgame stages (44-54): mm6_enemies3x.c, built at install like the MM2 Wily stages */
 static const Mm2Stage *stage_def(int stage)
 {
-    return mm6x_is_x9(stage) ? mm6_en9x_stage(stage) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_stage(stage) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_stage(stage) : mm6x_is_mm4x(stage) ? mm6_en4x_stage(stage) : mm6x_is_mm3x(stage) ? mm6_en3x_stage(stage) : mm6x_is_wily2(stage) ? &s_wily[stage - MM6X_WILY2_FIRST].def : &k_mm2_stage[stage];
+    return mm6x_is_mm7(stage) ? mm6_en7x_stage(stage) : /* [MM7] */ mm6x_is_x9(stage) ? mm6_en9x_stage(stage) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_stage(stage) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_stage(stage) : mm6x_is_mm4x(stage) ? mm6_en4x_stage(stage) : mm6x_is_mm3x(stage) ? mm6_en3x_stage(stage) : mm6x_is_wily2(stage) ? &s_wily[stage - MM6X_WILY2_FIRST].def : &k_mm2_stage[stage];
 }
 static const Mm2Obj *obj_of(int stage, unsigned i)
 {
-    return mm6x_is_x9(stage) ? mm6_en9x_obj(stage, i) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_obj(stage, i) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_obj(stage, i) : mm6x_is_mm4x(stage) ? mm6_en4x_obj(stage, i) : mm6x_is_mm3x(stage) ? mm6_en3x_obj(stage, i) :
+    return mm6x_is_mm7(stage) ? mm6_en7x_obj(stage, i) : /* [MM7] */ mm6x_is_x9(stage) ? mm6_en9x_obj(stage, i) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_obj(stage, i) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_obj(stage, i) : mm6x_is_mm4x(stage) ? mm6_en4x_obj(stage, i) : mm6x_is_mm3x(stage) ? mm6_en3x_obj(stage, i) :
            mm6x_is_wily2(stage) ? &s_wily[stage - MM6X_WILY2_FIRST].obj[i] : &k_mm2_obj[k_mm2_stage[stage].obj + i];
 }
 static const Mm2Room *room_def(int stage, unsigned r)
 {
-    return mm6x_is_x9(stage) ? mm6_en9x_room(stage, r) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_room(stage, r) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_room(stage, r) : mm6x_is_mm4x(stage) ? mm6_en4x_room(stage, r) : mm6x_is_mm3x(stage) ? mm6_en3x_room(stage, r) :
+    return mm6x_is_mm7(stage) ? mm6_en7x_room(stage, r) : /* [MM7] */ mm6x_is_x9(stage) ? mm6_en9x_room(stage, r) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_room(stage, r) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_room(stage, r) : mm6x_is_mm4x(stage) ? mm6_en4x_room(stage, r) : mm6x_is_mm3x(stage) ? mm6_en3x_room(stage, r) :
            mm6x_is_wily2(stage) ? &s_wily[stage - MM6X_WILY2_FIRST].room[r] : &k_mm2_room[k_mm2_stage[stage].room + r];
 }
 static unsigned stage_kind(int stage, unsigned i)
 {
-    return mm6x_is_x9(stage) ? mm6_en9x_stage_kind(stage, i) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_stage_kind(stage, i) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_stage_kind(stage, i) : mm6x_is_mm4x(stage) ? mm6_en4x_stage_kind(stage, i) : mm6x_is_mm3x(stage) ? mm6_en3x_stage_kind(stage, i) :
+    return mm6x_is_mm7(stage) ? mm6_en7x_stage_kind(stage, i) : /* [MM7] */ mm6x_is_x9(stage) ? mm6_en9x_stage_kind(stage, i) : /* [MM9] */ mm6x_is_mm5x(stage) ? mm6_en5x_stage_kind(stage, i) : /* [D5a] */ mm6x_is_wily1(stage) ? mm6_en1x_stage_kind(stage, i) : mm6x_is_mm4x(stage) ? mm6_en4x_stage_kind(stage, i) : mm6x_is_mm3x(stage) ? mm6_en3x_stage_kind(stage, i) :
            mm6x_is_wily2(stage) ? s_wily[stage - MM6X_WILY2_FIRST].kind[i] : k_mm2_stage_kind[k_mm2_stage[stage].kind + i];
 }
 /* the stage's Robot Master row (the Wily stages have none yet: an empty row, body $FF) */
@@ -300,11 +302,11 @@ static const Mm2Boss *boss_def(int stage) { return mm6x_x9_stage(stage) >= 0 && 
 #define NK_STATIC (sizeof k_mm2_kind / sizeof k_mm2_kind[0])
 #define NF_STATIC (sizeof k_mm2_frame / sizeof k_mm2_frame[0])
 #define NS_STATIC (sizeof k_mm2_spr / sizeof k_mm2_spr[0])
-static const Mm2Kind *KIND(unsigned i) { return i < NK_STATIC ? &k_mm2_kind[i] : i >= MM6_EN9X_KBASE ? mm6_en9x_kind(i) : i >= MM6_EN5X_KBASE ? mm6_en5x_kind(i) : i >= MM6_EN1X_KBASE ? mm6_en1x_kind(i) : i >= MM6_EN4X_KBASE ? mm6_en4x_kind(i) : i >= MM6_EN3X_KBASE ? mm6_en3x_kind(i) : mm6_boss2w_kind(i - (unsigned)NK_STATIC); }
-static const Mm2Frame *FRAME(unsigned i) { return i < NF_STATIC ? &k_mm2_frame[i] : i >= MM6_EN9X_FBASE ? mm6_en9x_frame(i) : i >= MM6_EN5X_FBASE ? mm6_en5x_frame(i) : i >= MM6_EN1X_FBASE ? mm6_en1x_frame(i) : i >= MM6_EN4X_FBASE ? mm6_en4x_frame(i) : i >= MM6_EN3X_FBASE ? mm6_en3x_frame(i) : mm6_boss2w_frm(i); }
-static const Mm2Spr *SPR(unsigned i) { return i < NS_STATIC ? &k_mm2_spr[i] : i >= MM6_EN9X_SBASE ? mm6_en9x_spr(i) : i >= MM6_EN5X_SBASE ? mm6_en5x_spr(i) : i >= MM6_EN1X_SBASE ? mm6_en1x_spr(i) : i >= MM6_EN4X_SBASE ? mm6_en4x_spr(i) : i >= MM6_EN3X_SBASE ? mm6_en3x_spr(i) : mm6_boss2w_spr(i); }
+static const Mm2Kind *KIND(unsigned i) { return i < NK_STATIC ? &k_mm2_kind[i] : i >= MM6_EN7X_KBASE ? mm6_en7x_kind(i) : i >= MM6_EN9X_KBASE ? mm6_en9x_kind(i) : i >= MM6_EN5X_KBASE ? mm6_en5x_kind(i) : i >= MM6_EN1X_KBASE ? mm6_en1x_kind(i) : i >= MM6_EN4X_KBASE ? mm6_en4x_kind(i) : i >= MM6_EN3X_KBASE ? mm6_en3x_kind(i) : mm6_boss2w_kind(i - (unsigned)NK_STATIC); }
+static const Mm2Frame *FRAME(unsigned i) { return i < NF_STATIC ? &k_mm2_frame[i] : i >= MM6_EN7X_FBASE ? mm6_en7x_frame(i) : i >= MM6_EN9X_FBASE ? mm6_en9x_frame(i) : i >= MM6_EN5X_FBASE ? mm6_en5x_frame(i) : i >= MM6_EN1X_FBASE ? mm6_en1x_frame(i) : i >= MM6_EN4X_FBASE ? mm6_en4x_frame(i) : i >= MM6_EN3X_FBASE ? mm6_en3x_frame(i) : mm6_boss2w_frm(i); }
+static const Mm2Spr *SPR(unsigned i) { return i < NS_STATIC ? &k_mm2_spr[i] : i >= MM6_EN7X_SBASE ? mm6_en7x_spr(i) : i >= MM6_EN9X_SBASE ? mm6_en9x_spr(i) : i >= MM6_EN5X_SBASE ? mm6_en5x_spr(i) : i >= MM6_EN1X_SBASE ? mm6_en1x_spr(i) : i >= MM6_EN4X_SBASE ? mm6_en4x_spr(i) : i >= MM6_EN3X_SBASE ? mm6_en3x_spr(i) : mm6_boss2w_spr(i); }
 /* [S3] anims and room tiles: generated, then mm6_enemies3x.c's */
-static const Mm2Anim *ANIM(unsigned i) { return i >= MM6_EN9X_ABASE ? mm6_en9x_anim(i) : /* [MM9] */ i >= MM6_EN5X_ABASE ? mm6_en5x_anim(i) : /* [D5a] */ i >= MM6_EN1X_ABASE ? mm6_en1x_anim(i) : i >= MM6_EN4X_ABASE ? mm6_en4x_anim(i) : i >= MM6_EN3X_ABASE ? mm6_en3x_anim(i) : &k_mm2_anim[i]; }   /* [S4] MM4 endgame */
+static const Mm2Anim *ANIM(unsigned i) { return i >= MM6_EN7X_ABASE ? mm6_en7x_anim(i) : /* [MM7] */ i >= MM6_EN9X_ABASE ? mm6_en9x_anim(i) : /* [MM9] */ i >= MM6_EN5X_ABASE ? mm6_en5x_anim(i) : /* [D5a] */ i >= MM6_EN1X_ABASE ? mm6_en1x_anim(i) : i >= MM6_EN4X_ABASE ? mm6_en4x_anim(i) : i >= MM6_EN3X_ABASE ? mm6_en3x_anim(i) : &k_mm2_anim[i]; }   /* [S4] MM4 endgame */
 static const Mm2Tile *TILE(unsigned i) { return i >= MM6_EN9X_TBASE ? mm6_en9x_tile(i) : /* [MM9] */ i >= MM6_EN5X_TBASE ? mm6_en5x_tile(i) : /* [D5a] */ i >= MM6_EN1X_TBASE ? mm6_en1x_tile(i) : i >= MM6_EN4X_TBASE ? mm6_en4x_tile(i) : i >= MM6_EN3X_TBASE ? mm6_en3x_tile(i) : &k_mm2_tile[i]; }
 static const Mm2Kind *kind_of(int stage, int local) { return KIND(s_st[stage].kind[local]); }
 static int local_of_mm2(int stage, uint8_t mm2)
@@ -768,6 +770,8 @@ int mm6_enemies_build9(uint8_t *img)
         s_have[k] = (uint8_t)(mm6_en9x_ready(k) && build_stage(img, (unsigned)k));
         ok &= s_have[k] || !mm6_crossover_has_mm9(MM6X_X9_MM10 + i);
     }
+    mm6_en7x_build();                                    /* [MM7] (its stages run without their objects too) */
+    for (int k = MM6X_MM7_FIRST; k < MM6X_MM7_FIRST + MM6X_MM7_STAGES; ++k) s_have[k] = (uint8_t)(mm6_en7x_ready(k) && build_stage(img, (unsigned)k));
     return ok;
 }
 int mm6_enemies_build(uint8_t *img, const uint8_t *mm2_prg, const uint8_t *mm3_rom)
@@ -813,7 +817,7 @@ int mm6_enemies_build(uint8_t *img, const uint8_t *mm2_prg, const uint8_t *mm3_r
         if (mm6x_is_mm9((int)k)) continue;                  /* [MM9] (done) */
         if (mm6x_is_hub((int)k)) continue;                  /* [HUB] the rematch room: no enemies */
         if (mm6x_is_mm10((int)k)) continue;                 /* [MM10] none yet */
-        if (mm6x_is_mm7((int)k)) continue;                  /* [MM7] none yet */
+        if (mm6x_is_mm7((int)k)) continue;                  /* [MM7] (done) */
         if (!*rom_of[game_of((int)k)]) continue;
         if (mm6x_is_wily2((int)k) && !build_wily((int)k)) continue;   /* (not converted: mm6_crossover.c drops it) */
         int x34 = mm6x_is_mm3x((int)k) ? mm6_en3x_ready((int)k) : mm6x_is_mm4x((int)k) ? mm6_en4x_ready((int)k)
@@ -940,6 +944,7 @@ static void load_room(int stage, int room)
         s_room = room;
         return;
     }
+    if (game_of(stage) == 7) { set_palettes(stage, room); s_room = room; return; }   /* [MM7] (tiles: on_dma9) */
     if (game_of(stage) == 3) {
         /* MM3 rooms bring their own BG palette ($AA60 byte 1 = room data index,
          * 16 colours at $AA82 + 20 * index of the stage bank) */
@@ -1718,6 +1723,7 @@ int en_offscreen(const Obj *o)
         m = (o->kd->sflags & 0x08) ? 48 : 0;
     }
     if (o->kd->game == 9 && mm6_en9x_owned(o->kd->type, o->slot)) return 0;
+    if (o->kd->game == 7) m = mm6_en7x_margin(o->kd->type);   /* [MM7] */
     if (o->kd->game == 9) { int g = mm6_en9x_margin(o->kd->type); if (g >= 0) m = g; }
     return y < 0 || y >= 0xF8 || sx < 4 - (m > l ? m : l) || sx > 255 + (m > r ? m : r);
 }
@@ -1796,7 +1802,7 @@ static int take_hits(Obj *o)
         }
         return 1;
     }
-    if (o->kd->game == 9) {                               /* [MM9] real hp; a plain shot 1, other weapons their own damage */
+    if (o->kd->game == 9 || o->kd->game == 7) {            /* [MM9] [MM7] real hp; a plain shot 1, other weapons their own damage */
         int w = v >> 4, dmg = w == 1 ? ((v & 0x0F) >= 3 ? 3 : 1) : v == 0x14 ? 2 : (v & 0x0F);
         if (!dmg || o->kd->hp >= 0x7F) return 0;
         o->flash = 1; SOUND(0x35);
@@ -2234,13 +2240,13 @@ static AiFn ai1_for(uint8_t type)
 }
 static AiFn kind_ai(const Mm2Kind *kd)
 {
-    return kd->game == 9 ? mm6_ai9(kd->type) : /* [MM9] */ kd->game == 1 ? ai1_for(kd->type) : kd->game == 5 ? ai5_for(kd->type) : kd->game == 4 ? ai4_for(kd->type)
+    return kd->game == 7 ? mm6_ai7(kd->type) : /* [MM7] */ kd->game == 9 ? mm6_ai9(kd->type) : /* [MM9] */ kd->game == 1 ? ai1_for(kd->type) : kd->game == 5 ? ai5_for(kd->type) : kd->game == 4 ? ai4_for(kd->type)
          : kd->game == 3 ? ai3_for(kd->type) : ai_for(kd->type);
 }
 static int has_ai_in(int stage, uint8_t type)
 {
     int g = game_of(stage);
-    return (g == 9 || g == 10 ? mm6_ai9(type) : /* [MM9] [MM10] */ g == 1 ? ai1_for(type) : g == 5 ? ai5_for(type) : g == 4 ? ai4_for(type) : g == 3 ? ai3_for(type) : ai_for(type)) != NULL;
+    return (g == 7 ? mm6_ai7(type) : /* [MM7] */ g == 9 || g == 10 ? mm6_ai9(type) : /* [MM9] [MM10] */ g == 1 ? ai1_for(type) : g == 5 ? ai5_for(type) : g == 4 ? ai4_for(type) : g == 3 ? ai3_for(type) : ai_for(type)) != NULL;
 }
 
 static void init_obj(int s, int stage, int local)
@@ -2528,6 +2534,7 @@ static int on_dma9(uint16_t addr)
 {
     (void)addr;
     int stage = stage_now();
+    if (mm6x_is_mm7(stage) && !cyc_mod_isolated()) mm6_en7x_dma(stage);   /* [MM7] */
     if (!mm6x_is_x9(stage) || cyc_mod_isolated()) return 0;
     if (s_sram_stage == stage && mm6_en9x_boss_tiles(stage) && s_st[stage].boss >= 0) mm6_en9x_boss_dma();
     mm6_en9x_dma(stage, s_room);
@@ -2669,7 +2676,9 @@ void mm6_enemies_enable(int on)
     for (int i = 0; i < MM6X_MM9_STAGES; ++i) boss9 |= s_have[MM6X_MM9_FIRST + i] && s_st[MM6X_MM9_FIRST + i].boss >= 0;
     for (int i = 0; i < MM6X_MM10_STAGES; ++i) boss9 |= s_have[MM6X_MM10_FIRST + i] && s_st[MM6X_MM10_FIRST + i].boss >= 0;   /* [MM10] */
     nes_mod_set_function_hook_enabled("mm6.enemy.boss9", on && boss9);
-    nes_mod_set_function_hook_enabled("mm6.enemy.boss9-dma", on && boss9);
+    int have7 = 0;                                        /* [MM7] its sprite tiles are sent there too */
+    for (int i = 0; i < MM6X_MM7_STAGES; ++i) have7 |= s_have[MM6X_MM7_FIRST + i];
+    nes_mod_set_function_hook_enabled("mm6.enemy.boss9-dma", on && (boss9 || have7));
 }
 /* 3F:E387 (the mirrored sprite path of MM6's object drawer, after a sprite was stored):
  * that path (E353) tests the y wrap with ROR / EOR (dy) / INY / BMI, and the INY clobbers

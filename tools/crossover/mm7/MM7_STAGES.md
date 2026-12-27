@@ -1,8 +1,12 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: only the reader exists. Nothing of Mega Man 7 is in the game yet**, and the reader has been tested on a made-up ROM only
-(`test_mm7.py`), not on the real one.
+**State: Cloud Man's level is in the game as a test stage: terrain, colours, ladders, spikes, restart points, the boss door and the moving clouds.
+Missing: enemies, items, Cloud Man himself, his weapon, the music, the intro and the select page.** Nobody is in the boss room yet, so the stage has no end.
+
+```
+MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud
+```
 
 ```
 python3 -I tools/crossover/mm7/render.py "Mega Man 7 (USA).sfc" OUT_DIR [STAGE ...]     (needs numpy and Pillow)
@@ -13,7 +17,8 @@ python3 -I tools/crossover/mm7/test_mm7.py
 
 ## Format
 
-Little-endian. HiROM, so file offset = address & $3FFFFF. Stage number s = 0-13 (`$0B73`); 4 is Turbo Man, the others are not named yet.
+Little-endian. HiROM, so file offset = address & $3FFFFF. Stage number s = 0-13 (`$0B73`); 0 intro, 1 Freeze, 2 Cloud, 3 Junk, 4 Turbo, 5 Slash, 6 Shade, 7 Burst,
+8 Spring, 9 Robot Museum, 10-13 Wily 1-4.
 
 | Table | Entry | |
 |---|---|---|
@@ -47,10 +52,23 @@ Found in: [Syndrome](https://github.com/parasyte/syndrome) (level editor), [Yosh
 | rooms 256 high, view 224 | pages 240 high | pages follow the camera's stops, as Mega Man 9's (14 rows and one repeated) |
 | larger Mega Man and enemies | NES size | Mega Man as he is; jumps and gaps have to be checked in play |
 
+## In the game
+
+- `src/mm6_crossover7.c`: reads the ROM (rooms, tiles, colours) and holds each stage's look and the blocks added to it. `mm6_crossover9.c`: the route
+  (`[MM7]`) and the build. `src/mm6_enemies7x.c`: the objects; the clouds are its first kind.
+- MM7's room is 256 x 256 and a page takes its rows 0-14 one to one, so object places are the same numbers. MM7's player stands 16 px above his feet, MM6's 12.
+- **MM7's jump is 68 px high, MM6's about 48 and shorter.** Every climb has to be tried. Cloud Man needed two more blocks on page 11 (`mm6x7_steps`) and
+  the third cloud half a turn away from the second.
+- A ladder that leads up from the left half of a room needs a gate before its page (the route's last field), or the camera is not still and the room does not change.
+- An attribute "solid upper half" under a wall is air here, or the passage below it is too low.
+- Checked in pieces, from the restart points with energy held: the whole way from the start to the boss room (31 pages), and a restart after a fall on page 13.
+
+Objects, measured in the running original: slots at $19C0, 64 bytes (type +10, subtype +11, x +5, y +8); player x $0C05, y $0C08. Enemy table at file
+$9489 + 5 * type: block, sprite set, two bytes, energy. The clouds are type 18, moved by the stage's controllers (type 2).
+
 ## Steps
 
-1. Run the reader on the real ROM, fix what is wrong, name the stages and the attributes.
-2. Pick the first stage: the one that loses least in `-nes` pictures and needs fewest tiles and gimmicks.
-3. `src/mm6_crossover7.c`, modelled on `mm6_crossover9.c`: the terrain of that stage, reached with a command-line option. Banks and stage numbers after
-   Mega Man 10's, so that older saves keep theirs. The ROM is optional until a stage is finished.
-4. Its enemies, boss and weapon, then music, then the page on the stage select.
+1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds.
+2. Its enemies, items, boss and weapon.
+3. Music, intro, and the page on the stage select. The ROM is optional until a stage is finished.
+4. The next stage.

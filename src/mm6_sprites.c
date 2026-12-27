@@ -4,6 +4,7 @@
 #include "mm6_crossover.h"
 #include "mm6_crossover9.h"
 #include "mm6_enemies9x.h"
+#include "mm6_enemies7x.h"
 #include "mm6_water.h"
 #include "mm6_coop.h"
 #include "mm6_hud.h"
@@ -41,6 +42,7 @@ void mm6_sprites_part(void){
             for(int i=0;i<4;i++)p->colors[i]=R(0x370+(p->attr&3)*4+i)&63;
             int tile=R(0x201+offset),table=cyc_render_line_sprite_table(top);
             const uint8_t *own=mm6_en9x_vtile(mm6_crossover_current(),p->attr,tile);   /* [MM9] */
+            if(!own)own=mm6_en7x_vtile(mm6_crossover_current(),p->attr,tile);   /* [MM7] */
             if(!own)own=mm6_water_tile(s_owner,tile);
             p->tile=(uint8_t)tile;if(!own)p->colors[0]=LIVE;
             for(int y=0;y<8;y++){

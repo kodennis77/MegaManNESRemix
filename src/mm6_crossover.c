@@ -43,6 +43,7 @@ void b2w_lock_register(void);           /* [M] mm6_boss2w.c: the fortress bosses
 #include "mm6_intro.h"
 #include "mm6_enemies.h"
 #include "mm6_enemies9x.h"
+#include "mm6_enemies7x.h"
 #include "mm6_bosses.h"
 #include "mm6_weapons.h"
 #include "mm6_scene2.h"
@@ -221,9 +222,9 @@ void mm6_crossover_frame(uint32_t frame)
     case 9:
         tsa_part(s_current, mm6x9_layout(mm6x_mm9_stage(s_current))->split);
         mm6x9_frame(s_current); mm6_en9x_tick(s_current); mm4_beam(s_current); break;         /* [MM9] */
-    case 7:                                                                                /* [MM7] terrain only so far */
+    case 7:                                                                                /* [MM7] */
         tsa_part(s_current, mm6x9_layout(mm6x_t9_stage(s_current))->split);
-        mm6x9_frame(s_current); mm4_beam(s_current); break;
+        mm6x9_frame(s_current); mm6_en7x_tick(s_current); mm4_beam(s_current); break;
     case 10:                                                                               /* [MM10] (its gimmicks: mm6_blade10x.h) */
         tsa_part(s_current, mm6x9_layout(mm6x_t9_stage(s_current))->split);
         mm6x9_frame(s_current); mm6_en9x_tick(s_current); mm4_beam(s_current); break;

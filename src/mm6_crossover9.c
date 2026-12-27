@@ -232,10 +232,11 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
             {11, 4}, {11, 5}, {12, 5}, {13, 5}, {14, 5}, {15, 5}, {16, 5}, {17, 5}, {18, 5}}, .nlink = 1, .link = {{13, 15}}, .col = 6},
     /* [MM7] Cloud Man: right, up in the first tower (x 7), right, up at x 11, right, up into the building (18, 3), right, up at x 20, out into the
      * open and right to the boss doors (x 6384 and 6640, rows 8-11). MM7's rooms have 16 rows: the last one is left out. Left out too: the side rooms
-     * (16, 3)-(17, 3) and (19, 1). */
+     * (16, 3)-(17, 3) and (19, 1). Gates before the pages 6, 11 and 23: the ladder there leads up from the left half of the room, and MM6 changes rooms
+     * only when the camera stands still on the page. */
     [MM7] = {0, 31, 28, 8, {12, 29}, {6, 12, 19, 23}, {9, 12, 12},
            {{1, 6}, {2, 6}, {3, 6}, {4, 6}, {5, 6}, {6, 6}, {7, 6}, {7, 5}, {8, 5}, {9, 5}, {10, 5}, {11, 5}, {11, 4}, {12, 4}, {13, 4}, {14, 4},
-            {15, 4}, {16, 4}, {17, 4}, {18, 4}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {20, 1}, {21, 1}, {22, 1}, {23, 1}, {24, 1}, {25, 1}, {26, 1}}, 1ull << 24},
+            {15, 4}, {16, 4}, {17, 4}, {18, 4}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {20, 1}, {21, 1}, {22, 1}, {23, 1}, {24, 1}, {25, 1}, {26, 1}}, 1ull << 5 | 1ull << 10 | 1ull << 22 | 1ull << 24},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1569,19 +1570,18 @@ static void lab7(double r, double g, double b, double out[3])
     for (int i = 0; i < 3; ++i) f[i] = x[i] > .008856 ? cbrt(x[i]) : 7.787 * x[i] + 16. / 116;
     out[0] = 116 * f[1] - 16; out[1] = 500 * (f[0] - f[1]); out[2] = 200 * (f[1] - f[2]);
 }
-/* how far MM7 colour c (0-127) is from NES colour n; past 50 it is just wrong */
+/* how far MM7 colour c is from NES colour n; past 50 it is just wrong */
 static uint16_t s_far7[128][64];
-static void far7(void)
+void mm6x7_far(const uint8_t *rgb, int count, uint16_t (*dist)[64])
 {
-    const uint8_t *rgb = mm6x7_rgb();
     for (int n = 0; n < 64; ++n) {
         double a[3], b[3];
         const unsigned v = mm6_select_nes_rgb(n);
         lab7(v >> 16 & 255, v >> 8 & 255, v & 255, a);
-        for (int c = 0; c < 128; ++c) {
+        for (int c = 0; c < count; ++c) {
             lab7(rgb[c * 3], rgb[c * 3 + 1], rgb[c * 3 + 2], b);
             const double d = (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]) + (a[2] - b[2]) * (a[2] - b[2]);
-            s_far7[c][n] = (uint16_t)(d > 2500 ? 2500 : d);
+            dist[c][n] = (uint16_t)(d > 2500 ? 2500 : d);
         }
     }
 }
@@ -1623,7 +1623,7 @@ static int build_stage7(int s)
     const Route *r = &k_route[s];
     const Mm7Look *l = mm6x7_look(s - MM7);
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
-    far7();
+    mm6x7_far(mm6x7_rgb(), 128, s_far7);
     for (int near = 0; near < 8; ++near) {               /* tiles that differ in so few pixels are one: until 256 numbers are enough */
         int n = 1, most = 0, full = 0;
         memset(tile[0], 0, 16); memset(used, 0, sizeof used);
@@ -1631,6 +1631,7 @@ static int build_stage7(int s)
             uint16_t room[16][16];
             const int zone = mm6x7_zone(l, p);
             if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
+            mm6x7_steps(s - MM7, p, room);
             for (int y = 0; y < 16; ++y)
                 for (int x = 0; x < 16; ++x) {
                     const int ry = y < 15 ? y : 14, far_door = x == 0 && p > r->door_page && y >= r->door_row && y < r->door_row + 4;   /* (MM6's door is one cell wide) */
@@ -1639,7 +1640,9 @@ static int build_stage7(int s)
                     memset(c, 0, sizeof *c);
                     if (far_door) memset(t, 0, sizeof t);
                     else {
-                        const int a = mm6x7_attr(room[ry][x]);
+                        int a = mm6x7_attr(room[ry][x]);
+                        /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
+                        if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
                         c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
                         c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
                     }

@@ -1399,15 +1399,13 @@ static int build_(int s)
  * the place; what the sprites being sent show is never replaced. What is there is compared, not remembered: MM6's menu
  * and a loaded state change it. */
 static struct { uint32_t now, used[96]; uint16_t have[96]; } s_dma;   /* (in every save state: which place a tile gets) */
-void mm6_en9x_dma(int k, int room)
+void mm6_en9x_send(const uint8_t *tiles, const uint16_t *vt, unsigned nvt, const uint8_t *keep)
 {
     uint16_t *const have = s_dma.have;                   /* the number whose tile should be there, 0 none */
     uint32_t *const used = s_dma.used, now = ++s_dma.now;
-    const int s = mm6x_x9_stage(k);
     size_t len = 0;
     const uint8_t *chr = cyc_chr_ram(&len);
-    if (s < 0 || !s_st[s].ok || !chr || len < 0x2000) return;
-    const uint8_t *keep = room >= 0 && room < s_st[s].def.nrooms ? s_st[s].keep[room] : NULL;
+    if (!chr || len < 0x2000) return;
     uint8_t busy[96];
     for (int i = 0; i < 96; ++i) busy[i] = keep && (keep[i >> 3] >> (i & 7) & 1);
     for (int pass = 0; pass < 3; ++pass)                 /* sprites that have their tile (sent before), tiles that are there, new ones */
@@ -1418,7 +1416,7 @@ void mm6_en9x_dma(int k, int room)
             if (R(a) >= 0xF0) continue;
             if (v < 256) { if (!pass && id >= 0xA0) { busy[id - 0xA0] = 1; used[id - 0xA0] = now; } continue; }
             if (!pass) continue;
-            if (v - 256 >= s_st[s].nvt) { W(a, 0xF8); continue; }
+            if (v - 256 >= nvt) { W(a, 0xF8); continue; }
             for (int i = 0; i < 96 && p < 0; ++i) if (have[i] == v && !(keep && (keep[i >> 3] >> (i & 7) & 1))) p = i;
             if (p < 0) {
                 if (pass == 1) continue;
@@ -1427,10 +1425,15 @@ void mm6_en9x_dma(int k, int room)
                 have[p] = (uint16_t)v;
             }
             busy[p] = 1; used[p] = now;
-            const uint8_t *src = s_chr + s_st[s].vt[v - 256] * 16;
+            const uint8_t *src = tiles + vt[v - 256] * 16;
             if (memcmp(chr + 0x1A00 + p * 16, src, 16)) for (unsigned b = 0; b < 16; ++b) cyc_mod_chr_poke((uint16_t)(0x1A00 + p * 16 + (int)b), src[b]);
             W(a + 1, 0xA0 + p); W(a + 2, at & ~0x1C);
         }
+}
+void mm6_en9x_dma(int k, int room)
+{
+    const int s = mm6x_x9_stage(k);
+    if (s >= 0 && s_st[s].ok) mm6_en9x_send(s_chr, s_st[s].vt, s_st[s].nvt, room >= 0 && room < s_st[s].def.nrooms ? s_st[s].keep[room] : NULL);
 }
 /* the no-flicker capture sees the sprites before that */
 const uint8_t *mm6_en9x_vtile(int k, int attr, int tile)

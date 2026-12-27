@@ -53,6 +53,8 @@ int mm6_en9x_boss_tiles(int k);                  /* 1: the Robot Master of cross
 int mm6_en10x_intro_form(int k, int f);          /* [MM10] Ballade's two looks: f -1 his intro starts, else the frame to draw for f in it, -1 as it is */
 void mm6_en9x_boss_drawn(int f);                 /* the sprite pass: his frame in it, -1 none */
 void mm6_en9x_dma(int k, int room);               /* the same moment: the tiles of all other sprites; room: the index in mm6_en9x_room, -1 none */
+/* the same for a stage of another module: its tiles, which of them number 256 + i is, and the places not to use (NULL: none) */
+void mm6_en9x_send(const uint8_t *tiles, const uint16_t *vt, unsigned nvt, const uint8_t *keep);
 const uint8_t *mm6_en9x_vtile(int k, int attr, int tile);   /* the 16 bytes of a tile mm6_en9x_dma has not placed yet; NULL: a real tile number */
 void mm6_en9x_boss_dma(void);                    /* the sprite DMA: that frame's tiles into CHR-RAM */
 int mm6_en9x_place(int s, uint32_t id, int n, int *x, int *y);   /* MM9 stage s (0-7): where the n-th object with this id is (stage px); 0 = no more */

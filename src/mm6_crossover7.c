@@ -76,15 +76,23 @@ static int load_tiles(int stage)
     }
     return at != 0;
 }
-static void load_colours(int stage)
+static int colours(unsigned set, unsigned first, unsigned n, uint8_t *rgb)
 {
-    memset(s_rgb, 0, sizeof s_rgb);
-    for (uint32_t p = u16(PAL_SETS + 2 * u8(STAGE_PALS + u16(STAGE_PALS + 2 * (unsigned)stage))); u8(p); p += 4)
+    int any = 0;
+    memset(rgb, 0, n * 3);
+    for (uint32_t p = u16(PAL_SETS + 2 * set); u8(p); p += 4)
         for (unsigned k = 0; k < u8(p); ++k) {
-            const unsigned to = u8(p + 3) + k, c = u16((0x40000 | u16(p + 1)) + 2 * k);
-            for (unsigned i = 0; to < 128 && i < 3; ++i) s_rgb[to * 3 + i] = (uint8_t)((c >> (5 * i) & 31) * 255 / 31);
+            const unsigned to = u8(p + 3) + k - first, c = u16((0x40000 | u16(p + 1)) + 2 * k);
+            for (unsigned i = 0; to < n && i < 3; ++i) rgb[to * 3 + i] = (uint8_t)((c >> (5 * i) & 31) * 255 / 31);
+            any |= to < n;
         }
+    return any;
 }
+unsigned mm6x7_u8(uint32_t a) { return s_rom ? u8(a) : 0; }
+unsigned mm6x7_u16(uint32_t a) { return s_rom ? u16(a) : 0; }
+uint32_t mm6x7_ptr(uint32_t a) { return s_rom ? ptr(a) : 0; }
+unsigned mm6x7_unpack(unsigned index, uint8_t *out, unsigned cap) { return s_rom ? unpack(index, out, cap) : 0; }
+int mm6x7_colours(unsigned set, uint8_t rgb[16 * 3]) { return s_rom && colours(set, 128, 16, rgb); }   /* (sprites: 128 up) */
 int mm6x7_open(int stage)
 {
     if (!s_rom || stage < 0 || stage >= STAGES) return 0;
@@ -94,7 +102,7 @@ int mm6x7_open(int stage)
     S.rooms = ptr(ROOMS + 3 * s); S.nrooms = u16(ROOM_WORDS + 2 * s) / 64;
     S.structs = STRUCTS + ptr(STRUCTS + 3 * s);
     S.blocks = ptr(BLOCKS + 3 * s); S.attrs = ptr(ATTRS + 3 * s);
-    load_colours(stage);
+    colours(u8(STAGE_PALS + u16(STAGE_PALS + 2 * s)), 0, 128, s_rgb);
     return S.w && S.h && load_tiles(stage);
 }
 int mm6x7_room(int gx, int gy, uint16_t block[16][16])
@@ -137,6 +145,15 @@ static const Mm7Look k_look[] = {
       {{0x0F, 0x1B, 0x28}, {0x0F, 0x11, 0x3C}, {0x0C, 0x10, 0x17}, {0x00, 0x0F, 0x10}}}},
 };
 const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
+static const struct { uint8_t look, page, fx, fy, w, h, x, y; } k_step[] = {
+    {0, 11, 13, 6, 2, 2, 8, 8}, {0, 11, 13, 6, 2, 2, 14, 4},   /* Cloud Man: two blocks more on the way up to the ladder at (11, 5) */
+};
+void mm6x7_steps(int i, int page, uint16_t block[16][16])
+{
+    for (unsigned n = 0; n < sizeof k_step / sizeof k_step[0]; ++n)
+        for (int q = 0; k_step[n].look == i && k_step[n].page == page && q < k_step[n].w * k_step[n].h; ++q)
+            block[k_step[n].y + q / k_step[n].w][k_step[n].x + q % k_step[n].w] = block[k_step[n].fy + q / k_step[n].w][k_step[n].fx + q % k_step[n].w];
+}
 int mm6x7_zone(const Mm7Look *l, int page)
 {
     int z = l->run[0].zone;
