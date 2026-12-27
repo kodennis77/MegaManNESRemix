@@ -296,7 +296,8 @@ static unsigned stage_kind(int stage, unsigned i)
 /* the stage's Robot Master row (the Wily stages have none yet: an empty row, body $FF) */
 static const Mm2Boss k_no_boss = {0xFF, 0, 0, 0, 0, 0, {{0}}, 0, 0, 0, {0}, {0}, {0}, {0}, 0};
 static Mm2Boss s_boss9[MM6X_X9_MM10 + MM6X_MM10_STAGES];      /* [MM9] [MM10] (mm6_enemies9x.c; mm6x_x9_stage), body 0: none */
-static const Mm2Boss *boss_def(int stage) { return mm6x_x9_stage(stage) >= 0 && s_boss9[mm6x_x9_stage(stage)].body ? &s_boss9[mm6x_x9_stage(stage)] : stage >= 0 && stage < (int)(sizeof k_mm2_boss / sizeof k_mm2_boss[0]) ? &k_mm2_boss[stage] : &k_no_boss; }
+static Mm2Boss s_boss7[MM6X_MM7_STAGES];                      /* [MM7] body 0: none */
+static const Mm2Boss *boss_def(int stage) { return mm6x_is_mm7(stage) ? (s_boss7[stage - MM6X_MM7_FIRST].body ? &s_boss7[stage - MM6X_MM7_FIRST] : &k_no_boss) : /* [MM7] */ mm6x_x9_stage(stage) >= 0 && s_boss9[mm6x_x9_stage(stage)].body ? &s_boss9[mm6x_x9_stage(stage)] : stage >= 0 && stage < (int)(sizeof k_mm2_boss / sizeof k_mm2_boss[0]) ? &k_mm2_boss[stage] : &k_no_boss; }
 
 /* [B] generated kinds, then MM2's Wily-only kinds built at install (mm6_boss2w.c) */
 #define NK_STATIC (sizeof k_mm2_kind / sizeof k_mm2_kind[0])
@@ -482,7 +483,7 @@ static int build_stage(uint8_t *img, unsigned k)
             /* MM4: a frame equal to an earlier one of the kind (MM4 anims repeat their
              * records, e.g. the pillar's $0C) shares its sprite id. MM9: the boss intros' */
             int same = -1;
-            for (unsigned b = 0; b < a && (kd->game == 4 || kd->game == 9) && same < 0; ++b) if (same_frame(fr, FRAME(kd->frame + b))) same = (int)b;
+            for (unsigned b = 0; b < a && (kd->game == 4 || kd->game == 9 || kd->game == 7) && same < 0; ++b) if (same_frame(fr, FRAME(kd->frame + b))) same = (int)b;
             if (same >= 0) {
                 sid_of[a] = sid_of[same];
                 uint16_t fs = (uint16_t)at;
@@ -771,6 +772,8 @@ int mm6_enemies_build9(uint8_t *img)
         ok &= s_have[k] || !mm6_crossover_has_mm9(MM6X_X9_MM10 + i);
     }
     mm6_en7x_build();                                    /* [MM7] (its stages run without their objects too) */
+    for (int k = MM6X_MM7_FIRST; k < MM6X_MM7_FIRST + MM6X_MM7_STAGES; ++k)
+        if (!mm6_en7x_boss(k, &s_boss7[k - MM6X_MM7_FIRST])) s_boss7[k - MM6X_MM7_FIRST] = k_no_boss;
     for (int k = MM6X_MM7_FIRST; k < MM6X_MM7_FIRST + MM6X_MM7_STAGES; ++k) s_have[k] = (uint8_t)(mm6_en7x_ready(k) && build_stage(img, (unsigned)k));
     return ok;
 }
@@ -1199,6 +1202,7 @@ static void show_tiles3(const Obj *o)
 
 /* [MM9] the room's sprite tiles and colours are loaded again next frame */
 void en_reload_room(void) { s_room = -1; }
+int mm6_enemies_room(void) { return s_room; }
 /* [MM9] the enemy-death burst's picture on a live object of ours (then o->fs = -1: keep it); 0 = not available */
 int en_show_burst(Obj *o)
 {
@@ -1963,8 +1967,8 @@ static int boss_hits(Obj *o)
         if (o->hp < 0) { o->hp = -1; o->fate = 4; return 2; }
         return 1;
     }
-    if (bg == 9 || bg == 10) {
-        /* [MM9] [MM10] the buster 1 (a full charge 3, as MM5's), the chart's picks (td) their themed damage, other weapons 1
+    if (bg == 9 || bg == 10 || bg == 7) {
+        /* [MM9] [MM10] [MM7] the buster 1 (a full charge 3, as MM5's), the chart's picks (td) their themed damage, other weapons 1
          * (Plant Barrier / Centaur Flash 0). Splash Woman: the buster 2, a full charge 4, as in MM9 ($80274588; user, 2026-12-26).
          * MM9 ignores hits for 20 frames. hp as MM4's. */
         const int splash = o->stage == MM6X_MM9_FIRST + 5;

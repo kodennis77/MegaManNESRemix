@@ -24,13 +24,15 @@ enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        NST = MM6X_MM7_STAGES, MAXK = 32, MAXF = 512, MAXS = 8192, MAXV = 1792, MAXO = 128, MAXR = 8 };
 enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_ITEM = 31, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
        T_RAIN = 75,                                      /* MM7's own numbers */
-       T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST };   /* what they fire: kinds of their own here */
+       T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST, T_BOLT, T_BALL,
+       T_CLOUD = 0xF0 };   /* what they fire: kinds of their own here */
 
 /* A kind's frame i is frame f[i] of its set over frame g[i] of it (g 0xFF: nothing under it). set, block and pal as in MM7's enemy table
  * (file $9489 + 5 * type: block, set, damage, -, energy). The boxes are by the pictures.
  * (The cloud hides MM7's player up to the hips. MM6's is smaller, so he stands 5 px higher in it: 34, not 24.) */
 #define NO 0xFF
-static const struct { uint8_t type, set, block; uint16_t pal; const char *name; uint8_t w, h, hp, contact, n, f[16], g[16]; } k_kind[] = {
+enum { BOLT = 5, INTRO = 9 };                            /* a bolt's longest: so many pieces of 16 px and its tip */
+static const struct { uint8_t type, set, block; uint16_t pal; const char *name; uint8_t w, h, hp, contact, n, f[24], g[24]; } k_kind[] = {
     {T_LIFT, 0x07, 0x0B, 0x0F, "Cloud lift", 48, 34, 0x7F, 0, 4, {4, 4, 4, 4}, {0, 1, 2, 3}},
     {T_JET, 0x06, 0x0A, 0x0E, "Purple jet", 24, 14, 1, 2, 7, {0, 1, 2, 3, 4, 5, 6}, {NO, NO, NO, NO, NO, NO, NO}},
     {T_TOP, 0x1B, 0x29, 0x2B, "Top robot", 18, 28, 4, 2, 8, {0, 1, 2, 3, 4, 5, 6, 7}, {NO, NO, NO, NO, NO, NO, NO, NO}},
@@ -47,11 +49,22 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_EGG, 0x22, 0x30, 0x32, "Egg", 24, 24, 4, 2, 1, {6}, {NO}},
     {T_CHICK, 0x22, 0x30, 0x32, "Chick", 10, 8, 1, 2, 3, {3, 4, 5}, {NO, NO, NO}},
     {T_BLAST, 0x1A, 0x28, 0x2A, "Soldier shot", 12, 8, 1, 3, 2, {12, 13}, {NO, NO}},
+    /* Cloud Man: floating (3), charged (3), pointing down, arms up (2); from INTRO on: he comes down as a top and his cloud forms */
+    {T_CLOUD, 0x6E, 0, 0xA1, "Cloud Man", 36, 52, 28, 4, 20, {0, 1, 2, 14, 15, 16, 17, 22, 23, 3, 5, 3, 5, 9, 10, 11, 12, 13, 17, 0},
+     {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_BOLT, 0x6F, 0x6D, 0xA1, "Lightning", 10, 28, 1, 2, 2 * BOLT, {30, 30, 30, 30, 30, 30, 30, 30, 30, 30}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_BALL, 0x6F, 0x6D, 0xA1, "Lightning ball", 22, 18, 1, 2, 4, {15, 17, 16, 18}, {NO, NO, NO, NO}},
 };
 #undef NO
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
+/* Robot Masters (block 0) have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
+ * pieces of u8 rows of 16 bytes, u24 address, u8 place in VRAM (rows of 8 tiles; bit 7: the last) */
+static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}};
 /* what a kind brings along: loaded with it */
-static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST}};
+static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST},
+                                      {T_CLOUD, T_BOLT}, {T_CLOUD, T_BALL}};
+/* the Robot Master of a stage: he waits in its last room */
+static const uint8_t k_master[NST] = {T_CLOUD};
 /* The sprite colours of the pages from `page` on. A kind takes those of the first page it stands on, so a kind's pages must have the same */
 static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {0, 0, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
@@ -59,6 +72,7 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {0, 17, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
     {0, 20, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the soldier */
     {0, 21, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
+    {0, 30, {{0x0F, 0x22, 0x30}, {0x0F, 0x27, 0x30}}},   /* Cloud Man */
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. In MM7 the last two go side by side, 144 px apart; MM6's jump is a block lower and shorter than MM7's, so
@@ -71,11 +85,12 @@ enum { NLIFT = sizeof k_lift / sizeof k_lift[0] };
 static Mm2Kind s_kind[MAXK];
 static Mm2Frame s_frame[MAXF];
 static Mm2Spr s_spr[MAXS];
-static Mm2Anim s_anim[MAXK];
-static uint8_t s_chr[NST][MAXV * 16];
-static uint16_t s_num[MAXV];                             /* a stage's tile n is tile n of its s_chr */
+static Mm2Anim s_anim[2 * MAXK];                         /* a kind's: all its frames; a Robot Master's intro */
+static uint8_t s_chr[NST][2][MAXV * 16];                 /* [stage][1: the last room, the Robot Master's]: his tiles would not fit in with the rest */
+static uint16_t s_num[MAXV];                             /* a stage's tile n is tile n of that */
+static int s_last;                                       /* building: which of the two */
 static unsigned s_nk, s_nf, s_ns;
-static struct { int ok; Mm2Stage def; Mm2Obj obj[MAXO]; Mm2Room room[MAXR]; uint16_t kind[MAXK]; uint16_t nvt; } s_st[NST];
+static struct { int ok; Mm2Stage def; Mm2Obj obj[MAXO]; Mm2Room room[MAXR]; uint16_t kind[MAXK]; uint16_t nvt[2]; } s_st[NST];
 
 static int idx(int k) { return k - MM6X_MM7_FIRST; }
 int mm6_en7x_ready(int k) { return mm6x_is_mm7(k) && s_st[idx(k)].ok; }
@@ -86,7 +101,7 @@ unsigned mm6_en7x_stage_kind(int k, unsigned i) { return s_st[idx(k)].kind[i]; }
 const Mm2Kind *mm6_en7x_kind(unsigned i) { return i - MM6_EN7X_KBASE < s_nk ? &s_kind[i - MM6_EN7X_KBASE] : NULL; }
 const Mm2Frame *mm6_en7x_frame(unsigned i) { return i - MM6_EN7X_FBASE < s_nf ? &s_frame[i - MM6_EN7X_FBASE] : NULL; }
 const Mm2Spr *mm6_en7x_spr(unsigned i) { return i - MM6_EN7X_SBASE < s_ns ? &s_spr[i - MM6_EN7X_SBASE] : NULL; }
-const Mm2Anim *mm6_en7x_anim(unsigned i) { return i - MM6_EN7X_ABASE < s_nk ? &s_anim[i - MM6_EN7X_ABASE] : NULL; }
+const Mm2Anim *mm6_en7x_anim(unsigned i) { return i - MM6_EN7X_ABASE < 2 * s_nk ? &s_anim[i - MM6_EN7X_ABASE] : NULL; }
 
 /* ---- pictures ------------------------------------------------------------ */
 static uint8_t s_vram[VTILES * 32];
@@ -96,9 +111,14 @@ static int load_set(int t)
 {
     static uint8_t data[0x10000];
     uint8_t rgb[16 * 3];
-    const unsigned len = mm6x7_unpack(k_kind[t].block, data, sizeof data);
+    const unsigned len = k_kind[t].block ? mm6x7_unpack(k_kind[t].block, data, sizeof data) : 0;
     uint32_t a = LAYOUTS + mm6x7_u16(LAYOUTS + 2u * k_kind[t].block);
     memset(s_vram, 0, sizeof s_vram);
+    if (!k_kind[t].block) {
+        if (!mm6x7_colours(k_kind[t].pal, rgb)) return 0;
+        mm6x7_far(rgb, 16, s_far);
+        return 1;
+    }
     if (!len || !mm6x7_colours(k_kind[t].pal, rgb)) return 0;
     if (!mm6x7_u8(a)) memcpy(s_vram, data, len < sizeof s_vram ? len : sizeof s_vram);
     else for (unsigned at = 0, last = 0; !last; a += 2) {
@@ -112,13 +132,27 @@ static int load_set(int t)
     mm6x7_far(rgb, 16, s_far);
     return 1;
 }
+/* the tiles of frame f of a Robot Master (a frame may leave some of the ones before it) */
+static void raw_tiles(int t, unsigned f)
+{
+    unsigned i = 0;
+    if (k_kind[t].block) return;
+    while (k_raw[i].set != k_kind[t].set) ++i;
+    for (unsigned g = 0; g <= f; ++g)
+        for (uint32_t a = 0x10000u + mm6x7_u16(0x10000u + k_raw[i].table + 2 * g); mm6x7_u8(a); a += 5) {
+            const uint32_t n = mm6x7_u8(a) * 16u, from = mm6x7_ptr(a + 1), to = (mm6x7_u8(a + 4) & 0x7F) * 512u;
+            for (uint32_t j = 0; j < n && to + j < sizeof s_vram; ++j) s_vram[to + j] = mm6x7_u8(from + j);
+            if (mm6x7_u8(a + 4) & 0x80) break;
+        }
+}
 /* Frame f of the set onto the canvas: its colours, 0 nothing. The first sprite of a frame is in front. */
-static int draw(int t, unsigned f, uint8_t c[CANVAS][CANVAS])
+static int draw_at(int t, unsigned f, int dy, uint8_t c[CANVAS][CANVAS])
 {
     const uint32_t a = mm6x7_ptr((FRAMES & 0x70000u) + mm6x7_u16(FRAMES + 2u * k_kind[t].set) + 3 * f);
+    raw_tiles(t, f);
     for (unsigned i = mm6x7_u8(a); i--; ) {
         const uint32_t p = a + 1 + 4 * i;
-        const int x0 = MID + (int8_t)mm6x7_u8(p), y0 = MID + (int8_t)mm6x7_u8(p + 1), size = mm6x7_u8(p + 3) & 1 ? 16 : 8;
+        const int x0 = MID + (int8_t)mm6x7_u8(p), y0 = MID + dy + (int8_t)mm6x7_u8(p + 1), size = mm6x7_u8(p + 3) & 1 ? 16 : 8;
         const unsigned tile = mm6x7_u8(p + 2), at = mm6x7_u8(p + 3);
         if (x0 < 0 || y0 < 0 || x0 + size > CANVAS || y0 + size > CANVAS) return 0;
         for (int y = 0; y < size; ++y)
@@ -131,8 +165,9 @@ static int draw(int t, unsigned f, uint8_t c[CANVAS][CANVAS])
     }
     return 1;
 }
-/* The canvas as the next frame, in the colours pal */
-static int cut(int s, uint8_t c[CANVAS][CANVAS], const uint8_t pal[2][3])
+static int draw(int t, unsigned f, uint8_t c[CANVAS][CANVAS]) { return draw_at(t, f, 0, c); }
+/* The canvas as the next frame, in the colours pal. Cells with fewer pixels than `least` go: MM6 has 64 sprites in all */
+static int cut(int s, uint8_t c[CANVAS][CANVAS], const uint8_t pal[2][3], int least)
 {
     int best = 1 << 30, bx = 0, by = 0;
     if (s_nf == MAXF) return 0;
@@ -141,8 +176,8 @@ static int cut(int s, uint8_t c[CANVAS][CANVAS], const uint8_t pal[2][3])
         for (int y = o >> 3; y + 8 <= CANVAS; y += 8)
             for (int x = o & 7; x + 8 <= CANVAS; x += 8) {
                 int any = 0;
-                for (int i = 0; i < 64 && !any; ++i) any = c[y + i / 8][x + i % 8];
-                n += any;
+                for (int i = 0; i < 64; ++i) any += c[y + i / 8][x + i % 8] != 0;
+                n += any >= least;
             }
         if (n < best) { best = n; bx = o & 7; by = o >> 3; }
     }
@@ -158,17 +193,17 @@ static int cut(int s, uint8_t c[CANVAS][CANVAS], const uint8_t pal[2][3])
                     const uint8_t v = c[y + i / 8][x + i % 8];
                     int k = 0;
                     if (!v) continue;
-                    any = 1;
+                    ++any;
                     for (int j = 1; j < 3; ++j) if (s_far[v][pal[r][j]] < s_far[v][pal[r][k]]) k = j;
                     err[r] += s_far[v][pal[r][k]];
                     b[r][i / 8] |= (uint8_t)((k + 1 & 1) << (7 - i % 8)); b[r][8 + i / 8] |= (uint8_t)((k + 1 >> 1) << (7 - i % 8));
                 }
-            if (!any) continue;
+            if (any < least) continue;
             const int r = err[1] < err[0];
             unsigned v = 0;
-            while (v < s_st[s].nvt && memcmp(s_chr[s] + v * 16, b[r], 16)) ++v;
+            while (v < s_st[s].nvt[s_last] && memcmp(s_chr[s][s_last] + v * 16, b[r], 16)) ++v;
             if (v == MAXV || s_ns == MAXS) return 0;
-            if (v == s_st[s].nvt) memcpy(s_chr[s] + 16 * s_st[s].nvt++, b[r], 16);
+            if (v == s_st[s].nvt[s_last]) memcpy(s_chr[s][s_last] + 16 * s_st[s].nvt[s_last]++, b[r], 16);
             Mm2Spr *o = &s_spr[s_ns++];
             o->x = (int8_t)(x - MID); o->y = (int8_t)(y - MID);
             o->chr = (uint8_t)(256 + v); o->attr = (uint8_t)(2 + r | (256 + v) >> 8 << 2);
@@ -190,15 +225,22 @@ static int make_kind(int s, int t, int page)
     memset(kd, 0, sizeof *kd);
     kd->type = k_kind[t].type; kd->game = 7; kd->name = k_kind[t].name; kd->hp = k_kind[t].hp; kd->contact = k_kind[t].contact; kd->buster = 1;
     kd->hit_w = k_kind[t].w; kd->hit_h = k_kind[t].h;
-    kd->frame = (uint16_t)(MM6_EN7X_FBASE + s_nf); kd->anim = (uint16_t)(MM6_EN7X_ABASE + s_nk); kd->nanims = 1;
+    kd->frame = (uint16_t)(MM6_EN7X_FBASE + s_nf); kd->anim = (uint16_t)(MM6_EN7X_ABASE + 2 * s_nk); kd->nanims = 2;
     const int n = k_kind[t].n;
     for (int i = 0; i < n; ++i) {
         memset(c, 0, sizeof c);
         if (k_kind[t].g[i] != 0xFF && !draw(t, k_kind[t].g[i], c)) return 0;
-        if (!draw(t, k_kind[t].f[i], c) || !cut(s, c, colours(s, page))) return 0;
+        if (kd->type == T_BOLT) {                        /* its tip is the object's place; the second half: the pieces' other look */
+            for (int j = 0; j <= i % BOLT; ++j) if (!draw_at(t, (i / BOLT + j) % 2 ? 31 : 12, -18 - 16 * j, c)) return 0;
+            if (!draw_at(t, 30, -7, c)) return 0;
+        } else if (!draw(t, k_kind[t].f[i], c)) return 0;
+        if (!cut(s, c, colours(s, page), kd->type == T_CLOUD ? 9 : 1)) return 0;
     }
     kd->frames = (uint8_t)n;
-    s_anim[s_nk].id = 0; s_anim[s_nk].first = 0; s_anim[s_nk].n = kd->frames;
+    if (getenv("MM6X_DEBUG")) for (int i = 0; i < n; ++i) fprintf(stderr, " %u", s_frame[s_nf - (unsigned)(n - i)].n);
+    Mm2Anim *a = &s_anim[2 * s_nk];
+    a[0].id = 0; a[0].first = 0; a[0].n = kd->frames;
+    a[1].id = 1; a[1].first = kd->type >= T_CLOUD ? INTRO : 0; a[1].n = (uint8_t)(kd->frames - a[1].first);
     s_st[s].kind[s_st[s].def.nkinds++] = (uint16_t)(MM6_EN7X_KBASE + s_nk++);
     return 1;
 }
@@ -212,9 +254,9 @@ static int need(int s, int type, int page)
 {
     const int t = kind_of(type);
     for (int i = 0; i < s_st[s].def.nkinds; ++i) if (s_kind[s_st[s].kind[i] - MM6_EN7X_KBASE].type == type) return 1;
-    const unsigned had = s_st[s].nvt;
-    if (t < 0 || !make_kind(s, t, page)) { fprintf(stderr, "[enemies7x] type %d: not decoded (%u tiles, %u sprites, %u frames)\n", type, s_st[s].nvt, s_ns, s_nf); return 0; }
-    if (getenv("MM6X_DEBUG")) fprintf(stderr, "[enemies7x] %s: %u tiles\n", k_kind[t].name, s_st[s].nvt - had);
+    const unsigned had = s_st[s].nvt[s_last];
+    if (t < 0 || !make_kind(s, t, page)) { fprintf(stderr, "[enemies7x] type %d: not decoded (%u tiles, %u sprites, %u frames)\n", type, s_st[s].nvt[s_last], s_ns, s_nf); return 0; }
+    if (getenv("MM6X_DEBUG")) fprintf(stderr, "[enemies7x] %s: %u tiles\n", k_kind[t].name, s_st[s].nvt[s_last] - had);
     for (unsigned i = 0; i < sizeof k_child / sizeof k_child[0]; ++i) if (k_child[i][0] == type && !need(s, k_child[i][1], page)) return 0;
     return 1;
 }
@@ -248,10 +290,13 @@ static int build(int s)
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);
+    s_last = 0;
     g->name = names[s];
     if (!L) return 0;
     for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
     if (!enemies(s)) return 0;
+    s_last = 1;
+    if (!need(s, k_master[s], L->pages - 1)) return 0;
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) {
         if (k_colour[i].stage != s) continue;
         if (g->nrooms) s_st[s].room[g->nrooms - 1].last = (uint8_t)(k_colour[i].page - 1);
@@ -259,7 +304,7 @@ static int build(int s)
         rm->first = k_colour[i].page; rm->last = (uint8_t)(L->pages - 1);
         memcpy(rm->pal, k_colour[i].pal, sizeof rm->pal);
     }
-    if (getenv("MM6X_DEBUG")) fprintf(stderr, "[enemies7x] %s: %u objects, %u kinds, %u tiles\n", g->name, g->nobj, g->nkinds, s_st[s].nvt);
+    if (getenv("MM6X_DEBUG")) fprintf(stderr, "[enemies7x] %s: %u objects, %u kinds, %u + %u tiles\n", g->name, g->nobj, g->nkinds, s_st[s].nvt[0], s_st[s].nvt[1]);
     return 1;
 }
 int mm6_en7x_build(void)
@@ -275,11 +320,29 @@ int mm6_en7x_build(void)
     }
     return n;
 }
-void mm6_en7x_dma(int k) { if (mm6_en7x_ready(k)) mm6_en9x_send(s_chr[idx(k)], s_num, s_st[idx(k)].nvt, NULL); }
+int mm6_en7x_boss(int k, Mm2Boss *b)
+{
+    if (!mm6_en7x_ready(k)) return 0;
+    const int s = idx(k), t = kind_of(k_master[s]);
+    memset(b, 0, sizeof *b);
+    b->body = k_master[s]; b->intro = 1; b->pose = (uint8_t)(k_kind[t].n - INTRO - 1);
+    b->probe_x = 11; b->probe_y = 37; b->iframes = 60;
+    memcpy(b->pal, colours(s, 255), sizeof b->pal);
+    return 1;
+}
+static int last_room(int s) { return mm6_enemies_room() == s_st[s].def.nrooms - 1; }
+void mm6_en7x_dma(int k)
+{
+    if (!mm6_en7x_ready(k)) return;
+    const int s = idx(k), l = last_room(s);
+    mm6_en9x_send(s_chr[s][l], s_num, s_st[s].nvt[l], NULL);
+}
 const uint8_t *mm6_en7x_vtile(int k, int attr, int tile)
 {
     const unsigned v = (unsigned)(attr >> 2 & 7) << 8 | (unsigned)tile;
-    return !mm6_en7x_ready(k) || v < 256 || v - 256 >= s_st[idx(k)].nvt ? NULL : s_chr[idx(k)] + (v - 256) * 16;
+    if (!mm6_en7x_ready(k) || v < 256) return NULL;
+    const int s = idx(k), l = last_room(s);
+    return v - 256 >= s_st[s].nvt[l] ? NULL : s_chr[s][l] + (v - 256) * 16;
 }
 
 /* ---- behaviour ------------------------------------------------------------ */
@@ -563,6 +626,123 @@ static void ai_fan(Obj *o)
     } else en_hold(o, turn[(o->vy - 131) / 4]);
     if (++o->vy == 223) { o->vy = 0; o->aux ^= 1; }
 }
+/* Cloud Man, as MM7 has him, 28 energy. He hovers 37 px above his feet's floor.
+ *   Storm: he waits 48 frames, a bolt comes down on him (19), it charges him (42), he raises his arms (11) and strikes: two balls run off to
+ *   each side, the second pair 9 frames after the first (20); 64 frames of rest. Three times in a row.
+ *   Flight: up 20 px, over the player and back 2 px a frame, then to him, slower, and down on him.
+ *   Strike: up 92 px, a bolt charges him there, he points and sends it down below him, and comes down.
+ * In MM7 the storm pushes nobody, but darkens the picture: not here. MM7 has pits at the room's sides, here there is floor.
+ * phase: what he does, timer: its frames, aux: which attack is next (low three bits), the way he flies (bit 3), the passes (from bit 4) */
+enum { B_WAIT, B_IDLE, B_CALL, B_CHARGE, B_ARMS, B_STRIKE, B_REST, B_UP, B_FLY, B_BRAKE, B_DOWN,
+       B_RISE, B_HOVER, B_CALL2, B_CHARGE2, B_AIM, B_SHOOT, B_LAND };
+static void ai_cloud(Obj *o)
+{
+    enum { HOME = 192 - 37, HIGH = HOME - 92, FAST = 0x220, SLOW = 0x130 };
+    static const uint8_t spark[14] = {3, 4, 4, 5, 5, 4, 4, 3, 4, 4, 5, 5, 4, 4}, sway[4] = {0, 1, 2, 1};
+    if (en_boss_hits(o) == 2) return;
+    o->cls = (uint8_t)(0x10 | o->kd->contact);
+    const int t = o->timer, dx = dist_x(o), x = px(o->x) & 255;
+    int f = sway[t / 8 % 4], next = -1;
+    switch (o->phase) {
+    case B_WAIT:
+        en_face_player(o);
+        if (t == 31) next = (o->aux & 7) < 3 ? B_IDLE : (o->aux & 7) == 3 ? B_UP : B_RISE;
+        break;
+    case B_IDLE: if (t == 47) next = B_CALL; break;
+    case B_CALL:
+    case B_CALL2:                                        /* the bolt goes as far as his top */
+        if (!t) { const int s = fire(o, T_BOLT, 0, 0, 0, 0); if (s >= 0) { W(O_Y + s, 8); W(O_AUX + s, px(o->y) - 28); W(O_PHASE + s, 1); } }
+        if (t == (o->phase == B_CALL ? 18 : 8)) next = o->phase + 1;
+        break;
+    case B_CHARGE:
+    case B_CHARGE2:
+        if (!t) SOUND(0x35);
+        f = spark[t / 3 % 14];
+        if (t == 41) next = o->phase + 1;
+        break;
+    case B_ARMS: f = t < 7 ? sway[t / 2 % 4] : 7; if (t == 10) next = B_STRIKE; break;
+    case B_STRIKE:
+        f = 8;
+        if (!t || t == 9) {
+            SOUND(0x25);
+            for (int r = 0; r < 2; ++r) { const int s = en_spawn(o->stage, T_BALL, px(o->x), px(o->y) + 31, r); if (s >= 0) en_set_speed(s, r ? 0x200 : -0x200, 0); }
+        }
+        if (t == 19) next = B_REST;
+        break;
+    case B_REST: if (t == 63) { ++o->aux; next = (o->aux & 7) < 3 ? B_IDLE : B_WAIT; } break;
+    case B_UP:
+        o->y -= 0x100;
+        if (t == 19) { o->aux = (uint8_t)((o->aux & 7) | (dx > 0 ? 8 : 0)); o->right = dx > 0; next = B_FLY; }
+        break;
+    case B_FLY: {
+        const int way = o->aux & 8 ? 1 : -1, pass = o->aux >> 4, top = pass < 2 ? FAST : SLOW;
+        o->vx += way * 0x20;
+        if (o->vx * way > top) o->vx = way * top;
+        o->x += o->vx;
+        if (dx * way <= (pass < 2 ? -72 : 12) || (way > 0 ? x >= 206 : x < 58)) next = B_BRAKE;
+        break;
+    }
+    case B_BRAKE:
+        o->vx -= o->vx / 8;
+        if (x > 40 && x < 216) o->x += o->vx;
+        if (t == 15) {
+            o->vx = 0; o->right = dx > 0;
+            if (o->aux >> 4 == 2) next = B_DOWN;
+            else { o->aux = (uint8_t)((o->aux & 7) + (o->aux >> 4 << 4) + 16 + (dx > 0 ? 8 : 0)); next = B_FLY; }
+        }
+        break;
+    case B_DOWN: o->y += 0x100; if (t == 19) { o->aux = 4; next = B_WAIT; } break;
+    case B_RISE:
+        o->vy = -0x100 - 0x20 * t;
+        o->y += o->vy;
+        if (px(o->y) <= HIGH) { o->y = HIGH * 256; next = B_HOVER; }
+        break;
+    case B_HOVER: if (t == 47) next = B_CALL2; break;
+    case B_AIM: f = t < 7 ? sway[t / 2 % 4] : 6; if (t == 7) next = B_SHOOT; break;
+    case B_SHOOT:
+        f = 6;
+        if (!t) { SOUND(0x25); const int s = fire(o, T_BOLT, 0, 32, 0, 0); if (s >= 0) { W(O_AUX + s, px(o->y) + 32); W(O_PHASE + s, 2); } }
+        if (t == 15) next = B_LAND;
+        break;
+    case B_LAND:
+        o->y += 0x200;
+        if (px(o->y) >= HOME) { o->y = HOME * 256; o->aux = 0; next = B_WAIT; }
+        break;
+    }
+    en_hold(o, f);
+    if (next < 0) o->timer = t + 1; else { o->phase = next; o->timer = 0; }
+}
+/* Its tip falls 11 px a frame, then the rest of it follows into what it met. phase 1: from the top of the screen down to y = aux (Cloud Man);
+ * 2: out of his cloud at y = aux down to the floor; 3: it has met it. vx: frames since */
+static void ai_bolt(Obj *o)
+{
+    enum { V = 11, FLOOR = 192 };
+    const int from = o->phase == 2 ? o->aux : 0;
+    int len;
+    o->cls = (uint8_t)(0xD0 | o->kd->contact);
+    o->timer = (o->timer + 1) & 255;
+    if (o->phase < 3) {
+        const int to = o->phase == 1 ? o->aux : FLOOR;
+        o->y += V << 8;
+        len = px(o->y) - from;
+        if (px(o->y) >= to) { len = to - from; o->y = to << 8; o->phase = 3; o->vy = len > 16 * BOLT + 10 ? 16 * BOLT + 10 : len; }
+    } else { o->vy -= V; len = o->vy; }
+    int n = (len - 10) / 16;
+    if (n > BOLT) n = BOLT;
+    if (o->phase == 3 && n < 1) { o->fate = 2; return; }
+    if (n < 1) { o->hidden = 1; n = 1; }
+    en_hold(o, n - 1 + (o->timer / 2 & 1 ? BOLT : 0));
+}
+/* 2 px a frame at first, faster by 36 / 256 each frame, along the floor to the wall */
+static void ai_ball(Obj *o)
+{
+    o->cls = (uint8_t)(0xD0 | o->kd->contact);
+    en_hold(o, o->timer / 2 % 4);
+    o->timer = (o->timer + 1) & 7;
+    o->vx += o->vx > 0 ? 36 : -36;
+    en_move_free(o);
+    if (en_solid(en_tile(o->stage, px(o->x) + (o->vx > 0 ? 10 : -10), px(o->y)))) o->fate = 5;
+}
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {
@@ -580,6 +760,9 @@ AiFn mm6_ai7(uint8_t type)
     case T_EGG: return ai_egg;
     case T_CHICK: return ai_chick;
     case T_BOMB: return ai_bomb;
+    case T_CLOUD: return ai_cloud;
+    case T_BOLT: return ai_bolt;
+    case T_BALL: return ai_ball;
     case T_SHOT: case T_BLAST: return ai_shot;
     }
     return NULL;

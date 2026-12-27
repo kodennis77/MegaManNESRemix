@@ -1,8 +1,8 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: Cloud Man's level is in the game as a test stage: terrain, colours, ladders, spikes, restart points, the boss door, the moving clouds and the
-enemies. Missing: items, Cloud Man himself, his weapon, the music, the intro and the select page.** Nobody is in the boss room yet, so the stage has no end.
+**State: Cloud Man's level is in the game as a test stage: terrain, colours, ladders, spikes, restart points, the boss door, the moving clouds, the
+enemies, the items and Cloud Man. He can be beaten and the stage ends. Missing: his weapon, the music, the intro and the select page (it shows Blizzard Man).**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud
@@ -70,7 +70,14 @@ weather robot does not turn over (nor the weather); the red walker does not come
 
 ## Steps
 
-1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds and enemies.
-2. Its items, boss and weapon.
+1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds, enemies, items and boss.
+2. Its weapon.
 3. Music, intro, and the page on the stage select. The ROM is optional until a stage is finished.
 4. The next stage.
+
+Cloud Man (type 61; `mm6_enemies7x.c` ai_cloud), from the running original, 28 energy: slot byte +3 is his step, +46 his energy; the bolts are type 67, the
+balls on the floor are in another list of objects ($0EC0 up, type 12). A Robot Master's tiles are raw in the ROM and loaded for each frame (table of set $6E:
+$81:CF9D). They would not fit beside the stage's 1266, so the last room has a second set of tiles (mm6_enemies7x.c s_chr[][1]).
+Ours: 60 frames without harm after a hit, the balls' damage (2), the bolt's length, floor where MM7 has pits at the room's side, no rain or dark sky.
+He is 47 sprites: with the energy bars and Mega Man more than the console's 64, so he flickers with NO FLICKER off. Pictures for QA: `--present-out FILE
+--present-every N`; `--screenshot` shows only the console's 64.

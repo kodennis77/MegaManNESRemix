@@ -2200,7 +2200,17 @@ static int install_all(void)
             v[20] = (uint8_t)-hx10; v[21] = (uint8_t)(hy10 - 1); v[22] = (uint8_t)hx10; v[23] = (uint8_t)(hy10 - 1);
             continue;
         }
-        if (mm6x_is_mm7(k)) { v[33] = mm6x9_beam_y(mm6x_t9_stage(k), 0, mm9_floor); continue; }   /* [MM7] MM6's boss room and stock boss for now */
+        if (mm6x_is_mm7(k)) {                           /* [MM7] MM6's boss room, its Robot Master as MM9's */
+            v[33] = mm6x9_beam_y(mm6x_t9_stage(k), 0, mm9_floor);
+            const int boss7 = mm6_enemies_boss_type(k);
+            int hx7, hy7;
+            if (boss7 < 0) continue;
+            mm6_enemies_boss_probe(k, &hx7, &hy7);
+            v[16] = (uint8_t)boss7; v[17] = (uint8_t)(pal_addr + 17); v[18] = (uint8_t)((pal_addr + 17) >> 8);
+            v[19] = 0x00;                                   /* teleport out where he stands */
+            v[20] = (uint8_t)-hx7; v[21] = (uint8_t)(hy7 - 1); v[22] = (uint8_t)hx7; v[23] = (uint8_t)(hy7 - 1);
+            continue;
+        }
         if (mm6x_is_mm9(k)) {                           /* [MM9] MM6's boss room; the intro screen: mm6_intro9.c */
             v[33] = mm6x9_beam_y(mm6x_mm9_stage(k), 0, mm9_floor);   /* restart pages: mm4_beam() */
             if (mm6x_is_wily9(k) || mm6x_is_end9(k)) { v[19] = 0x00; continue; }   /* Wily 1-4, [E9] Endless Attack: no MM6 boss room, intro or weapon get */
