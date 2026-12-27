@@ -1,8 +1,8 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: Cloud Man's level is in the game as a test stage: terrain, colours, ladders, spikes, restart points, the boss door, the moving clouds, the
-enemies, the items and Cloud Man. He can be beaten and gives his weapon, Thunder Bolt. Missing: the music, the intro and the select page (it shows Blizzard Man).**
+**State: Cloud Man's stage is in the game, chosen on Mega Man 7's page of the stage select: his intro, the music, terrain, colours, ladders, spikes, restart points, the boss door, the moving clouds, the
+enemies, the items and Cloud Man. He can be beaten and gives his weapon, Thunder Bolt. Not done: one play from start to end in one go; the music was never judged by ear.**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud
@@ -72,7 +72,7 @@ weather robot does not turn over (nor the weather); the red walker does not come
 
 1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds, enemies, items and boss.
 2. Done: its weapon.
-3. Done: the page on the stage select, and his intro. Open: the music.
+3. Done: the page on the stage select, his intro and the music.
 4. The next stage.
 
 Cloud Man (type 61; `mm6_enemies7x.c` ai_cloud), from the running original, 28 energy: slot byte +3 is his step, +46 his energy; the bolts are type 67, the
@@ -95,3 +95,13 @@ To see the original's: in a stage, $0B79 = 0, $0B7A = 1, $DF = 4, $E0-$E2 = 0.
 
 Intro (`mm6_intro7.c`, run by `mm6_intro9.c`): the times and speeds are measured. Its border is tiles 400-411 of the same block, the names are sprite set $7F
 (block 132, frame 0 Cloud Man). A new stage needs its name's frame and colours, and three frames of its boss (`mm6_en7x_intro`).
+
+Music (`mm6_music7.c`; asked for in `mm6_music.c` `mm7_song_for`): the notes come from the ROM while they play, the NES sounds are ours. Song table at file $50033, 3 bytes each
+from $50000: length, address in the sound chip's memory, then 8 track addresses (high byte first, like every address in a track). Songs: 4 select, 6 Cloud Man, 14 Robot
+Master, 21 intro, 24 the lab, 26 weapon get, 28 stage clear; the game over's is not found (MM6's plays). A track's bytes:
+- $20 up: a note, low 5 bits its key (0 a rest), high 3 its length, 192 >> (7 - n) ticks. MIDI's key = octave * 12 + key - 1 (+ 24 octave bit, + transposes).
+- 00 triplet, 01 slur, 03 octave up: on / off; 02 the next note half longer; 04 sets the three (bits $20, $40, $08). 05 tempo (2 bytes): tempo / 256 ticks each 16 ms.
+- 06 held part of a note / 256, 07 volume, 08 instrument, 09 octave, 0A transpose all, 0B transpose, 0C tuning, 0D slide, 18 pan, 19 main volume, 1A vibrato (2), 1B / 1C echo (2 / 1), 1D release.
+- 0E-11 repeat (times, address), 12-15 leave it on its last time (bits as 04, address), 16 go to, 17 end.
+Checked against a recording of the original: notes and tempo of song 6 fit over 37 s. Ours: which tracks the four channels play (`k_song`; a new stage's song needs a row), the
+sounds (`k_tone`, `k_drum`), the bass an octave up; slides and echo are left out. QA: `MM6_MUSIC_DEBUG=1`, `--wav-out FILE`, `MM6_WGET_GAME=6` for the weapon get song (the other games' screens keep theirs).
