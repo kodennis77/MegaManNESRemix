@@ -77,7 +77,7 @@ static const Weak k_weak[MM6_WEAK_BOSSES] = {
 static int game_of(int k)
 {
     return k >= 1 && k <= 8 ? 2 : k >= 9 && k <= 16 ? 3 : k >= 23 && k <= 30 ? 4 : k >= 33 && k <= 40 ? 5 :
-           k >= 43 && k <= 48 ? 1 : k >= 50 && k <= 57 ? 9 : k >= 58 && k <= 68 ? 10 : 0;
+           k >= 43 && k <= 48 ? 1 : k >= 50 && k <= 57 ? 9 : k >= 58 && k <= 68 ? 10 : k == 69 ? 7 : 0;
 }
 /* [MM9] Every boss of MM1-MM6 (Robot Masters and castles) is weak to one MM9 weapon too, with the row's themed `dmg`.
  * The pick follows the row's theme: an MM6 Wind Storm row takes Tornado Blow (54), a Plant Barrier row Jewel Satellite
@@ -115,8 +115,8 @@ static int pick10(const Weak *b)
     default: return 0;
     }
 }
-/* the row's pick for game g (1-6, 9, 10) */
-static int pick_of(const Weak *b, int g) { return g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
+/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick; the row's pick for game g (1-7, 9, 10) */
+static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
 static int own_game(int boss) { return boss < 32 ? 2 + boss / 8 : boss < MM6_WEAK_MM6 ? 1 : 6; }
 
 int mm6_weak_pick(int boss, int g)
@@ -154,13 +154,19 @@ static const Weak k_weak10[8] = {
     {{45,  4, 13, 24, 34, 0x7}, 4},   /* Solar    Ice Bubble Top Rain Water Blizzard (Water Shield 6) */
 };
 static int is_mm10(int stage) { return stage >= MM10_FIRST && stage < MM10_FIRST + (int)(sizeof k_weak10 / sizeof k_weak10[0]); }
+/* [MM7] Its Robot Masters. Cloud Man is weak to Danger Wrap, a bomb, in MM7; his own weapon does 2, as there */
+#define MM7_FIRST 189                  /* MM6X_MM7_FIRST */
+static const Weak k_weak7[1] = {
+    {{46,  8, 12, 25, 39, 0x8}, 4},   /* Cloud    Bomb Crash Hard Drill Napalm Flame */
+};
+static int is_mm7(int stage) { return stage >= MM7_FIRST && stage < MM7_FIRST + (int)(sizeof k_weak7 / sizeof k_weak7[0]); }
 static int row9(int stage) { return stage == SPECIAL9 ? 8 : stage - MM9_FIRST; }
 
 int mm6_weak_hit(int stage, uint8_t v)
 {
-    if (stage < 0 || (stage >= MM6_WEAK_MM6 && !is_mm9(stage) && !is_mm10(stage))) return -1;
-    const Weak *b = is_mm10(stage) ? &k_weak10[stage - MM10_FIRST] : is_mm9(stage) ? &k_weak9[row9(stage)] : &k_weak[stage];
-    int w = v >> 4, own = is_mm10(stage) ? 10 : is_mm9(stage) ? 9 : own_game(stage);
+    if (stage < 0 || (stage >= MM6_WEAK_MM6 && !is_mm9(stage) && !is_mm10(stage) && !is_mm7(stage))) return -1;
+    const Weak *b = is_mm7(stage) ? &k_weak7[stage - MM7_FIRST] : is_mm10(stage) ? &k_weak10[stage - MM10_FIRST] : is_mm9(stage) ? &k_weak9[row9(stage)] : &k_weak[stage];
+    int w = v >> 4, own = is_mm7(stage) ? 7 : is_mm10(stage) ? 10 : is_mm9(stage) ? 9 : own_game(stage);
     if (w == 0xE && is_mm9(stage) && mm6_weapons_selected() >= 50 && mm6_weapons_selected() <= 57) {   /* MM9's own weapon: MM9's table ($80274588), by stage slot and weapon - 50 */
         static const uint8_t k_dmg9[9][8] = {
             /*            Concrete Magma Hornet Hole Tornado Jewel Trident Plug */
@@ -186,6 +192,7 @@ int mm6_weak_hit(int stage, uint8_t v)
     }
     if (w == 0xE) {
         int k = mm6_weapons_selected(), g = game_of(k);
+        if (g == 7 && own == 7) return 2;
         return g && g != own && pick_of(b, g) == k ? b->dmg : -1;
     }
     return w >= 5 && w <= 0xC && b->pick[5] == w ? b->dmg : -1;

@@ -20,6 +20,7 @@ const Mm2Frame *mm6_en7x_frame(unsigned i);
 const Mm2Spr *mm6_en7x_spr(unsigned i);
 const Mm2Anim *mm6_en7x_anim(unsigned i);
 int mm6_en7x_boss(int k, Mm2Boss *b);              /* the Robot Master's row; 0 = none */
+const uint8_t *mm6_en7x_weapon_chr(void);          /* Thunder Bolt's tiles, NULL without the ROM */
 int mm6_en7x_item(uint8_t type, uint8_t sub);   /* the type of MM6's item for it, -1 none */
 int mm6_en7x_margin(uint8_t type);               /* how far outside the picture (px) a kind is kept */
 void mm6_en7x_tick(int k);                       /* once a frame */

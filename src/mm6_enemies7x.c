@@ -57,9 +57,9 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
 };
 #undef NO
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
-/* Robot Masters (block 0) have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
+/* Robot Masters (block 0) and weapons have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
  * pieces of u8 rows of 16 bytes, u24 address, u8 place in VRAM (rows of 8 tiles; bit 7: the last) */
-static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}};
+static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}};
 /* what a kind brings along: loaded with it */
 static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST},
                                       {T_CLOUD, T_BOLT}, {T_CLOUD, T_BALL}};
@@ -132,12 +132,11 @@ static int load_set(int t)
     mm6x7_far(rgb, 16, s_far);
     return 1;
 }
-/* the tiles of frame f of a Robot Master (a frame may leave some of the ones before it) */
-static void raw_tiles(int t, unsigned f)
+/* the tiles of frame f of a set of k_raw[] (a frame may leave some of the ones before it); other sets have theirs already */
+static void raw_tiles(unsigned set, unsigned f)
 {
     unsigned i = 0;
-    if (k_kind[t].block) return;
-    while (k_raw[i].set != k_kind[t].set) ++i;
+    while (k_raw[i].set != set) if (++i == sizeof k_raw / sizeof k_raw[0]) return;
     for (unsigned g = 0; g <= f; ++g)
         for (uint32_t a = 0x10000u + mm6x7_u16(0x10000u + k_raw[i].table + 2 * g); mm6x7_u8(a); a += 5) {
             const uint32_t n = mm6x7_u8(a) * 16u, from = mm6x7_ptr(a + 1), to = (mm6x7_u8(a + 4) & 0x7F) * 512u;
@@ -146,10 +145,10 @@ static void raw_tiles(int t, unsigned f)
         }
 }
 /* Frame f of the set onto the canvas: its colours, 0 nothing. The first sprite of a frame is in front. */
-static int draw_at(int t, unsigned f, int dy, uint8_t c[CANVAS][CANVAS])
+static int draw_set(unsigned set, unsigned f, int dy, uint8_t c[CANVAS][CANVAS])
 {
-    const uint32_t a = mm6x7_ptr((FRAMES & 0x70000u) + mm6x7_u16(FRAMES + 2u * k_kind[t].set) + 3 * f);
-    raw_tiles(t, f);
+    const uint32_t a = mm6x7_ptr((FRAMES & 0x70000u) + mm6x7_u16(FRAMES + 2u * set) + 3 * f);
+    raw_tiles(set, f);
     for (unsigned i = mm6x7_u8(a); i--; ) {
         const uint32_t p = a + 1 + 4 * i;
         const int x0 = MID + (int8_t)mm6x7_u8(p), y0 = MID + dy + (int8_t)mm6x7_u8(p + 1), size = mm6x7_u8(p + 3) & 1 ? 16 : 8;
@@ -165,7 +164,44 @@ static int draw_at(int t, unsigned f, int dy, uint8_t c[CANVAS][CANVAS])
     }
     return 1;
 }
+static int draw_at(int t, unsigned f, int dy, uint8_t c[CANVAS][CANVAS]) { return draw_set(k_kind[t].set, f, dy, c); }
 static int draw(int t, unsigned f, uint8_t c[CANVAS][CANVAS]) { return draw_at(t, f, 0, c); }
+/* Thunder Bolt, weapon 69 (sprite set $5C, colours 1-6 the ball from white to dark, 11-13 its sparks), as 28 tiles of MM6's: the order
+ * is gen_weapon_data.py's. The light ones become MM6's colour 2, the dark ones 3, the edge 1; the sparks are 2 alone. NULL: no ROM */
+const uint8_t *mm6_en7x_weapon_chr(void)
+{
+    enum { BALL, RING, SPARK, FLASH };
+    /* a run of tiles n from t on, w a row: frame f from x, y on; past `fold` pixels (0: none) it goes back, its halves are alike */
+    static const struct { uint8_t t, n, w, f, how, fold; int8_t x, y; } k[] = {
+        {0, 1, 1, 0, BALL, 12, -22, -12}, {1, 1, 1, 0, BALL, 12, -14, -12}, {2, 1, 1, 0, BALL, 12, -22, -4}, {3, 1, 1, 0, BALL, 12, -14, -4},
+        {4, 1, 1, 0, SPARK, 0, 3, -11}, {5, 1, 1, 0, SPARK, 0, -8, -16}, {6, 1, 1, 0, SPARK, 0, 5, 3}, {7, 1, 1, 0, SPARK, 0, -6, 8}, {8, 1, 1, 0, SPARK, 0, 18, -9},
+        {9, 1, 1, 2, SPARK, 0, -19, -16}, {10, 1, 1, 2, SPARK, 0, 16, 2}, {11, 1, 1, 2, SPARK, 0, -9, 11}, {12, 1, 1, 2, SPARK, 0, -11, -15}, {13, 1, 1, 2, SPARK, 0, -23, 5},
+        {14, 1, 1, 8, BALL, 0, -8, -8}, {15, 4, 2, 17, FLASH, 0, -16, -16}, {19, 3, 1, 18, RING, 0, -8, -24}, {22, 4, 1, 19, RING, 0, -8, -32},
+        {26, 1, 1, 14, SPARK, 0, -4, -4}, {27, 1, 1, 15, SPARK, 0, -4, -4},
+    };
+    static const uint8_t k_of[2][16] = {{0, 2, 2, 2, 3, 1, 1}, {0, 2, 2, 3, 3, 1, 1, 0, 0, 0, 0, 2, 2}};
+    static uint8_t chr[28 * 16];
+    static int done;
+    if (done) return chr;
+    if (!mm6_crossover_has_mm7()) return NULL;
+    for (unsigned i = 0; i < sizeof k / sizeof k[0]; ++i) {
+        uint8_t c[CANVAS][CANVAS] = {{0}};
+        memset(s_vram, 0, sizeof s_vram);
+        if (!draw_set(0x5C, k[i].f, 0, c)) return NULL;
+        for (int p = 0; p < k[i].n * 64; ++p) {
+            int x = MID + k[i].x + p / 64 % k[i].w * 8 + p % 8, y = MID + k[i].y + p / 64 / k[i].w * 8 + p / 8 % 8;
+            const int x0 = MID - 22, y0 = MID - 12;      /* (the big ball's box) */
+            if (k[i].fold && x - x0 >= k[i].fold) x = 2 * (x0 + k[i].fold) - 1 - x;
+            if (k[i].fold && y - y0 >= k[i].fold) y = 2 * (y0 + k[i].fold) - 1 - y;
+            const int v = c[y][x], on_ball = (2 * (x - MID) + 21) * (2 * (x - MID) + 21) + (2 * (y - MID) + 1) * (2 * (y - MID) + 1) < 23 * 23;
+            const unsigned q = k[i].how <= RING ? k_of[k[i].how][v] : k[i].how == FLASH ? (v ? 2 : 0) : (v == 1 || v == 11 || v == 12) && (k[i].f > 2 || !on_ball) ? 2 : 0;
+            chr[(k[i].t + p / 64) * 16 + p / 8 % 8] |= (uint8_t)((q & 1) << (7 - p % 8));
+            chr[(k[i].t + p / 64) * 16 + 8 + p / 8 % 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
+        }
+    }
+    done = 1;
+    return chr;
+}
 /* The canvas as the next frame, in the colours pal. Cells with fewer pixels than `least` go: MM6 has 64 sprites in all */
 static int cut(int s, uint8_t c[CANVAS][CANVAS], const uint8_t pal[2][3], int least)
 {

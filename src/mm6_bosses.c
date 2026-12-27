@@ -51,6 +51,7 @@ int mm6_bosses_weapon(int k)
     if (mm6x_is_spec10(k)) return MM6_WEAPONS_DLC10_FIRST + (k - MM6X_SPEC10_FIRST);   /* [MM10] Enker, Punk, Ballade: 66-68 */
     if (mm6x_is_mm9(k)) return mm6x_mm9_stage(k) == 7 ? 50 : 51 + mm6x_mm9_stage(k);   /* [MM9] */
     if (mm6x_is_mm10(k)) return MM6_WEAPONS_MM10_FIRST + (k - MM6X_MM10_FIRST);   /* [MM10] by stage slot: 58-65 */
+    if (mm6x_is_mm7(k)) return MM6_WEAPONS_MM7_FIRST + (k - MM6X_MM7_FIRST);   /* [MM7] 69 */
     return 0;
 }
 
@@ -79,7 +80,7 @@ static int on_record(uint16_t addr)
         cyc_mod_poke(0x06A5, mm6_weapons_name(mm6_bosses_weapon(k)) ? 0 : 0x80);
         return 1;
     }
-    if (mm6x_is_mm7(k)) { cyc_mod_poke(0x06A5, 0x80); return 1; }   /* [MM7] no weapon yet: straight to the teleport out */
+    if (mm6x_is_mm7(k)) mm6_weapons_set_mm7(mm6_weapons_mm7() | 1 << (k - MM6X_MM7_FIRST));   /* [MM7] */
     if (mm6x_is_mm10(k) && !mm6_bosses_weapon(k)) { cyc_mod_poke(0x06A5, 0x80); return 1; }   /* [MM10] a boss without his weapon yet: straight to the teleport out */
     if (mm6x_is_mm10(k)) mm6_weapons_set_mm10(mm6_weapons_mm10() | 1 << (k - MM6X_MM10_FIRST));   /* [MM10] */
     if (mm6x_is_spec9(k)) { s_special |= 1; cyc_mod_poke(0x06A5, 0x80); return 1; }   /* Fake Man: no weapon */

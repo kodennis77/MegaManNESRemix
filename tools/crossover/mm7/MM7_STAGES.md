@@ -2,7 +2,7 @@
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
 **State: Cloud Man's level is in the game as a test stage: terrain, colours, ladders, spikes, restart points, the boss door, the moving clouds, the
-enemies, the items and Cloud Man. He can be beaten and the stage ends. Missing: his weapon, the music, the intro and the select page (it shows Blizzard Man).**
+enemies, the items and Cloud Man. He can be beaten and gives his weapon, Thunder Bolt. Missing: the music, the intro and the select page (it shows Blizzard Man).**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud
@@ -71,7 +71,7 @@ weather robot does not turn over (nor the weather); the red walker does not come
 ## Steps
 
 1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds, enemies, items and boss.
-2. Its weapon.
+2. Done: its weapon.
 3. Music, intro, and the page on the stage select. The ROM is optional until a stage is finished.
 4. The next stage.
 
@@ -81,3 +81,9 @@ $81:CF9D). They would not fit beside the stage's 1266, so the last room has a se
 Ours: 60 frames without harm after a hit, the balls' damage (2), the bolt's length, floor where MM7 has pits at the room's side, no rain or dark sky.
 He is 47 sprites: with the energy bars and Mega Man more than the console's 64, so he flickers with NO FLICKER off. Pictures for QA: `--present-out FILE
 --present-every N`; `--screenshot` shows only the console's 64.
+
+Thunder Bolt, weapon 69 (`src/mm6_wpn7.c`, numbers there; tiles `mm6_en7x_weapon_chr`, the order in `tools/crossover/weapons/gen_weapon_data.py`): sprite set $5C, its
+tiles raw for each frame as a Robot Master's (table $81:C09C). In MM7 the weapon in use is $0BC7 (2 Thunder Bolt), its energy $0B87. It is won with the
+stage's bit in `mm6_weapons_mm7` (save version 32), and has the menu's column MM7. Weak to it: the bosses that are weak to MM1's Thunder Beam (`mm6_weak.c`).
+Cloud Man's own weakness in MM7 is Danger Wrap; until that is in, bombs, drills and fire from the other games do 4 to him, our choice.
+QA: `MM6_WPN_MM7=1 MM6_WPN_EQUIP=69`.
