@@ -117,6 +117,8 @@ class Stage:
     def tiles(self):
         """32 bytes (4bpp) for each BG tile number; the stage's first tile set only"""
         vram = bytearray(32 * VRAM_TILES)
+        for c in range(1, 16):      # in no set: the game makes them itself, each all of its colour
+            vram[32 * c:32 * c + 32] = bytes((c >> (2 * (i >= 16) + (i & 1)) & 1) * 0xFF for i in range(32))
         index, parts = self.rom.tile_set(STAGE_TILE_SET + self.s)
         data, at = self.rom.unpack(index), 0
         for size, word in parts:

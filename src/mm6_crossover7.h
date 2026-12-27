@@ -25,6 +25,7 @@ int mm6x7_zone(const Mm7Look *l, int page);
 int mm6x7_open(int stage);                              /* unpacks its tiles and palette for the calls below */
 int mm6x7_room(int gx, int gy, uint16_t block[16][16]); /* the front map's room at (gx, gy) */
 int mm6x7_attr(unsigned block);                         /* the block's collision: MM7_* */
+int mm6x7_front(unsigned block);                        /* it is drawn in front of the sprites: clouds, windmills */
 int mm6x7_block(unsigned block, uint8_t px[256]);       /* its 16 x 16 pixels: palette << 4 | colour, 0 transparent */
 const uint8_t *mm6x7_rgb(void);                         /* the 128 colours, 3 bytes each */
 /* For its objects (mm6_enemies7x.c): the ROM by file offset (0 outside it), a packed block, a set of 16 colours, and how far each of n

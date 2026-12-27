@@ -57,8 +57,12 @@ Found in: [Syndrome](https://github.com/parasyte/syndrome) (level editor), [Yosh
 - `src/mm6_crossover7.c`: reads the ROM (rooms, tiles, colours) and holds each stage's look and the blocks added to it. `mm6_crossover9.c`: the route
   (`[MM7]`) and the build. `src/mm6_enemies7x.c`: the objects; the clouds are its first kind.
 - MM7's room is 256 x 256 and a page takes its rows 0-14 one to one, so object places are the same numbers. MM7's player stands 16 px above his feet, MM6's 12.
-- **MM7's jump is 68 px high, MM6's about 48 and shorter.** Every climb has to be tried. Cloud Man needed two more blocks on page 11 (`mm6x7_steps`) and
-  the third cloud half a turn away from the second.
+- **MM7's jump is 68 px high, MM6's about 48 and shorter.** Every climb and gap has to be tried, starting from where the player really arrives, not from a
+  restart point (page 20 passed that way although its platform was out of reach from the floor), and from many take-off points, not one. At equal height MM6 clears
+  4 blocks only to the pixel (3 frames to jump in), 3 blocks with 15 frames; 3 blocks with 2 up is tight, 2 blocks with 2 up is fine. Made narrower or easier in
+  `mm6x7_steps`: pages 2, 3, 8-11, 19, 20 and 25-27. The third cloud is half a turn away from the second.
+- **Bit 13 of a block's words is "in front of the sprites"** (clouds at the start, windmills): `mm6x7_front`, the cell's M9_FRONT.
+- **BG tiles 1-15 are in no tile set**: each is all of its colour (the insides of clouds and walls); `load_tiles` makes them.
 - A ladder that leads up from the left half of a room needs a gate before its page (the route's last field), or the camera is not still and the room does not change.
 - An attribute "solid upper half" under a wall is air here, or the passage below it is too low.
 - Checked in pieces, from the restart points with energy held: the whole way from the start to the boss room (31 pages), and a restart after a fall on page 13.

@@ -1645,6 +1645,7 @@ static int build_stage7(int s)
                         /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
                         if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
                         c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
+                        if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
                         c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
                     }
                     for (int q = 0; q < 4; ++q) {

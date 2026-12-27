@@ -68,6 +68,8 @@ static int load_tiles(int stage)
     const unsigned len = unpack(u8(a++), data, sizeof data);
     unsigned at = 0;
     memset(s_vram, 0, sizeof s_vram);
+    for (unsigned c = 1; c < 16; ++c)                   /* tiles 1-15 are in no set: MM7 makes them itself, each all of its colour (the insides of clouds and walls) */
+        for (unsigned i = 0; i < 32; ++i) s_vram[32 * c + i] = c >> ((i >= 16) * 2 + (i & 1)) & 1 ? 0xFF : 0;
     for (; len && !(u8(a) & 1); a += 4) {
         const unsigned size = u16(a), word = u16(a + 2), to = (word - BG_WORD) * 2;
         if (word < BG_WORD || to + size > VRAM || at + size > len) return 0;
@@ -137,6 +139,17 @@ int mm6x7_room(int gx, int gy, uint16_t block[16][16])
     return 1;
 }
 int mm6x7_attr(unsigned block) { return (int)u8(S.attrs + block); }
+int mm6x7_front(unsigned block)
+{
+    int front = 0, other = 0;
+    for (unsigned q = 0; q < 4; ++q) {
+        const unsigned w = u16(S.blocks + 8 * block + 2 * q);
+        int any = 0;
+        for (unsigned i = 0; i < 32; ++i) any |= s_vram[(w & 0x3FF) * 32 + i];
+        if (any) *(w & 0x2000 ? &front : &other) += 1;
+    }
+    return front && front >= other;
+}
 int mm6x7_block(unsigned block, uint8_t px[256])
 {
     int any = 0;
@@ -166,7 +179,15 @@ static const Mm7Look k_look[] = {
 };
 const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
 static const struct { uint8_t look, page, fx, fy, w, h, x, y; } k_step[] = {
-    {0, 11, 13, 6, 2, 2, 8, 8}, {0, 11, 13, 6, 2, 2, 14, 4},   /* Cloud Man: two blocks more on the way up to the ladder at (11, 5) */
+    /* Cloud Man. Gaps MM6's jump clears only to the pixel (4 blocks, or 3 with 2 up) are a block narrower: a platform's end goes one further */
+    {0, 2, 4, 8, 1, 4, 5, 8}, {0, 2, 3, 8, 1, 4, 4, 8}, {0, 2, 12, 8, 1, 4, 13, 8}, {0, 2, 11, 8, 1, 4, 12, 8},
+    {0, 3, 4, 10, 1, 4, 5, 10}, {0, 3, 3, 10, 1, 4, 4, 10}, {0, 3, 11, 8, 1, 4, 12, 8}, {0, 3, 10, 8, 1, 4, 11, 8},
+    {0, 8, 1, 10, 1, 1, 13, 10}, {0, 9, 5, 6, 1, 1, 4, 6}, {0, 9, 6, 6, 1, 1, 5, 6}, {0, 10, 3, 11, 1, 1, 4, 11}, {0, 10, 2, 11, 1, 1, 3, 11},
+    {0, 11, 13, 6, 2, 2, 8, 8}, {0, 11, 13, 6, 2, 2, 14, 4},   /* two blocks more on the way up to the ladder at (11, 5) */
+    {0, 19, 12, 8, 2, 2, 11, 8}, {0, 19, 14, 8, 1, 2, 13, 8},  /* the block before the ladder one nearer */
+    {0, 20, 6, 8, 1, 1, 10, 10}, {0, 20, 9, 8, 1, 1, 11, 10},  /* a step: the platform is 4 blocks above the floor */
+    {0, 25, 10, 10, 1, 1, 9, 10}, {0, 25, 11, 10, 1, 1, 10, 10}, {0, 25, 13, 10, 1, 1, 14, 10}, {0, 25, 12, 10, 1, 1, 13, 10},
+    {0, 26, 13, 8, 1, 1, 14, 8}, {0, 26, 12, 8, 1, 1, 13, 8}, {0, 27, 5, 6, 1, 1, 6, 6}, {0, 27, 4, 6, 1, 1, 5, 6},
 };
 void mm6x7_steps(int i, int page, uint16_t block[16][16])
 {
