@@ -163,7 +163,7 @@ static int mm6_item(int stage, uint8_t mm2, uint8_t sub)
      * $42 Magnet Beam is ours (magnet1) */
     int game = mm6x_game_of(stage);
     if (game == 9 || game == 10) return mm6_en9x_item(mm2);   /* [MM9] [MM10] */
-    if (game == 7) return -1;                             /* [MM7] none yet */
+    if (game == 7) return mm6_en7x_item(mm2, sub);        /* [MM7] */
     if (game == 1) switch (mm2) {
     case 0x3D: return 0x49; case 0x3E: return 0x38; case 0x3F: return 0x4A;
     case 0x40: return 0x39; case 0x41: return 0x37;

@@ -22,7 +22,7 @@
 enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        CANVAS = 192, MID = CANVAS / 2,
        NST = MM6X_MM7_STAGES, MAXK = 32, MAXF = 512, MAXS = 8192, MAXV = 1792, MAXO = 128, MAXR = 8 };
-enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
+enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_ITEM = 31, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
        T_RAIN = 75,                                      /* MM7's own numbers */
        T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST };   /* what they fire: kinds of their own here */
 
@@ -203,6 +203,9 @@ static int make_kind(int s, int t, int page)
     return 1;
 }
 
+/* MM6's item for an item of MM7: 1 the large energy, 22 the extra life; 5 is a large bolt, money for MM7's shop: weapon energy here */
+int mm6_en7x_item(uint8_t type, uint8_t sub) { return type != T_ITEM ? -1 : sub == 1 ? 0x39 : sub == 22 ? 0x37 : sub == 5 ? 0x4A : -1; }
+
 /* ---- the stages ----------------------------------------------------------- */
 static int kind_of(int type) { int t = 0; while (t < NKIND && k_kind[t].type != type) ++t; return t < NKIND ? t : -1; }
 static int need(int s, int type, int page)
@@ -215,11 +218,11 @@ static int need(int s, int type, int page)
     for (unsigned i = 0; i < sizeof k_child / sizeof k_child[0]; ++i) if (k_child[i][0] == type && !need(s, k_child[i][1], page)) return 0;
     return 1;
 }
-static int place(int s, int type, int page, int x, int y)
+static int place(int s, int type, int sub, int page, int x, int y)
 {
     Mm2Stage *g = &s_st[s].def;
-    if (g->nobj == MAXO || !need(s, type, page)) return 0;
-    s_st[s].obj[g->nobj++] = (Mm2Obj){(uint8_t)page, (uint8_t)x, (uint8_t)y, (uint8_t)type, 0};
+    if (g->nobj == MAXO || (type != T_ITEM && !need(s, type, page))) return 0;
+    s_st[s].obj[g->nobj++] = (Mm2Obj){(uint8_t)page, (uint8_t)x, (uint8_t)y, (uint8_t)type, (uint8_t)sub};
     return 1;
 }
 /* The stage's own list ($C1:D2F5: u8 class, u8 type, u8 sub-type, u16 x, u16 y), as far as the route and the kinds here have it. An enemy just below
@@ -231,11 +234,11 @@ static int enemies(int s)
     for (uint32_t a = 0x10000u + mm6x7_u16(0x1D2F5u + 2u * l->stage); !(mm6x7_u8(a) & 0x80); a += 7) {
         const int type = mm6x7_u8(a + 1), x = mm6x7_u16(a + 3);
         int y = mm6x7_u16(a + 5), p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, y >> 8);
-        if (mm6x7_u8(a) != 3 || kind_of(type) < 0) continue;
+        if (mm6x7_u8(a) != 3 || (type == T_ITEM ? mm6_en7x_item((uint8_t)type, mm6x7_u8(a + 2)) < 0 : kind_of(type) < 0)) continue;
         if (p < 0 && (y & 255) < 16 && y >= 256) { p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, (y >> 8) - 1); y = 239; }
         if (p < 0) continue;
         y &= 255;
-        if (!place(s, type, p, x & 255, y > 239 ? 239 : y)) return 0;
+        if (!place(s, type, mm6x7_u8(a + 2), p, x & 255, y > 239 ? 239 : y)) return 0;
     }
     return 1;
 }
@@ -247,12 +250,8 @@ static int build(int s)
     memset(&s_st[s], 0, sizeof s_st[s]);
     g->name = names[s];
     if (!L) return 0;
-    for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
+    for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
     if (!enemies(s)) return 0;
-    for (int i = 1; i < g->nobj; ++i)                    /* MM6 takes the list from left to right */
-        for (int j = i; j && s_st[s].obj[j - 1].screen * 256 + s_st[s].obj[j - 1].x > s_st[s].obj[j].screen * 256 + s_st[s].obj[j].x; --j) {
-            const Mm2Obj q = s_st[s].obj[j]; s_st[s].obj[j] = s_st[s].obj[j - 1]; s_st[s].obj[j - 1] = q;
-        }
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) {
         if (k_colour[i].stage != s) continue;
         if (g->nrooms) s_st[s].room[g->nrooms - 1].last = (uint8_t)(k_colour[i].page - 1);
