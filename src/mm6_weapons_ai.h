@@ -81,7 +81,7 @@
  *   tiles converted from the player's own MM9 files (mm6_en9x_weapon_chr). Damage: the nibble (MM9's shot power), on MM9's
  *   bosses MM9's table (mm6_weak.c), on other bosses the buster's.
  * - MM10 weapons 58 (mm6_wpn10.c), 59-65 (mm6_wpn10b.c) and 66-68 (mm6_wpn10c.c, its DLC's): as MM9's, from the player's MM10 files; on MM10's bosses MM10's table.
- * - MM7 weapon 69 (mm6_wpn7.c): as MM9's, from the player's MM7 ROM (mm6_en7x_weapon_chr).
+ * - MM7 weapons 69, 70 (mm6_wpn7.c): as MM9's, from the player's MM7 ROM (mm6_en7x_weapon_chr).
  */
 #ifndef MM6_WEAPONS_AI_H
 #define MM6_WEAPONS_AI_H
@@ -361,7 +361,8 @@ const WpnDef *mm6_wpn10_wool(void);
 const WpnDef *mm6_wpn10_striker(void);
 const WpnDef *mm6_wpn10_wheel(void);
 const WpnDef *mm6_wpn10_blaze(void);
-const WpnDef *mm6_wpn7_bolt(void);      /* [MM7] mm6_wpn7.c: 69 Thunder Bolt */
+const WpnDef *mm6_wpn7_bolt(void);      /* [MM7] mm6_wpn7.c: 69 Thunder Bolt, 70 Freeze Cracker */
+const WpnDef *mm6_wpn7_cracker(void);
 /* MM3: damage table value of weapon k (9-19; Rush = the buster's) against the
  * MM3 enemy of global id mm3_type (bank $0A by the enemy's routine): 0 = tink,
  * $58 = Spark Shock freeze; -1 when unknown. The enemy in a slot:

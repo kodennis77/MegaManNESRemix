@@ -192,7 +192,7 @@ static int fake_open(void)
 }
 /* [MM7] its stage select: names, our stage of each cell (-1: not made yet) and the NES colours of its picture (with black) */
 static const struct { const char *word; int8_t stage; uint8_t hue[6]; } k_mm7_cell[9] = {
-    {"SPRING", -1, {0}}, {"FREEZE", -1, {0}}, {"SLASH", -1, {0}}, {"CLOUD", 0, {0x20, 0x28, 0x27, 0x16, 0x06, 0x11}},
+    {"SPRING", -1, {0}}, {"FREEZE", 1, {0x20, 0x31, 0x21, 0x13, 0x23, 0x36}}, {"SLASH", -1, {0}}, {"CLOUD", 0, {0x20, 0x28, 0x27, 0x16, 0x06, 0x11}},
     {NULL, -1, {0}}, {"JUNK", -1, {0}}, {"TURBO", -1, {0}}, {"BURST", -1, {0}}, {"SHADE", -1, {0}}};
 static int cell_stage(int page, int cell)
 {

@@ -77,7 +77,7 @@ static const Weak k_weak[MM6_WEAK_BOSSES] = {
 static int game_of(int k)
 {
     return k >= 1 && k <= 8 ? 2 : k >= 9 && k <= 16 ? 3 : k >= 23 && k <= 30 ? 4 : k >= 33 && k <= 40 ? 5 :
-           k >= 43 && k <= 48 ? 1 : k >= 50 && k <= 57 ? 9 : k >= 58 && k <= 68 ? 10 : k == 69 ? 7 : 0;
+           k >= 43 && k <= 48 ? 1 : k >= 50 && k <= 57 ? 9 : k >= 58 && k <= 68 ? 10 : k == 69 || k == 70 ? 7 : 0;
 }
 /* [MM9] Every boss of MM1-MM6 (Robot Masters and castles) is weak to one MM9 weapon too, with the row's themed `dmg`.
  * The pick follows the row's theme: an MM6 Wind Storm row takes Tornado Blow (54), a Plant Barrier row Jewel Satellite
@@ -115,8 +115,8 @@ static int pick10(const Weak *b)
     default: return 0;
     }
 }
-/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick; the row's pick for game g (1-7, 9, 10) */
-static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
+/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick, Freeze Cracker where Ice Slasher is; the row's pick for game g (1-7, 9, 10) */
+static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : b->pick[0] == 45 ? 70 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
 static int own_game(int boss) { return boss < 32 ? 2 + boss / 8 : boss < MM6_WEAK_MM6 ? 1 : 6; }
 
 int mm6_weak_pick(int boss, int g)
@@ -154,10 +154,12 @@ static const Weak k_weak10[8] = {
     {{45,  4, 13, 24, 34, 0x7}, 4},   /* Solar    Ice Bubble Top Rain Water Blizzard (Water Shield 6) */
 };
 static int is_mm10(int stage) { return stage >= MM10_FIRST && stage < MM10_FIRST + (int)(sizeof k_weak10 / sizeof k_weak10[0]); }
-/* [MM7] Its Robot Masters. Cloud Man is weak to Danger Wrap, a bomb, in MM7; his own weapon does 2, as there */
+/* [MM7] Its Robot Masters. Cloud Man is weak to Danger Wrap, a bomb, in MM7; his own weapon does 2, as there.
+ * Freeze Man: to Junk Shield (4) and Scorch Wheel (3); of those the other games have fire */
 #define MM7_FIRST 189                  /* MM6X_MM7_FIRST */
-static const Weak k_weak7[1] = {
+static const Weak k_weak7[2] = {
     {{46,  8, 12, 25, 39, 0x8}, 4},   /* Cloud    Bomb Crash Hard Drill Napalm Flame */
+    {{47,  1, 15, 26, 39, 0x8}, 4},   /* Freeze   Fire Atomic Spark Pharaoh Napalm Flame */
 };
 static int is_mm7(int stage) { return stage >= MM7_FIRST && stage < MM7_FIRST + (int)(sizeof k_weak7 / sizeof k_weak7[0]); }
 static int row9(int stage) { return stage == SPECIAL9 ? 8 : stage - MM9_FIRST; }

@@ -83,7 +83,7 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
 /* Robot Masters (block 0) and weapons have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
  * pieces of u8 rows of 16 bytes, u24 address, u8 place in VRAM (rows of 8 tiles; bit 7: the last) */
-static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}, {0x55, 0xC8C5}};
+static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}, {0x55, 0xC8C5}, {0x40, 0xBFEB}};
 /* what a kind brings along: loaded with it */
 static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST}, {T_SPINNER, T_SPARK}, {T_HANGER, T_ICICLE},
                                       {T_BEAR, T_FLAKE}, {T_SLED, T_ROLLER}, {T_BRIDGE, T_SHARD},
@@ -213,8 +213,15 @@ const uint8_t *mm6_en7x_weapon_chr(void)
         {14, 1, 1, 8, BALL, 0, -8, -8}, {15, 4, 2, 17, FLASH, 0, -16, -16}, {19, 3, 1, 18, RING, 0, -8, -24}, {22, 4, 1, 19, RING, 0, -8, -32},
         {26, 1, 1, 14, SPARK, 0, -4, -4}, {27, 1, 1, 15, SPARK, 0, -4, -4},
     };
+    static const uint8_t k_ice[16] = {0, 2, 2, 3, 3, 1, 1};
     static const uint8_t k_of[2][16] = {{0, 2, 2, 2, 3, 1, 1}, {0, 2, 2, 3, 3, 1, 1, 0, 0, 0, 0, 2, 2}};
-    static uint8_t chr[28 * 16];
+    /* Freeze Cracker's, from 28 on, sprite set $40; all but the last two mirrored at 0, 0 */
+    static const struct { uint8_t n, w, f, fold; int8_t x, y; } ice[] = {
+        {4, 2, 3, 1, -12, -12}, {4, 2, 4, 1, -12, -12}, {1, 1, 8, 1, -8, -8}, {1, 1, 5, 0, 1, -7}, {1, 1, 7, 0, -5, -5},
+        {1, 1, 0, 1, -8, -8}, {4, 2, 1, 1, -12, -12}, {1, 1, 2, 0, -8, -16}, {1, 1, 2, 0, -16, -8},
+    };
+    enum { BOLT = 28, ICE = 18 };
+    static uint8_t chr[(BOLT + ICE) * 16];
     static int done;
     if (done) return chr;
     if (!mm6_crossover_has_mm7()) return NULL;
@@ -231,6 +238,20 @@ const uint8_t *mm6_en7x_weapon_chr(void)
             const unsigned q = k[i].how <= RING ? k_of[k[i].how][v] : k[i].how == FLASH ? (v ? 2 : 0) : (v == 1 || v == 11 || v == 12) && (k[i].f > 2 || !on_ball) ? 2 : 0;
             chr[(k[i].t + p / 64) * 16 + p / 8 % 8] |= (uint8_t)((q & 1) << (7 - p % 8));
             chr[(k[i].t + p / 64) * 16 + 8 + p / 8 % 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
+        }
+    }
+    unsigned t = BOLT;
+    for (unsigned i = 0; i < sizeof ice / sizeof ice[0]; t += ice[i++].n) {
+        uint8_t c[CANVAS][CANVAS] = {{0}};
+        memset(s_vram, 0, sizeof s_vram);
+        if (!draw_set(0x40, ice[i].f, 0, c)) return NULL;
+        for (int p = 0; p < ice[i].n * 64; ++p) {
+            int x = ice[i].x + p / 64 % ice[i].w * 8 + p % 8, y = ice[i].y + p / 64 / ice[i].w * 8 + p / 8 % 8;
+            if (ice[i].fold && x >= 0) x = -1 - x;
+            if (ice[i].fold && y >= 0) y = -1 - y;
+            const unsigned q = k_ice[c[MID + y][MID + x]];
+            chr[(t + p / 64) * 16 + p / 8 % 8] |= (uint8_t)((q & 1) << (7 - p % 8));
+            chr[(t + p / 64) * 16 + 8 + p / 8 % 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
         }
     }
     done = 1;
@@ -420,7 +441,7 @@ int mm6_en7x_boss(int k, Mm2Boss *b)
 int mm6_en7x_name(int s, uint8_t px[16][96])
 {
     enum { SET = 0x7F, BLOCK_NAMES = 132, X = -32, Y = -8 };
-    static const uint8_t frame[NST] = {0}, k_of[16] = {1, 3, 3, 3, 2, 2, 2};   /* (colours 1-6 from white down, 15 the edge) */
+    static const uint8_t frame[NST] = {0, 14}, k_of[16] = {1, 3, 3, 3, 2, 2, 2};   /* (colours 1-6 from white down, 15 the edge) */
     static uint8_t c[CANVAS][CANVAS];
     memset(c, 0, sizeof c);
     if (s < 0 || s >= NST || !load_block(BLOCK_NAMES) || !draw_set(SET, frame[s], 0, c)) return 0;

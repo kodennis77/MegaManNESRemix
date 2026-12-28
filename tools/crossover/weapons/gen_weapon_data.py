@@ -487,6 +487,9 @@ def main():
         h, w = len(q), len(q[0])
         return [(t, 1, 1, pal | (H if i else 0) | (V if j else 0), x + 8 * (2 * w - 1 - c if i else c), y + 8 * (2 * h - 1 - r if j else r))
                 for r, row in enumerate(q) for c, t in enumerate(row) for j in range(2) for i in range(2)]
+    def flake(t):                                   # 24 x 24, its middle row and column of tiles mirrored in themselves
+        return [(t + (1 if c == 1 else 0) + (2 if r == 1 else 0), 1, 1, (H if c == 2 else 0) | (V if r == 2 else 0), 8 * c - 12, 8 * r - 12)
+                for r in range(3) for c in range(3)]
     big_ball = [(0, 1, 1, 0, -22, -12), (1, 1, 1, 0, -14, -12), (0, 1, 1, H, -6, -12), (2, 1, 1, 0, -22, -4), (3, 1, 1, 0, -14, -4),
                 (2, 1, 1, H, -6, -4), (0, 1, 1, V, -22, 4), (1, 1, 1, V, -14, 4), (0, 1, 1, HV, -6, 4)]
     sparks = [[(4, 3, -11), (5, -8, -16), (6, 5, 3), (7, -6, 8), (8, 18, -9)], [(9, -19, -16), (10, 16, 2), (11, -9, 11), (12, -11, -15), (13, -23, 5)]]
@@ -549,6 +552,13 @@ def main():
                quarters([[22], [23], [24], [25]], -8, -32)]
             + [quarters([[14]], -8, -8) + [(t, 1, 1, 1, -4, y)] for y in (12, -20) for t in (26, 27)],
             [list(range(15)), list(range(14, 28))], quarters([[14]], -8, -8)),
+        # 70 Freeze Cracker, sprite set $40: 0-3 the flake and what it leaves behind it (3 and 4, twice), 4-7 the same on its way up,
+        # 8-11 down, 12 a piece (8); then, tile set 1, 13-15 it gathers (0-2)
+        ("F.CRACK", (0x0F, 0x30, 0x21), 28, [flake(t) + [(9 + (i ^ j), 1, 1, 0, x, d * x * 7 // 8 + y) for i, (x, y) in enumerate(((14, -3 + 2 * j), (30 - 6 * j, 2)))]
+                for d in (0, 1, -1) for j in (0, 1) for t in (0, 4)]
+            + [quarters([[8]], -8, -8), quarters([[11]], -8, -8), flake(12),
+               [(16, 1, 1, 0, -8, -16), (16, 1, 1, V, -8, 8), (17, 1, 1, 0, -16, -8), (17, 1, 1, H, 8, -8)]],
+            [list(range(11)), list(range(11, 18))], quarters([[8]], -8, -8)),
     ]
     for n10, (name, pal, base, frs, tsets, icon) in enumerate(tens):
         first_kind, first_frame, first_set = len(kinds), len(frames), len(sets)
@@ -612,7 +622,7 @@ def main():
         " * Laser Trident, Plug Ball (tile offsets: mm6_en9x_weapon_chr);",
         " * MM10 weapons 58-65: Triple Blade, Water Shield, Chill Spike, Commando Bomb, Thunder Wool, Rebound Striker, Wheel Cutter,",
         " * Solar Blaze (as MM9's: mm6_en9x_weapon_chr from tile 117); 66-68, its DLC's: Mirror Buster, Screw Crusher, Ballade Cracker;",
-        " * MM7 weapon 69: Thunder Bolt (mm6_en7x_weapon_chr) */",
+        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker (mm6_en7x_weapon_chr) */",
         "#define WPN_COUNT %d" % len(infos),
         "/* Rush Marine's ridden sets: ROM offsets of MM6 sprite tiles WPN_RIDE_FIRST.. */",
         "#define WPN_RIDE_FIRST 0x%02X" % RIDE_FIRST,

@@ -1,11 +1,12 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: Cloud Man's stage is in the game, chosen on Mega Man 7's page of the stage select: his intro, the music, terrain, colours, ladders, spikes, restart points, the boss door, the moving clouds, the
-enemies, the items and Cloud Man. He can be beaten and gives his weapon, Thunder Bolt. Not done: one play from start to end in one go; the music was never judged by ear.**
+**State: two stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's and Freeze Man's. Each has its intro, music, terrain, colours,
+ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker). Not done: a play of
+either from start to end in one go; the music was never judged by ear.**
 
 ```
-MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud
+MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze)
 ```
 
 ```
@@ -78,7 +79,19 @@ weather robot does not turn over (nor the weather); the red walker does not come
 1. Done: the reader on the real ROM, the first stage's terrain, its moving clouds, enemies, items and boss.
 2. Done: its weapon.
 3. Done: the page on the stage select, his intro and the music.
-4. The next stage.
+4. Done: Freeze Man's stage, all of it (our stage 1).
+5. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
+   k_mm7_cell, `mm6_weak.c` k_weak7, `mm6_enemies7x.c` (intro_at, k_master, k_pose, the name's frame), `mm6_intro7.c` k_name; and for the weapon in `gen_weapon_data.py`,
+   `mm6_en7x_weapon_chr`, `mm6_wpn7.c`, `mm6_weapons.c/.h` (list, menu column, kind, savestate length), `mm6_wget.c`, `mm6_weak.c` pick_of.
+
+Freeze Man's stage: what stands on ice slides (the floor kind 5 of MM6); ice that crumbles (T_BRIDGE) and the floor he freezes are switched cells (`mm6_crossover_switch`,
+groups in `mm6_crossover7.h`), whose other picture is `s_alt`. The polar bear is drawn at three quarters: whole he is 71 sprites. Icicles that hang can be stood on; the
+gap on page 9 needs one. Left out: the two rooms with the letter plate. A crawler that sits inside the rock in the original is left out too.
+
+Freeze Man (type 43; ai_freeze), measured: he beckons until Mega Man shoots. Then again and again: he jumps up and throws an ice ball as he lands (it freezes Mega Man for about
+90 frames), runs to the wall, jumps back and throws one at the floor, which freezes over from there; the next goes to the ceiling, and icicles fall from the middle
+outwards, breaking the ice where they land. In MM7 Junk Shield does 4 to him and Scorch Wheel 3, everything else 1; here fire does 4. His intro is a block of ice that falls and breaks.
+**His stage's weapon in $0B85 counts as "beaten": set it in the original and he is not there.**
 
 Cloud Man (type 61; `mm6_enemies7x.c` ai_cloud), from the running original, 28 energy: slot byte +3 is his step, +46 his energy; the bolts are type 67, the
 balls on the floor are in another list of objects ($0EC0 up, type 12). A Robot Master's tiles are raw in the ROM and loaded for each frame (table of set $6E:
@@ -93,22 +106,26 @@ stage's bit in `mm6_weapons_mm7` (save version 32), and has the menu's column MM
 Cloud Man's own weakness in MM7 is Danger Wrap; until that is in, bombs, drills and fire from the other games do 4 to him, our choice.
 QA: `MM6_WPN_MM7=1 MM6_WPN_EQUIP=69`.
 
+Freeze Cracker, weapon 70: sprite set $40, its tiles raw (table $81:BFEB), MM7's weapon 1, energy $0B85. Weak to it: the bosses weak to MM1's Ice Slasher. A sprite bank
+pair holds 256 framesets and the fourth (MM1, 9, 10, 7) was full, so weapons from 50 up have no "all frames in a loop" set there; 13 are free now. The log's
+`[weapons] too many frames` means that none of the crossover weapons work.
+
 Stage select (`mm6_select.c` fit_mm7; page 14, as 7 was the rematch room's): the portraits are 48 x 48 px in packed block 26, 16 tiles a row, colour sets 4 and $20
 (`mm6x7_portrait`). Cells: Spring, Freeze, Slash / Cloud, -, Junk / Turbo, Burst, Shade; MM7's stage numbers there 8 1 5 / 2 - 3 / 4 7 6. A stage that is not made
 yet is grey and cannot be chosen; to open one, put our stage number and its picture's colours in `k_mm7_cell`. QA: `MM6_SELECT_PAGE=14`.
 To see the original's: in a stage, $0B79 = 0, $0B7A = 1, $DF = 4, $E0-$E2 = 0.
 
 Intro (`mm6_intro7.c`, run by `mm6_intro9.c`): the times and speeds are measured. Its border is tiles 400-411 of the same block, the names are sprite set $7F
-(block 132, frame 0 Cloud Man). A new stage needs its name's frame and colours, and three frames of its boss (`mm6_en7x_intro`).
+(block 132, frame 0 Cloud Man, 14 Freeze Man; each second frame is the stage's motto: Cloud, Junk, Shade, Slash, Burst, Turbo, Spring, Freeze). A new stage needs its name's frame and colours, and three frames of its boss (`mm6_en7x_intro`).
 
 Music (`mm6_music7.c`; asked for in `mm6_music.c` `mm7_song_for`): the notes come from the ROM while they play, the NES sounds are ours. Song table at file $50033, 3 bytes each
-from $50000: length, address in the sound chip's memory, then 8 track addresses (high byte first, like every address in a track). Songs: 4 select, 6 Cloud Man, 14 Robot
+from $50000: length, address in the sound chip's memory, then 8 track addresses (high byte first, like every address in a track). Songs: 4 select, 5 Freeze Man, 6 Cloud Man, 14 Robot
 Master, 21 intro, 24 the lab, 26 weapon get, 28 stage clear; the game over's is not found (MM6's plays). A track's bytes:
 - $20 up: a note, low 5 bits its key (0 a rest), high 3 its length, 192 >> (7 - n) ticks. MIDI's key = octave * 12 + key - 1 (+ 24 octave bit, + transposes).
 - 00 triplet, 01 slur, 03 octave up: on / off; 02 the next note half longer; 04 sets the three (bits $20, $40, $08). 05 tempo (2 bytes): tempo / 256 ticks each 16 ms.
 - 06 held part of a note / 256, 07 volume, 08 instrument, 09 octave, 0A transpose all, 0B transpose, 0C tuning, 0D slide, 18 pan, 19 main volume, 1A vibrato (2), 1B / 1C echo (2 / 1), 1D release.
 - 0E-11 repeat (times, address), 12-15 leave it on its last time (bits as 04, address), 16 go to, 17 end.
-Checked against a recording of the original: notes and tempo of song 6 fit over 37 s. Ours: which tracks the four channels play (`k_song`; a new stage's song needs a row), the
+Checked against a recording of the original: notes and tempo of song 6 fit over 37 s; song 5's lead and bass against the ROM's notes. Ours: which tracks the four channels play (`k_song`; a new stage's song needs a row), the
 sounds (`k_tone`, `k_drum`), the bass an octave up; slides and echo are left out. QA: `MM6_MUSIC_DEBUG=1`, `--wav-out FILE`, `MM6_WGET_GAME=6` for the weapon get song (the other games' screens keep theirs).
 
 Windows build from Linux: use llvm-mingw (clang), not GNU MinGW: its linker gives wrong addresses for this project's weak functions, and the game crashes at the start

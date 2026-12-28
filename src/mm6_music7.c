@@ -16,6 +16,7 @@ enum { RATE = 48000, FRAME_CYCLES = 29781, TRACKS = 8, NONE = 0xFF, TABLE = 0x50
 typedef struct { uint8_t song; int8_t p1[3], p2[4], tri, noise[2]; } Song;
 static const Song k_song[] = {
     {M7_CLOUDMAN,    {0, 3, -1},  {4, 3, 7, -1}, 1, {2, 5}},
+    {M7_FREEZEMAN,   {0, 4, -1},  {3, 5, 4, -1}, 1, {2, 3}},
     {M7_BOSS,        {3, 2, -1},  {2, -1},       1, {0, 6}},
     {M7_STAGECLEAR,  {1, -1},     {2, 3, -1},    0, {4, 5}},
     {M7_GETWEAPON,   {5, -1},     {4, -1},       0, {1, 2}},
@@ -26,7 +27,8 @@ static const Song k_song[] = {
 typedef struct { uint8_t prog, duty, start, hold, decay, release; } Tone;
 static const Tone k_tone[] = {
     {0x3B, 2, 13, 9, 10, 3}, {0x3A, 2, 14, 10, 14, 4}, {0x2A, 1, 13, 10, 16, 5}, {0x36, 1, 13, 9, 16, 5}, {0x3D, 0, 12, 1, 18, 4},
-    {0x31, 1, 11, 7, 24, 6}, {0x2E, 1, 14, 10, 12, 4}, {0x09, 2, 13, 6, 20, 4}, {0, 2, 12, 8, 14, 4},
+    {0x31, 1, 11, 7, 24, 6}, {0x2E, 1, 14, 10, 12, 4}, {0x09, 2, 13, 6, 20, 4},
+    {0x12, 1, 11, 3, 6, 2}, {0x0D, 2, 13, 8, 18, 5}, {0x2F, 0, 13, 5, 10, 3}, {0x2D, 0, 13, 7, 14, 4}, {0, 2, 12, 8, 14, 4},
 };
 /* Its drums on the noise: period and the one of the first frame, first volume, frames to silence */
 typedef struct { uint8_t prog, first, period, vol, len; } Drum;
@@ -188,12 +190,13 @@ static unsigned tone_level(const Track *t, const Tone *k)
 }
 static const Tone *tone_of(int prog) { int i = 0; while (i < COUNT(k_tone) - 1 && k_tone[i].prog != prog) ++i; return &k_tone[i]; }
 static int period(double key, double step) { return (int)lrint(1789772.7 / (step * 440.0 * pow(2.0, (key - 69.0) / 12.0)) - 1.0); }
-static int choose(const int8_t *list, int n, int not)   /* a held note first, else one dying away */
+static int is_drum(int prog) { for (int i = 0; i < COUNT(k_drum); ++i) if (k_drum[i].prog == prog) return 1; return 0; }
+static int choose(const int8_t *list, int n, int not)   /* a held note first, else one dying away; no drums */
 {
     int fading = -1;
     for (int i = 0; i < n && list[i] >= 0; ++i) {
         const Track *t = &S.t[list[i]];
-        if (list[i] == not || !tone_level(t, tone_of(t->prog))) continue;
+        if (list[i] == not || is_drum(t->prog) || !tone_level(t, tone_of(t->prog))) continue;
         if (t->gate) return list[i];
         if (fading < 0) fading = list[i];
     }
