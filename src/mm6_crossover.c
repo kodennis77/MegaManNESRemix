@@ -121,7 +121,7 @@ static const char *const k_names[MM6X_STAGES] = {"heat","air","wood","bubble","q
                                                  "wily10-1","wily10-2","wily10-3","wily10-4","wily10-5",
                                                  "special10-1","special10-2","special10-3",
                                                  "end10-0","end10-1","end10-2","end10-3","end10-4","end10-5","end10-6","end10-7","end10-8","end10-9","end10-10","end10-11","end10-12","end10-13","end10-14","end10-15","end10-16","end10-17","end10-18","end10-19","end10-20","end10-21","end10-22","end10-23","end10-24","end10-25","end10-26","end10-27","end10-28","end10-29","end10-30","end10-31","end10-32","end10-33","end10-b0","end10-b1","end10-b2","end10-b3","end10-b4","end10-b5","end10-b6","end10-b7",
-                                                 "cloud"};   /* [MM10] */   /* [E9] Endless Attack: segments, boss arenas */
+                                                 "cloud","freeze"};   /* [MM10] */   /* [E9] Endless Attack: segments, boss arenas */
 const char *mm6_crossover_stage_name(int k) { return k >= 0 && k < MM6X_STAGES ? k_names[k] : ""; }
 /* the ROM stage k is converted from */
 static int have_game(int k)
@@ -1544,7 +1544,7 @@ static int stock_config(const uint8_t *prg, const Cfg *g, unsigned end)
 
 /* Where each crossover stage lives. Every stock location used below was
  * checked free or unused in the stock ROM (MM6 engine reference). */
-static unsigned tsa_bank(int k) { return mm6x_is_mm7(k) ? MM6X_MM7_TSA + 10u * (unsigned)(k - MM6X_MM7_FIRST) :   /* [MM7] */
+static unsigned tsa_bank(int k) { return mm6x_is_mm7(k) ? MM6X_MM7_TSA + MM6X_MM7_PAIRS * (unsigned)(k - MM6X_MM7_FIRST) :   /* [MM7] */
                                          mm6x_is_end9(k) ? MM6X_END9_TSA + 4u * (unsigned)(k - MM6X_END9_FIRST) : mm6x_is_spec9(k) ? MM6X_SPEC9_TSA : mm6x_is_wily9(k) ? MM6X_WILY9_TSA + 8u * (unsigned)(k - MM6X_WILY9_FIRST) : mm6x_is_mm9(k) ? MM6X_MM9_TSA + 4u * (unsigned)(k - MM6X_MM9_FIRST) :   /* [MM9] */
                                          mm6x_is_mm10(k) ? mm6x_mm10_tsa(k - MM6X_MM10_FIRST) :   /* [MM10] */
                                          mm6x_is_hub(k) ? MM6X_HUB_TSA : mm6x_is_mm3x(k) ? MM6X_MM3X_TSA + 2u * (unsigned)(k - MM6X_MM3X_FIRST) :

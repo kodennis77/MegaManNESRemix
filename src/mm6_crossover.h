@@ -235,22 +235,23 @@ int mm6_crossover_set_mm9_mode(int mode);        /* 0 = not there; between stage
 #define MM6X_END10_CHR   1749u
 #define MM6X_END10_ENEMIES 1770u
 #define MM6X_END10_END   1854u
-/* [MM7] Mega Man 7's stages (game 7), 189 up: Cloud Man. Banks after all the others', whether those are there or not: ten a stage for the TSA / map
- * pairs of its five parts, then lists (1 KB per stage), stage BG CHR (4 KB each), two a stage for the objects' sprites. mm6_crossover9.c makes
+/* [MM7] Mega Man 7's stages (game 7), 189 up: Cloud Man, Freeze Man. Banks after all the others', whether those are there or not: 24 a stage for the TSA / map
+ * pairs of its up to twelve parts, then lists (1 KB per stage), stage BG CHR (4 KB each), two a stage for the objects' sprites. mm6_crossover9.c makes
  * the pages (its stages 113 up: mm6x_t9_stage), mm6_crossover7.c reads the ROM. */
 #define MM6X_MM7_FIRST   189
-#define MM6X_MM7_STAGES  1
+#define MM6X_MM7_STAGES  2
 #define MM6X_MM7_TSA     1854u
-#define MM6X_MM7_LISTS   1864u
-#define MM6X_MM7_CHR     1865u
-#define MM6X_MM7_ENEMIES 1866u
-#define MM6X_MM7_END     1868u
+#define MM6X_MM7_PAIRS   24u    /* banks a stage: the pairs of M4_MAX_PARTS parts */
+#define MM6X_MM7_LISTS   (MM6X_MM7_TSA + MM6X_MM7_PAIRS * MM6X_MM7_STAGES)
+#define MM6X_MM7_CHR     (MM6X_MM7_LISTS + (MM6X_MM7_STAGES + 7u) / 8u)
+#define MM6X_MM7_ENEMIES (MM6X_MM7_CHR + (MM6X_MM7_STAGES + 1u) / 2u)
+#define MM6X_MM7_END     (MM6X_MM7_ENEMIES + 2u * MM6X_MM7_STAGES)
 static inline unsigned mm6x_mm10_tsa(int i) { return i >= 16 ? MM6X_END10_TSA + 4u * (unsigned)(i - 16) : i < 13 ? MM6X_MM10_TSA + 8u * (unsigned)i : MM6X_SPEC10_TSA + 8u * (unsigned)(i - 13); }
 static inline unsigned mm6x_mm10_part5(int i) { return i < 13 ? MM6X_MM10_PART5 + 2u * (unsigned)i : MM6X_SPEC10_PART5 + 2u * (unsigned)(i - 13); }
 static inline unsigned mm6x_mm10_list(int i) { return i >= 16 ? MM6X_END10_LISTS * 0x2000u + 0x400u * (unsigned)(i - 16) : i < 13 ? MM6X_MM10_LISTS * 0x2000u + 0x400u * (unsigned)i : MM6X_SPEC10_LISTS * 0x2000u + 0x400u * (unsigned)(i - 13); }   /* offsets, not banks */
 static inline unsigned mm6x_mm10_chr(int i) { return i >= 16 ? MM6X_END10_CHR * 0x2000u + 0x1000u * (unsigned)(i - 16) : i < 13 ? MM6X_MM10_CHR * 0x2000u + 0x1000u * (unsigned)i : MM6X_SPEC10_CHR * 0x2000u + 0x1000u * (unsigned)(i - 13); }
 #define MM6X_X9_MM10     55     /* mm6_crossover9.c's index of MM10's first stage (after MM9's 55) */
-#define MM6X_STAGES      190    /* crossover stages: 0-7 MM2, 8-15 MM3, 16-23 MM4, 24-31 MM5, 32-37 MM1, 38-43 MM2 Wily 1-6,
+#define MM6X_STAGES      (MM6X_MM7_FIRST + MM6X_MM7_STAGES)    /* crossover stages: 0-7 MM2, 8-15 MM3, 16-23 MM4, 24-31 MM5, 32-37 MM1, 38-43 MM2 Wily 1-6,
                                   44-54 MM3 Doc 1-4, Break Man, Wily 1-6, 55-62 MM4 Cossack 1-4, Wily 1-4, 63-66 MM1 Wily 1-4,
                                   67 the boss rematch room, [S5] 68-75 MM5 Dark Man 1-4, Wily 1-4, [MM9] 76-83 MM9, 84-87 MM9 Wily 1-4, 88 its special stage,
                                   [E9] 89-130 its Endless Attack, [MM10] 131-138 MM10, 139-143 its Wily 1-5, 144-146 its special stages, [E10] 147-188 its Endless Attack, [MM7] 189 up MM7 */

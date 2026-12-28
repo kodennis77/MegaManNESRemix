@@ -73,6 +73,7 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {0, 20, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the soldier */
     {0, 21, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
     {0, 30, {{0x0F, 0x22, 0x30}, {0x0F, 0x27, 0x30}}},   /* Cloud Man */
+    {1, 0, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. The last two go side by side, 144 px apart. */
@@ -322,7 +323,7 @@ static int enemies(int s)
 }
 static int build(int s)
 {
-    static const char *const names[NST] = {"cloud"};
+    static const char *const names[NST] = {"cloud", "freeze"};
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);
@@ -332,7 +333,7 @@ static int build(int s)
     for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
     if (!enemies(s)) return 0;
     s_last = 1;
-    if (!need(s, k_master[s], L->pages - 1)) return 0;
+    if (k_master[s] && !need(s, k_master[s], L->pages - 1)) return 0;
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) {
         if (k_colour[i].stage != s) continue;
         if (g->nrooms) s_st[s].room[g->nrooms - 1].last = (uint8_t)(k_colour[i].page - 1);
@@ -358,7 +359,7 @@ int mm6_en7x_build(void)
 }
 int mm6_en7x_boss(int k, Mm2Boss *b)
 {
-    if (!mm6_en7x_ready(k)) return 0;
+    if (!mm6_en7x_ready(k) || !k_master[idx(k)]) return 0;
     const int s = idx(k), t = kind_of(k_master[s]);
     memset(b, 0, sizeof *b);
     b->body = k_master[s]; b->intro = 1; b->pose = (uint8_t)(k_kind[t].n - INTRO - 1);

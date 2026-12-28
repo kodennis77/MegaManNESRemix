@@ -237,6 +237,12 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM7] = {0, 31, 28, 8, {12, 29}, {6, 12, 19, 23}, {9, 12, 12},
            {{1, 6}, {2, 6}, {3, 6}, {4, 6}, {5, 6}, {6, 6}, {7, 6}, {7, 5}, {8, 5}, {9, 5}, {10, 5}, {11, 5}, {11, 4}, {12, 4}, {13, 4}, {14, 4},
             {15, 4}, {16, 4}, {17, 4}, {18, 4}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {20, 1}, {21, 1}, {22, 1}, {23, 1}, {24, 1}, {25, 1}, {26, 1}}, 1ull << 5 | 1ull << 10 | 1ull << 22 | 1ull << 24},
+    /* [MM7] Freeze Man: right over the snow, up into the cave (x 4), right, up at x 6, right, down three rooms at x 11, right, up at x 17, out into
+     * the snow again and right to the boss doors (x 5632 and 5888, rows 6-9). Left out: the two rooms above (11, 2), which hold a letter plate.
+     * Gates before the pages 3, 6 and 21, whose ladders lead up from the left half. */
+    [MM7 + 1] = {0, 29, 26, 6, {15, 27}, {6, 8, 10, 11, 12, 13, 15, 17, 20, 25, 27}, {9, 9, 7},
+           {{1, 4}, {2, 4}, {3, 4}, {4, 4}, {4, 3}, {5, 3}, {6, 3}, {6, 2}, {7, 2}, {8, 2}, {9, 2}, {10, 2}, {11, 2}, {11, 3}, {11, 4}, {11, 5},
+            {12, 5}, {13, 5}, {14, 5}, {15, 5}, {16, 5}, {17, 5}, {17, 4}, {18, 4}, {19, 4}, {20, 4}, {21, 4}, {22, 4}, {23, 4}}, 1ull << 2 | 1ull << 5 | 1ull << 20},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1558,8 +1564,8 @@ static int build_stage(int s)
 /* ---- [MM7] ------------------------------------------------------------------------ */
 /* MM7's blocks (mm6_crossover7.c) in the four palettes of the page's zone: each block takes the one that comes nearest, and each pixel the nearest of
  * its colours (CIELAB: in RGB the dark greens go to black). The whole stage has some 850 different tiles, so a tile has its BG number only while
- * it can be seen: every page's CHR has the tiles of the pages before and after it as well, and a tile keeps its number as long as it is in
- * use without a gap. mm6x9_frame writes the page's into CHR-RAM. */
+ * it can be seen: a page's CHR has its own tiles and those of the page after it (with the camera's left edge on a page, no more is in view), and
+ * a tile keeps its number as long as it is in use without a gap. mm6x9_frame writes the page's into CHR-RAM. */
 enum { TILES7 = 2048 };
 static uint8_t s_chr7[MM6X_MM7_STAGES][M4_MAX_PAGES][0x1000];
 static void lab7(double r, double g, double b, double out[3])
@@ -1615,6 +1621,34 @@ static int differ7(const uint8_t *a, const uint8_t *b)
     for (int y = 0; y < 8; ++y) n += bits((unsigned)((a[y] ^ b[y]) | (a[y + 8] ^ b[y + 8])));
     return n;
 }
+/* Two pages may need more tiles than there are numbers: then those that differ least, for how often they are used, become one */
+static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][16][16][4], uint8_t used[][TILES7])
+{
+    static uint16_t seen[TILES7], in[TILES7], into[TILES7];
+    memset(seen, 0, sizeof seen);
+    for (int i = 0; i < n; ++i) into[i] = (uint16_t)i;
+    for (int p = 0; p < pages; ++p) for (int i = 0; i < 256 * 4; ++i) ++seen[cell[p][i >> 6][i >> 2 & 15][i & 3]];
+    for (int p = 0; p < pages; ++p)
+        for (;;) {
+            int count = 0, from = 0, to = 0;
+            long least = 0;
+            for (int i = 1; i < n; ++i) if (used[p][i] || (p + 1 < pages && used[p + 1][i])) in[count++] = (uint16_t)i;
+            if (count < 256) break;
+            for (int a = 1; a < count; ++a)
+                for (int b = 0; b < a; ++b) {
+                    const int i = in[a], j = in[b], few = seen[i] < seen[j] ? i : j;
+                    const long d = (long)differ7(tile[i], tile[j]) * seen[few];
+                    if (!from || d < least) { least = d; from = few; to = i + j - few; }
+                }
+            into[from] = (uint16_t)to; seen[to] = (uint16_t)(seen[to] + seen[from]);
+            for (int o = 0; o < pages; ++o) if (used[o][from]) { used[o][from] = 0; used[o][to] = 1; }
+        }
+    for (int p = 0; p < pages; ++p)
+        for (int i = 0; i < 256 * 4; ++i) {
+            uint16_t *c = &cell[p][i >> 6][i >> 2 & 15][i & 3];
+            while (into[*c] != *c) *c = into[*c];
+        }
+}
 static int build_stage7(int s)
 {
     static uint8_t tile[TILES7][16];
@@ -1625,66 +1659,62 @@ static int build_stage7(int s)
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
     mm6x7_far(mm6x7_rgb(), 128, s_far7);
     for (int c = 0; c < 128; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
-    for (int near = 0; near < 8; ++near) {               /* tiles that differ in so few pixels are one: until 256 numbers are enough */
-        int n = 1, most = 0, full = 0;
-        memset(tile[0], 0, 16); memset(used, 0, sizeof used);
-        for (int p = 0; p < r->pages; ++p) {
-            uint16_t room[16][16];
-            const int zone = mm6x7_zone(l, p);
-            if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
-            for (int y = 0; y < 16; ++y)
-                for (int x = 0; x < 16; ++x) {
-                    const int ry = y < 15 ? y : 14, far_door = x == 0 && p > r->door_page && y >= r->door_row && y < r->door_row + 4;   /* (MM6's door is one cell wide) */
-                    Cell9 *c = &s_cell[s][p][y][x];
-                    uint8_t t[4][16];
-                    memset(c, 0, sizeof *c);
-                    if (far_door) memset(t, 0, sizeof t);
-                    else {
-                        int a = mm6x7_attr(room[ry][x]);
-                        /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
-                        if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
-                        c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
-                        if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
-                        c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
-                    }
-                    for (int q = 0; q < 4; ++q) {
-                        int i = 0;
-                        while (i < n && (i ? differ7(tile[i], t[q]) > near : memcmp(tile[0], t[q], 16) != 0)) ++i;
-                        if (i == n) { if (n == TILES7) return nofit(s, __LINE__); memcpy(tile[n++], t[q], 16); }
-                        cell[p][y][x][q] = (uint16_t)i; used[p][i] = 1;
-                    }
+    int n = 1, most = 0;
+    memset(tile[0], 0, 16); memset(used, 0, sizeof used);
+    for (int p = 0; p < r->pages; ++p) {
+        uint16_t room[16][16];
+        const int zone = mm6x7_zone(l, p);
+        if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
+        for (int y = 0; y < 16; ++y)
+            for (int x = 0; x < 16; ++x) {
+                const int ry = y < 15 ? y : 14, far_door = x == 0 && p > r->door_page && y >= r->door_row && y < r->door_row + 4;   /* (MM6's door is one cell wide) */
+                Cell9 *c = &s_cell[s][p][y][x];
+                uint8_t t[4][16];
+                memset(c, 0, sizeof *c);
+                if (far_door) c->pal = (uint8_t)draw7(l, zone, room[ry][1], t);   /* the wall behind it */
+                else {
+                    int a = mm6x7_attr(room[ry][x]);
+                    /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
+                    if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
+                    c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
+                    if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
+                    c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
                 }
-        }
-        static uint8_t id[M4_MAX_PAGES][TILES7];
-        memset(id, 0, sizeof id); memset(s_chr7[s - MM7], 0, sizeof s_chr7[0]);
-        for (int p = 0; p < r->pages; ++p) {
-            uint8_t taken[256] = {1};
-            int count = 1, at = 1;
-            #define SEEN7(p, i) (used[p][i] || ((p) && used[(p) - 1][i]) || ((p) + 1 < r->pages && used[(p) + 1][i]))
-            for (int i = 1; i < n; ++i) if (SEEN7(p, i)) { ++count; if (p && id[p - 1][i]) taken[id[p][i] = id[p - 1][i]] = 1; }
-            if (count > most) most = count;
-            if (count > 256) { full = 1; break; }
-            for (int i = 1; i < n; ++i) {
-                if (!SEEN7(p, i)) continue;
-                if (!id[p][i]) { while (taken[at]) ++at; taken[at] = 1; id[p][i] = (uint8_t)at; }
-                memcpy(s_chr7[s - MM7][p] + id[p][i] * 16, tile[i], 16);
+                for (int q = 0; q < 4; ++q) {
+                    int i = 0;
+                    while (i < n && memcmp(tile[i], t[q], 16)) ++i;
+                    if (i == n) { if (n == TILES7) return nofit(s, __LINE__); memcpy(tile[n++], t[q], 16); }
+                    cell[p][y][x][q] = (uint16_t)i; used[p][i] = 1;
+                }
             }
-            #undef SEEN7
-        }
-        if (getenv("MM6X_LAYOUT")) fprintf(stderr, "[crossover] MM7 stage %d: %d tiles, %d at most on three pages (one when %d pixels differ)\n", l->stage, n, most, near);
-        if (full) continue;
-        for (int p = 0; p < r->pages; ++p) {
-            const int zone = mm6x7_zone(l, p);
-            for (int i = 0; i < 256 * 4; ++i) s_cell[s][p][i >> 6][i >> 2 & 15].tile[i & 3] = id[p][cell[p][i >> 6][i >> 2 & 15][i & 3]];
-            for (int i = 0; i < 16; ++i) s_pal[s][p][i] = i & 3 ? l->pal[zone][i >> 2][(i & 3) - 1] : l->back[zone];
-            memset(s_src[s][p], 0xFF, 16);
-            s_free[s][p] = 0; s_own[s][p] = 15;
-        }
-        memcpy(s_chr[s], s_chr7[s - MM7][0], 0x1000);
-        s_ntiles[s] = 256;
-        return 1;
     }
-    return nofit(s, __LINE__);
+    fewer7(r->pages, n, tile, cell, used);
+    static uint8_t id[M4_MAX_PAGES][TILES7];
+    memset(id, 0, sizeof id); memset(s_chr7[s - MM7], 0, sizeof s_chr7[0]);
+    for (int p = 0; p < r->pages; ++p) {
+        uint8_t taken[256] = {1};
+        int count = 1, at = 1;
+        #define SEEN7(p, i) (used[p][i] || ((p) + 1 < r->pages && used[(p) + 1][i]))
+        for (int i = 1; i < n; ++i) if (SEEN7(p, i)) { ++count; if (p && id[p - 1][i]) taken[id[p][i] = id[p - 1][i]] = 1; }
+        if (count > most) most = count;
+        for (int i = 1; i < n; ++i) {
+            if (!SEEN7(p, i)) continue;
+            if (!id[p][i]) { while (taken[at]) ++at; taken[at] = 1; id[p][i] = (uint8_t)at; }
+            memcpy(s_chr7[s - MM7][p] + id[p][i] * 16, tile[i], 16);
+        }
+        #undef SEEN7
+    }
+    if (getenv("MM6X_LAYOUT")) fprintf(stderr, "[crossover] MM7 stage %d: %d tiles, %d at most on two pages\n", l->stage, n, most);
+    for (int p = 0; p < r->pages; ++p) {
+        const int zone = mm6x7_zone(l, p);
+        for (int i = 0; i < 256 * 4; ++i) s_cell[s][p][i >> 6][i >> 2 & 15].tile[i & 3] = id[p][cell[p][i >> 6][i >> 2 & 15][i & 3]];
+        for (int i = 0; i < 16; ++i) s_pal[s][p][i] = i & 3 ? l->pal[zone][i >> 2][(i & 3) - 1] : l->back[zone];
+        memset(s_src[s][p], 0xFF, 16);
+        s_free[s][p] = 0; s_own[s][p] = 15;
+    }
+    memcpy(s_chr[s], s_chr7[s - MM7][0], 0x1000);
+    s_ntiles[s] = 256;
+    return 1;
 }
 /* the page's tiles into CHR-RAM, when that has those of another page of the stage */
 static void page_chr7(int s, int page)
@@ -1692,6 +1722,7 @@ static void page_chr7(int s, int page)
     size_t len = 0;
     const uint8_t *ram = cyc_chr_ram(&len), *want = s_chr7[s - MM7][page];
     if (!ram || len < 0x1000 || !memcmp(ram, want, 0x1000)) return;
+    if (R(0xF9) && page && !memcmp(ram, want - 0x1000, 0x1000)) return;   /* the picture rolls up or down to it: the page before is still in view */
     int p = 0;
     while (p < s_lay[s].pages && memcmp(ram, s_chr7[s - MM7][p], 0x1000)) ++p;
     if (p == s_lay[s].pages) return;
