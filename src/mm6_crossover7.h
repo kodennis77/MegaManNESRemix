@@ -37,5 +37,5 @@ int mm6x7_portrait(int cell, uint8_t rgb[48][48][3]);   /* its stage select's pi
 void mm6x7_far(const uint8_t *rgb, int n, uint16_t (*dist)[64]);
 enum { MM7_AIR = 0x00, MM7_LADDER = 0x0E, MM7_LTOP = 0x0F, MM7_HALF = 0x3C /* solid in its upper half */, MM7_WALL = 0x3D, MM7_SPIKE = 0x3F,
        MM7_ICE_IN = 0x35, MM7_ICE = 0x38 /* slippery: indoors, in the snow; he slides the same on both */ };
-enum { M7_SW_BRIDGE = 14 };                              /* switch group: Freeze Man's thin ice (mm6_enemies7x.c, ai_bridge) */
+enum { M7_SW_BRIDGE = 14, M7_SW_FLOOR = 12 };            /* switch groups: Freeze Man's thin ice (mm6_enemies7x.c, ai_bridge), his room's floor when it is iced */
 #endif

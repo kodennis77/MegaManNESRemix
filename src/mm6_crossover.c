@@ -1249,7 +1249,7 @@ static int convert_stage(int stage, Stage *out)
                         if (other9) {                    /* [MM9] an open hatch, a broken block, a painted floor */
                             if (crash) alt_type = T_AIR;      /* [MM10] a block an explosive breaks */
                             if (other9 == 2) alt_type = T_WATER; else if (other9 == 3) alt_type = T_WALL;   /* (3: [MM10] sand) */
-                            else if (other9 >= 4) alt_type = other9 == 4 ? T_CONV_R : T_CONV_L;   /* (a belt turned round) */
+                            else if (other9 >= 4) alt_type = other9 == 6 ? T_ICE : other9 == 4 ? T_CONV_R : T_CONV_L;   /* (a belt turned round; [MM7] a floor that is iced) */
                             for (int t = 0; t < 4; ++t) out->alt[t][id] = other[t];
                             out->alt[4][id] = (uint8_t)(opal | alt_type << 4);
                         }

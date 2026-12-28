@@ -990,7 +990,7 @@ static int shutter10(int s, int p, int x, int y, unsigned b)
 int mm6x9_alt(int s, int page, int x16, int y16, uint8_t tiles[4], uint8_t *pal)
 {
     const Alt9 *a = alt_at(s, page, x16, y16);
-    if (a) { memcpy(tiles, a->c.tile, 4); *pal = a->c.pal; return a->group == M10_SW_BELT ? (a->attr & 0x2000 ? 4 : 5) : a->attr & M9_WATER ? 2 : (a->attr & 15) == 4 || a->group == M10_SW_BRIDGE || (a->group == M10_SW_GOAL && a->attr & 1) ? 3 : 1; }
+    if (a) { memcpy(tiles, a->c.tile, 4); *pal = a->c.pal; return s >= MM7 ? (a->attr == M9_ICE ? 6 : 1) : a->group == M10_SW_BELT ? (a->attr & 0x2000 ? 4 : 5) : a->attr & M9_WATER ? 2 : (a->attr & 15) == 4 || a->group == M10_SW_BRIDGE || (a->group == M10_SW_GOAL && a->attr & 1) ? 3 : 1; }
     if (!hatch(s, page, x16, y16)) return 0;
     const Cell9 *c = &s_hatch[hatch_no(s)][(y16 > HATCH_Y ? 3 : 0) + x16 - HATCH_X];
     memcpy(tiles, c->tile, 4); *pal = c->pal;
@@ -1622,12 +1622,13 @@ static int differ7(const uint8_t *a, const uint8_t *b)
     return n;
 }
 /* Two pages may need more tiles than there are numbers: then those that differ least, for how often they are used, become one */
-static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][16][16][4], uint8_t used[][TILES7])
+enum { ROWS7 = 16 + 2 };                                 /* a page's cells, and the other pictures of those that change */
+static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][16][4], uint8_t used[][TILES7])
 {
     static uint16_t seen[TILES7], in[TILES7], into[TILES7];
     memset(seen, 0, sizeof seen);
     for (int i = 0; i < n; ++i) into[i] = (uint16_t)i;
-    for (int p = 0; p < pages; ++p) for (int i = 0; i < 256 * 4; ++i) ++seen[cell[p][i >> 6][i >> 2 & 15][i & 3]];
+    for (int p = 0; p < pages; ++p) for (int i = 0; i < ROWS7 * 64; ++i) ++seen[cell[p][i >> 6][i >> 2 & 15][i & 3]];
     for (int p = 0; p < pages; ++p)
         for (;;) {
             int count = 0, from = 0, to = 0;
@@ -1644,7 +1645,7 @@ static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][16][16]
             for (int o = 0; o < pages; ++o) if (used[o][from]) { used[o][from] = 0; used[o][to] = 1; }
         }
     for (int p = 0; p < pages; ++p)
-        for (int i = 0; i < 256 * 4; ++i) {
+        for (int i = 0; i < ROWS7 * 64; ++i) {
             uint16_t *c = &cell[p][i >> 6][i >> 2 & 15][i & 3];
             while (into[*c] != *c) *c = into[*c];
         }
@@ -1652,16 +1653,16 @@ static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][16][16]
 static int build_stage7(int s)
 {
     static uint8_t tile[TILES7][16];
-    static uint16_t cell[M4_MAX_PAGES][16][16][4];
+    static uint16_t cell[M4_MAX_PAGES][ROWS7][16][4];
     static uint8_t used[M4_MAX_PAGES][TILES7];
-    uint8_t plain[M4_MAX_PAGES] = {0};                   /* a cell with the wall of the cave: what is left of thin ice */
+    const int alt0 = s_nalt;
     const Route *r = &k_route[s];
     const Mm7Look *l = mm6x7_look(s - MM7);
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
     mm6x7_far(mm6x7_rgb(), 128, s_far7);
     for (int c = 0; c < 128; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
     int n = 1, most = 0;
-    memset(tile[0], 0, 16); memset(used, 0, sizeof used);
+    memset(tile[0], 0, 16); memset(used, 0, sizeof used); memset(cell, 0, sizeof cell);
     for (int p = 0; p < r->pages; ++p) {
         uint16_t room[16][16];
         const int zone = mm6x7_zone(l, p);
@@ -1679,8 +1680,8 @@ static int build_stage7(int s)
                     if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
                     c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
                     if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
-                    if (l->stage == 1 && room[ry][x] >= 8 && room[ry][x] <= 10) add_alt_at(s, p, x, y, M7_SW_BRIDGE, 0);
-                    if (l->stage == 1 && room[ry][x] == 11) plain[p] = (uint8_t)(y << 4 | x);
+                    if (l->stage == 1 && room[ry][x] >= 8 && room[ry][x] <= 10) add_alt_at(s, p, x, y, M7_SW_BRIDGE, 11);   /* (the cave's wall) */
+                    if (l->stage == 1 && p == r->pages - 1 && y == 13 && x && x < 15) add_alt_at(s, p, x, y, M7_SW_FLOOR, x & 1 ? 14 : 16);
                     c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
                 }
                 for (int q = 0; q < 4; ++q) {
@@ -1690,6 +1691,21 @@ static int build_stage7(int s)
                     cell[p][y][x][q] = (uint16_t)i; used[p][i] = 1;
                 }
             }
+    }
+    for (int j = alt0, p = -1, k = 0; j < s_nalt; ++j) {
+        Alt9 *a = &s_alt[j];
+        uint8_t t[4][16];
+        if (a->page != p) { p = a->page; k = 0; }
+        if (k == (ROWS7 - 16) * 16) return nofit(s, __LINE__);
+        a->attr = mm6x7_attr(a->block) == MM7_ICE_IN ? M9_ICE : M9_AIR;
+        a->c.pal = (uint8_t)draw7(l, mm6x7_zone(l, p), a->block, t); a->pal9 = (uint8_t)k;   /* (pal9: its place in cell[]) */
+        for (int q = 0; q < 4; ++q) {
+            int i = 0;
+            while (i < n && memcmp(tile[i], t[q], 16)) ++i;
+            if (i == n) { if (n == TILES7) return nofit(s, __LINE__); memcpy(tile[n++], t[q], 16); }
+            cell[p][16 + k / 16][k % 16][q] = (uint16_t)i; used[p][i] = 1;
+        }
+        ++k;
     }
     fewer7(r->pages, n, tile, cell, used);
     static uint8_t id[M4_MAX_PAGES][TILES7];
@@ -1715,7 +1731,8 @@ static int build_stage7(int s)
         memset(s_src[s][p], 0xFF, 16);
         s_free[s][p] = 0; s_own[s][p] = 15;
     }
-    for (int i = 0; i < s_nalt; ++i) if (s_alt[i].s == s) s_alt[i].c = s_cell[s][s_alt[i].page][plain[s_alt[i].page] >> 4][plain[s_alt[i].page] & 15];
+    for (int i = alt0; i < s_nalt; ++i)
+        for (int q = 0; q < 4; ++q) s_alt[i].c.tile[q] = id[s_alt[i].page][cell[s_alt[i].page][16 + s_alt[i].pal9 / 16][s_alt[i].pal9 % 16][q]];
     memcpy(s_chr[s], s_chr7[s - MM7][0], 0x1000);
     s_ntiles[s] = 256;
     return 1;

@@ -15,6 +15,7 @@
 #include "mm6_crossover4.h"
 #include "mm6_crossover7.h"
 #include "mm6_crossover9.h"
+#include "mm6_coop.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -26,14 +27,15 @@ enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT 
        T_RAIN = 75, T_SPINNER = 1, T_CRAWLER = 2, T_SLED = 12, T_HANGER = 20, T_BEAR = 25, T_FLYER = 33,    /* MM7's own numbers */
        T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST, T_BOLT, T_BALL, T_ICICLE, T_FLAKE, T_ROLLER, T_SPARK, T_SHARD,
        T_BRIDGE,                                         /* (class 0, type 3 of MM7's list) */
-       T_CLOUD = 0xF0 };   /* what they fire: kinds of their own here */
+       T_CLOUD = 0xF0, T_FREEZE, T_SNOW, T_DAGGER, T_BLOCK };   /* what they fire: kinds of their own here; from T_CLOUD on, the Robot Masters' */
 
 /* A kind's frame i is frame f[i] of its set over frame g[i] of it (g 0xFF: nothing under it). set, block and pal as in MM7's enemy table
  * (file $9489 + 5 * type: block, set, damage, -, energy). The boxes are by the pictures.
  * (The cloud hides MM7's player up to the hips. MM6's is smaller, so he stands 5 px higher in it: 34, not 24.) */
 #define NO 0xFF
-enum { BOLT = 5, INTRO = 9 };                            /* a bolt's longest: so many pieces of 16 px and its tip */
-static const struct { uint8_t type, set, block; uint16_t pal; const char *name; uint8_t w, h, hp, contact, n, f[24], g[24]; } k_kind[] = {
+enum { BOLT = 5 };                                       /* a bolt's longest: so many pieces of 16 px and its tip */
+static int intro_at(int type) { return type == T_CLOUD ? 9 : type == T_FREEZE ? 28 : 0; }   /* where a Robot Master's intro starts in his frames */
+static const struct { uint8_t type, set, block; uint16_t pal; const char *name; uint8_t w, h, hp, contact, n, f[40], g[24]; } k_kind[] = {
     {T_LIFT, 0x07, 0x0B, 0x0F, "Cloud lift", 48, 34, 0x7F, 0, 4, {4, 4, 4, 4}, {0, 1, 2, 3}},
     {T_JET, 0x06, 0x0A, 0x0E, "Purple jet", 24, 14, 1, 2, 7, {0, 1, 2, 3, 4, 5, 6}, {NO, NO, NO, NO, NO, NO, NO}},
     {T_TOP, 0x1B, 0x29, 0x2B, "Top robot", 18, 28, 4, 2, 8, {0, 1, 2, 3, 4, 5, 6, 7}, {NO, NO, NO, NO, NO, NO, NO, NO}},
@@ -64,23 +66,31 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_ROLLER, 0x1C, 0x2A, 0x2C, "Rolling bomb", 14, 14, 1, 2, 11, {13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
     {T_SHARD, 0x48, 0x4E, 0x66, "Ice", 8, 8, 1, 0, 3, {3, 4, 5}, {NO, NO, NO}},
     {T_BRIDGE, 0x48, 0x4E, 0x66, "Ice bridge", 8, 8, 0x7F, 0, 1, {5}, {NO}},
-    /* Cloud Man: floating (3), charged (3), pointing down, arms up (2); from INTRO on: he comes down as a top and his cloud forms */
+    /* Cloud Man: floating (3), charged (3), pointing down, arms up (2); from 9 on (intro_at): he comes down as a top and his cloud forms */
     {T_CLOUD, 0x6E, 0, 0xA1, "Cloud Man", 36, 52, 28, 4, 20, {0, 1, 2, 14, 15, 16, 17, 22, 23, 3, 5, 3, 5, 9, 10, 11, 12, 13, 17, 0},
      {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
     {T_BOLT, 0x6F, 0x6D, 0xA1, "Lightning", 10, 28, 1, 2, 2 * BOLT, {30, 30, 30, 30, 30, 30, 30, 30, 30, 30}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
     {T_BALL, 0x6F, 0x6D, 0xA1, "Lightning ball", 22, 18, 1, 2, 4, {15, 17, 16, 18}, {NO, NO, NO, NO}},
+    /* Freeze Man: stands, "come on" (4), runs (8), crouches (3), in the air, throws (2), throws at the floor (4), at the ceiling (5); from 28 on:
+     * he breaks out of his ice */
+    {T_FREEZE, 0x55, 0, 0x77, "Freeze Man", 28, 52, 28, 4, 39, {0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 24, 25, 26, 27, 33, 34, 37, 38, 39, 40, 28, 29, 30, 31, 32,
+     17, 18, 19, 20, 21, 22, 23, 0, 4, 41, 42}, {0}},
+    {T_SNOW, 0x56, 0x5B, 0x77, "Ice ball", 14, 14, 1, 0, 12, {0, 1, 2, 3, 6, 5, 7, 4, 23, 24, 9, 10}, {0}},   /* and its pieces (2), and what runs over the floor (2) */
+    {T_DAGGER, 0x56, 0x5B, 0x77, "Ceiling icicle", 10, 26, 1, 3, 8, {11, 12, 13, 14, 15, 16, 17, 18}, {0}},
+    {T_BLOCK, 0x56, 0x5B, 0x77, "Block of ice", 8, 8, 1, 0, 1, {25}, {0}},
 };
 #undef NO
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
 /* Robot Masters (block 0) and weapons have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
  * pieces of u8 rows of 16 bytes, u24 address, u8 place in VRAM (rows of 8 tiles; bit 7: the last) */
-static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}};
+static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}, {0x55, 0xC8C5}};
 /* what a kind brings along: loaded with it */
 static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST}, {T_SPINNER, T_SPARK}, {T_HANGER, T_ICICLE},
                                       {T_BEAR, T_FLAKE}, {T_SLED, T_ROLLER}, {T_BRIDGE, T_SHARD},
-                                      {T_CLOUD, T_BOLT}, {T_CLOUD, T_BALL}};
+                                      {T_CLOUD, T_BOLT}, {T_CLOUD, T_BALL},
+                                      {T_FREEZE, T_SNOW}, {T_FREEZE, T_DAGGER}, {T_FREEZE, T_BLOCK}};
 /* the Robot Master of a stage: he waits in its last room */
-static const uint8_t k_master[NST] = {T_CLOUD};
+static const uint8_t k_master[NST] = {T_CLOUD, T_FREEZE};
 /* The sprite colours of the pages from `page` on; a stage's last row is the Robot Master's room. A kind takes those of the first page it stands on, so a kind's pages must have the same */
 static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {0, 0, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
@@ -96,7 +106,7 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {1, 17, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x37}}},   /* the spinner */
     {1, 20, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x37}}},   /* the second bear */
     {1, 22, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the sleds */
-    {1, 28, {{0x0F, 0x12, 0x30}, {0x0F, 0x21, 0x37}}},   /* Freeze Man */
+    {1, 28, {{0x0F, 0x21, 0x30}, {0x0F, 0x13, 0x30}}},   /* Freeze Man */
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. The last two go side by side, 144 px apart. */
@@ -301,20 +311,20 @@ static int make_kind(int s, int t, int page)
     const int n = k_kind[t].n;
     for (int i = 0; i < n; ++i) {
         memset(c, 0, sizeof c);
-        if (k_kind[t].g[i] != 0xFF && !draw(t, k_kind[t].g[i], c)) return 0;
+        if (kd->type < T_CLOUD && k_kind[t].g[i] != 0xFF && !draw(t, k_kind[t].g[i], c)) return 0;
         if (kd->type == T_BOLT) {                        /* its tip is the object's place; the second half: the pieces' other look */
             for (int j = 0; j <= i % BOLT; ++j) if (!draw_at(t, (i / BOLT + j) % 2 ? 31 : 12, -18 - 16 * j, c)) return 0;
             if (!draw_at(t, 30, -7, c)) return 0;
         } else if (!draw(t, k_kind[t].f[i], c)) return 0;
         if (kd->type == T_FLYER && i < 2 && !draw(t, i ? 7 : 5, c)) return 0;   /* its flame */
         if (kd->type == T_BEAR) smaller(c);
-        if (!cut(s, c, colours(s, page), kd->type == T_CLOUD ? 9 : 1)) return 0;
+        if (!cut(s, c, colours(s, page), kd->type == T_CLOUD || kd->type == T_FREEZE || kd->type == T_BLOCK ? 9 : 1)) return 0;
     }
     kd->frames = (uint8_t)n;
     if (getenv("MM6X_DEBUG")) for (int i = 0; i < n; ++i) fprintf(stderr, " %u", s_frame[s_nf - (unsigned)(n - i)].n);
     Mm2Anim *a = &s_anim[2 * s_nk];
     a[0].id = 0; a[0].first = 0; a[0].n = kd->frames;
-    a[1].id = 1; a[1].first = kd->type >= T_CLOUD ? INTRO : 0; a[1].n = (uint8_t)(kd->frames - a[1].first);
+    a[1].id = 1; a[1].first = (uint8_t)intro_at(kd->type); a[1].n = (uint8_t)(kd->frames - a[1].first);
     s_st[s].kind[s_st[s].def.nkinds++] = (uint16_t)(MM6_EN7X_KBASE + s_nk++);
     return 1;
 }
@@ -401,8 +411,8 @@ int mm6_en7x_boss(int k, Mm2Boss *b)
     if (!mm6_en7x_ready(k) || !k_master[idx(k)]) return 0;
     const int s = idx(k), t = kind_of(k_master[s]);
     memset(b, 0, sizeof *b);
-    b->body = k_master[s]; b->intro = 1; b->pose = (uint8_t)(k_kind[t].n - INTRO - 1);
-    b->probe_x = 11; b->probe_y = 37; b->iframes = 60;
+    b->body = k_master[s]; b->intro = 1; b->pose = (uint8_t)(k_kind[t].n - intro_at(b->body) - 1);
+    b->probe_x = 11; b->probe_y = b->body == T_CLOUD ? 37 : 32; b->iframes = 60;
     memcpy(b->pal, colours(s, 255), sizeof b->pal);
     return 1;
 }
@@ -419,7 +429,7 @@ int mm6_en7x_name(int s, uint8_t px[16][96])
 }
 int mm6_en7x_intro(int k, int pose, int8_t oam[64][4], uint8_t chr[64][16], uint8_t pal[2][3])
 {
-    static const uint8_t k_pose[NST][3] = {{0, 1, 6}};  /* frames of his kind */
+    static const uint8_t k_pose[NST][3] = {{0, 1, 6}, {0, 2, 38}};  /* frames of his kind */
     if (!mm6_en7x_ready(k) || pose < 0 || pose > 2) return 0;
     const int s = idx(k);
     int i = 0;
@@ -1046,9 +1056,193 @@ static void ai_shard(Obj *o)
     en_gravity4(o); en_move_free(o);
     if (o->y >= 236 << 8 || ++o->timer > 60) o->fate = 2;
 }
+/* Freeze Man, 28 energy, on the floor at 32 px above it. He waits and beckons until the player shoots; then, over and over:
+ *   Throw: a jump straight up (6 frames to crouch, 65 in the air, 123 px high); as he lands an ball of ice flies off, 4 px a frame. Whom it hits is
+ *     frozen for 90 frames, or until something hurts him.
+ *   Run: 2 px a frame towards the player, to the wall.
+ *   Floor: he jumps to the player's side and throws a ball down, which freezes the floor from there to both walls, 3 px a frame: it is slippery then.
+ *   Ceiling: he throws one up (31 frames to gather it, 32 of rest). Icicles grow from there outwards, a pair every 32 frames, for 48 frames, and
+ *     fall; where one hits the floor its ice breaks.
+ *   Run again.
+ * phase: what he does, timer: its frames, aux: 1 the next run ends in the floor. stage RAM 4: how long the player is still frozen */
+enum { Z_WAIT, Z_CROUCH, Z_AIR, Z_REST, Z_RUN, Z_CROUCH2, Z_AIR2, Z_REST2, Z_GATHER, Z_THROW, Z_REST3 };
+enum { S_LEVEL = 1, S_DOWN, S_UP, S_WAVE, S_GROW, S_PIECE };    /* what an ice ball is; S_GROW: nothing to see, it makes the icicles */
+enum { M_HELD = 4 };
+static void pieces(const Obj *o, int x, int y, int n)
+{
+    static const int16_t v[4][2] = {{-0x100, -0x280}, {0x100, -0x280}, {-0x180, -0x120}, {0x180, -0x120}};
+    SOUND(0x35);
+    for (int i = 0; i < n; ++i) { const int s = en_spawn(o->stage, T_SNOW, x, y, 0); if (s >= 0) { W(O_PHASE + s, S_PIECE); en_set_speed(s, v[i][0], v[i][1]); } }
+}
+static void ice_floor(const Obj *o, int x, int on)
+{
+    int is = 0;
+    const int c = mm6_crossover_cell_at(o->stage, x, 13 * 16 + 8, M7_SW_FLOOR, &is);
+    if (c >= 0 && is != on) { if (on) mm6_crossover_switch(o->stage, c); else mm6_crossover_unswitch(o->stage, c); }
+}
+static void throw_snow(const Obj *o, int how, int dx, int dy, int vx, int vy)
+{
+    const int s = en_spawn(o->stage, T_SNOW, px(o->x) + (o->right ? dx : -dx), px(o->y) + dy, o->right);
+    SOUND(0x25);
+    if (s >= 0) { W(O_PHASE + s, how); en_set_speed(s, o->right ? vx : -vx, vy); }
+}
+static void ai_freeze(Obj *o)
+{
+    enum { HOME = 208 - 32, UP = 0x792, G = 0x3C, LEFT = 36, RIGHT = 219 };
+    static const uint8_t come[6][2] = {{1, 4}, {4, 20}, {3, 8}, {2, 8}, {4, 8}, {3, 8}}, run[8] = {2, 6, 10, 14, 17, 21, 25, 29};
+    if (en_boss_hits(o) == 2) return;
+    o->cls = (uint8_t)(0x10 | o->kd->contact);
+    const int t = o->timer, x = px(o->x) & 255, page = px(o->x) & ~255;
+    int f = 0, next = -1;
+    switch (o->phase) {
+    case Z_WAIT:
+        en_face_player(o);
+        if (t == 0) o->aux = 0;
+        if (t >= 127) { int k = t - 127; f = 2; for (int i = 0; i < 6; ++i) { if (k < come[i][1]) { f = come[i][0]; break; } k -= come[i][1]; } }
+        if (R(0x42) & 0x40 || o->hp < 27) next = Z_CROUCH;
+        else if (t == 206) { o->timer = 1; en_hold(o, 2); return; }
+        break;
+    case Z_CROUCH:
+    case Z_CROUCH2:
+        if (!t) en_face_player(o);
+        f = 13 + t / 2;
+        if (t == 5) { o->vy = -UP; o->vx = o->phase == Z_CROUCH ? 0 : o->right ? 0x120 : -0x120; next = o->phase + 1; }
+        break;
+    case Z_AIR:
+    case Z_AIR2:
+        o->y += o->vy; o->vy += G; o->x += o->vx;
+        if (x > RIGHT && o->vx > 0) o->x = (page + RIGHT) * 256;
+        if (x < LEFT && o->vx < 0) o->x = (page + LEFT) * 256;
+        if (o->phase == Z_AIR) {
+            f = t < 22 ? 16 : t < 38 ? 14 : t < 41 ? 17 : 18;
+            if (o->y >= HOME * 256) { throw_snow(o, S_LEVEL, 34, -1, 0x400, 0); next = Z_REST; }
+        } else {
+            f = t < 22 ? 16 : t < 38 ? 14 : t < 42 || t >= 61 ? 15 : t < 53 ? 19 + (t - 42) / 3 % 2 : t < 59 ? 21 : 22;
+            if (t == 53) throw_snow(o, S_DOWN, 18, 7, 0, 0x900);
+            if (o->y >= HOME * 256) next = Z_REST2;
+        }
+        if (next >= 0) { o->y = HOME * 256; o->vx = o->vy = 0; }
+        break;
+    case Z_REST: if (t == 9) { o->aux = 1; next = Z_RUN; } break;
+    case Z_RUN: {
+        int k = 0;
+        if (!t) en_face_player(o);
+        while (k < 7 && t % 30 >= run[k]) ++k;
+        f = 5 + k;
+        o->x += o->right ? 0x200 : -0x200;
+        if (o->right ? x >= RIGHT - 2 : x <= LEFT + 2) { o->x = (page + (o->right ? RIGHT : LEFT)) * 256; next = o->aux ? Z_CROUCH2 : Z_CROUCH; o->aux = 0; }
+        else if (t == 239) { o->timer = 120; en_hold(o, f); return; }
+        break;
+    }
+    case Z_REST2: if (t == 16) next = Z_GATHER; break;
+    case Z_GATHER:
+        f = t < 23 ? 23 + (t + 1) / 3 % 2 : 25 + t / 2 % 2;
+        if (t == 30) { throw_snow(o, S_UP, 3, -42, 0, -0x600); next = Z_THROW; }
+        break;
+    case Z_THROW: f = 27; if (t == 31) next = Z_REST3; break;
+    case Z_REST3: if (t == 7) next = Z_RUN; break;
+    }
+    en_hold(o, f);
+    if (next < 0) o->timer = t + 1; else { o->phase = next; o->timer = 0; }
+}
+static void ai_snow(Obj *o)
+{
+    static const uint8_t grow[7] = {2, 5, 8, 11, 15, 21, 25};
+    o->cls = 0;
+    const int t = o->timer, x = px(o->x), y = px(o->y);
+    if (en_slot_kind(FIRST_SLOT) != T_FREEZE && o->phase != S_PIECE) { o->fate = 2; return; }
+    if (o->phase < S_WAVE) {
+        int k = 0;
+        while (k < 7 && t >= grow[k]) ++k;
+        en_hold(o, k);
+        const int dx = dist_x(o), dy = dist_y(o);
+        if (dx > -14 && dx < 14 && dy > -20 && dy < 20 && !en_stage_ram()[M_HELD] && !R(0xA2) && en_player_placed()) {
+            const int s = en_spawn(o->stage, T_BLOCK, x + dx, y + dy, 0);
+            if (s >= 0) en_stage_ram()[M_HELD] = 91;
+            SOUND(0x3B);
+            o->fate = 2;
+            return;
+        }
+    }
+    if (t < 250) ++o->timer;
+    switch (o->phase) {
+    case S_LEVEL:
+        en_move_free(o);
+        if ((x & 255) < 24 || (x & 255) > 232) { pieces(o, x, y, 4); o->fate = 2; }
+        break;
+    case S_DOWN:
+        en_move_free(o);
+        if (px(o->y) < 199) break;
+        for (int i = 0; i < 2; ++i) { const int s = en_spawn(o->stage, T_SNOW, x + (i ? 3 : -3), 215, i); if (s >= 0) { W(O_PHASE + s, S_WAVE); en_set_speed(s, i ? 0x300 : -0x300, 0); } }
+        pieces(o, x, 198, 2);
+        o->fate = 2;
+        break;
+    case S_UP:
+        en_move_free(o);
+        if (px(o->y) > 26) break;
+        pieces(o, x, 26, 4);
+        o->phase = S_GROW; o->timer = 0; o->vy = 0;
+        break;
+    case S_WAVE:
+        en_hold(o, 10 + t / 4 % 2);
+        ice_floor(o, x, 1);
+        en_move_free(o);
+        if ((x & 255) < 20 || (x & 255) > 236) o->fate = 2;
+        break;
+    case S_GROW: {
+        o->hidden = 1;
+        const int n = (t - 13) / 32, lo = (x & 255 & ~31) - 32 * n, hi = (x & 255 & ~31) + 32 + 32 * n;
+        if (t < 13 || (t - 13) % 32) break;
+        if (lo >= 32) en_spawn(o->stage, T_DAGGER, (x & ~255) + lo, 32, 0);
+        if (hi <= 224) en_spawn(o->stage, T_DAGGER, (x & ~255) + hi, 32, 0);
+        if (lo < 32 && hi > 224) o->fate = 2;
+        break;
+    }
+    default:
+        en_hold(o, 8 + o->slot % 2);
+        en_gravity4(o); en_move_free(o);
+        if (o->y > 232 << 8) o->fate = 2;
+    }
+}
+static void ai_dagger(Obj *o)
+{
+    static const uint8_t grow[7] = {5, 11, 19, 21, 24, 28, 31};
+    int k = 0;
+    while (k < 7 && o->timer >= grow[k]) ++k;
+    en_hold(o, o->timer >= 33 ? 2 : k);
+    o->cls = (uint8_t)(o->timer < 48 ? 0 : 0xD0 | o->kd->contact);
+    if (en_slot_kind(FIRST_SLOT) != T_FREEZE) { o->fate = 5; return; }
+    if (o->timer < 48) { ++o->timer; return; }
+    if (o->phase) { pieces(o, px(o->x), px(o->y), 2); o->fate = 2; return; }
+    const int dx = dist_x(o), dy = dist_y(o);
+    o->phase = dx > -12 && dx < 12 && dy > -24 && dy < 24;
+    en_gravity4(o); en_move_free(o);
+    if (px(o->y) < 195) return;
+    ice_floor(o, px(o->x) - 8, 0); ice_floor(o, px(o->x) + 8, 0);
+    pieces(o, px(o->x), 200, 2);
+    o->fate = 2;
+}
+/* Mega Man in ice: he gets no input. It ends with the time, when something hurts him, and with either of the two. */
+static void ai_block(Obj *o)
+{
+    uint8_t *m = en_stage_ram();
+    o->cls = 0;
+    en_hold(o, 0);
+    o->x = en_get_x(0); o->y = en_get_y(0) - (4 << 8);
+    const int alive = R(O_TYPE) && R(O_HP) && !(R(O_HP) & 0x80), last = !alive || m[M_HELD] <= 1 || R(0xA2) || en_slot_kind(FIRST_SLOT) != T_FREEZE;
+    if (!last) mm6_coop_mute();
+    W(0x42, 0); W(0x43, 0); W(0x9A, 0);
+    if (last) { m[M_HELD] = 0; pieces(o, px(o->x), px(o->y), 4); o->fate = 2; return; }
+    W(0x40, 0); W(0x41, 0); W(0x99, 0); W(0x9E, 0);
+    --m[M_HELD];
+}
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {
+    case T_FREEZE: return ai_freeze;
+    case T_SNOW: return ai_snow;
+    case T_DAGGER: return ai_dagger;
+    case T_BLOCK: return ai_block;
     case T_CRAWLER: return ai_crawler;
     case T_SPINNER: return ai_spinner;
     case T_HANGER: return ai_hanger;
