@@ -1654,6 +1654,7 @@ static int build_stage7(int s)
     static uint8_t tile[TILES7][16];
     static uint16_t cell[M4_MAX_PAGES][16][16][4];
     static uint8_t used[M4_MAX_PAGES][TILES7];
+    uint8_t plain[M4_MAX_PAGES] = {0};                   /* a cell with the wall of the cave: what is left of thin ice */
     const Route *r = &k_route[s];
     const Mm7Look *l = mm6x7_look(s - MM7);
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
@@ -1678,6 +1679,8 @@ static int build_stage7(int s)
                     if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
                     c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
                     if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
+                    if (l->stage == 1 && room[ry][x] >= 8 && room[ry][x] <= 10) add_alt_at(s, p, x, y, M7_SW_BRIDGE, 0);
+                    if (l->stage == 1 && room[ry][x] == 11) plain[p] = (uint8_t)(y << 4 | x);
                     c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
                 }
                 for (int q = 0; q < 4; ++q) {
@@ -1712,6 +1715,7 @@ static int build_stage7(int s)
         memset(s_src[s][p], 0xFF, 16);
         s_free[s][p] = 0; s_own[s][p] = 15;
     }
+    for (int i = 0; i < s_nalt; ++i) if (s_alt[i].s == s) s_alt[i].c = s_cell[s][s_alt[i].page][plain[s_alt[i].page] >> 4][plain[s_alt[i].page] & 15];
     memcpy(s_chr[s], s_chr7[s - MM7][0], 0x1000);
     s_ntiles[s] = 256;
     return 1;

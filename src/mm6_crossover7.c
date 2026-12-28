@@ -94,7 +94,7 @@ unsigned mm6x7_u8(uint32_t a) { return s_rom ? u8(a) : 0; }
 unsigned mm6x7_u16(uint32_t a) { return s_rom ? u16(a) : 0; }
 uint32_t mm6x7_ptr(uint32_t a) { return s_rom ? ptr(a) : 0; }
 unsigned mm6x7_unpack(unsigned index, uint8_t *out, unsigned cap) { return s_rom ? unpack(index, out, cap) : 0; }
-int mm6x7_colours(unsigned set, uint8_t rgb[16 * 3]) { return s_rom && colours(set, 128, 16, rgb); }   /* (sprites: 128 up) */
+int mm6x7_colours(unsigned set, uint8_t rgb[16 * 3]) { return s_rom && colours(set & 0xFF, 128 + 16 * (set >> 8), 16, rgb); }   /* (sprites: 128 up) */
 /* The stage select's portraits: one packed block, 16 tiles a row; a picture is 6 x 6 tiles, its last two columns from a place of their own */
 int mm6x7_portrait(int cell, uint8_t rgb[48][48][3])
 {

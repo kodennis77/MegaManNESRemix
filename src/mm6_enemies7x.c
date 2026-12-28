@@ -21,10 +21,11 @@
 
 enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        CANVAS = 192, MID = CANVAS / 2,
-       NST = MM6X_MM7_STAGES, MAXK = 32, MAXF = 512, MAXS = 8192, MAXV = 1792, MAXO = 128, MAXR = 8 };
+       NST = MM6X_MM7_STAGES, MAXK = 64, MAXF = 1024, MAXS = 16384, MAXV = 1792, MAXO = 128, MAXR = 8 };
 enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_ITEM = 31, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
-       T_RAIN = 75,                                      /* MM7's own numbers */
-       T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST, T_BOLT, T_BALL,
+       T_RAIN = 75, T_SPINNER = 1, T_CRAWLER = 2, T_SLED = 12, T_HANGER = 20, T_BEAR = 25, T_FLYER = 33,    /* MM7's own numbers */
+       T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST, T_BOLT, T_BALL, T_ICICLE, T_FLAKE, T_ROLLER, T_SPARK, T_SHARD,
+       T_BRIDGE,                                         /* (class 0, type 3 of MM7's list) */
        T_CLOUD = 0xF0 };   /* what they fire: kinds of their own here */
 
 /* A kind's frame i is frame f[i] of its set over frame g[i] of it (g 0xFF: nothing under it). set, block and pal as in MM7's enemy table
@@ -49,6 +50,20 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_EGG, 0x22, 0x30, 0x32, "Egg", 24, 24, 4, 2, 1, {6}, {NO}},
     {T_CHICK, 0x22, 0x30, 0x32, "Chick", 10, 8, 1, 2, 3, {3, 4, 5}, {NO, NO, NO}},
     {T_BLAST, 0x1A, 0x28, 0x2A, "Soldier shot", 12, 8, 1, 3, 2, {12, 13}, {NO, NO}},
+    {T_CRAWLER, 0x05, 0x09, 0x0D, "Crawler", 22, 16, 4, 2, 7, {0, 1, 2, 3, 4, 5, 6}, {NO, NO, NO, NO, NO, NO, NO}},
+    {T_SPINNER, 0x04, 0x08, 0x0C, "Ceiling spinner", 22, 20, 4, 3, 12, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_SPARK, 0x04, 0x08, 0x0C, "Spinner shot", 5, 5, 1, 2, 1, {12}, {NO}},
+    {T_HANGER, 0x20, 0x2E, 0x30, "Icicle hanger", 26, 24, 4, 3, 21, {0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0, 0, 0},
+     {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_ICICLE, 0x20, 0x2E, 0x30, "Icicle", 16, 20, 1, 3, 4, {23, 24, 25, 26}, {NO, NO, NO, NO}},
+    /* its hind half (31) is an object of its own in MM7 */
+    {T_BEAR, 0x25, 0x33, 0x37, "Polar bear", 44, 44, 32, 2, 10, {0, 4, 8, 11, 12, 13, 14, 15, 16, 17}, {31, 31, 31, 31, 31, 31, 31, 31, 31, 31}},
+    {T_FLAKE, 0x25, 0x33, 0x137, "Snowflake", 18, 18, 1, 2, 4, {22, 23, 24, 25}, {NO, NO, NO, NO}},
+    {T_FLYER, 0x2E, 0x3C, 0x46, "Shield flyer", 26, 34, 8, 2, 4, {10, 10, 1, 2}, {0, 0, 10, 10}},
+    {T_SLED, 0x1C, 0x2A, 0x2C, "Bomb sled", 52, 22, 5, 2, 7, {0, 6, 7, 9, 10, 11, 12}, {NO, NO, NO, NO, NO, NO, NO}},
+    {T_ROLLER, 0x1C, 0x2A, 0x2C, "Rolling bomb", 14, 14, 1, 2, 11, {13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_SHARD, 0x48, 0x4E, 0x66, "Ice", 8, 8, 1, 0, 3, {3, 4, 5}, {NO, NO, NO}},
+    {T_BRIDGE, 0x48, 0x4E, 0x66, "Ice bridge", 8, 8, 0x7F, 0, 1, {5}, {NO}},
     /* Cloud Man: floating (3), charged (3), pointing down, arms up (2); from INTRO on: he comes down as a top and his cloud forms */
     {T_CLOUD, 0x6E, 0, 0xA1, "Cloud Man", 36, 52, 28, 4, 20, {0, 1, 2, 14, 15, 16, 17, 22, 23, 3, 5, 3, 5, 9, 10, 11, 12, 13, 17, 0},
      {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
@@ -61,11 +76,12 @@ enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
  * pieces of u8 rows of 16 bytes, u24 address, u8 place in VRAM (rows of 8 tiles; bit 7: the last) */
 static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}};
 /* what a kind brings along: loaded with it */
-static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST},
+static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST}, {T_SPINNER, T_SPARK}, {T_HANGER, T_ICICLE},
+                                      {T_BEAR, T_FLAKE}, {T_SLED, T_ROLLER}, {T_BRIDGE, T_SHARD},
                                       {T_CLOUD, T_BOLT}, {T_CLOUD, T_BALL}};
 /* the Robot Master of a stage: he waits in its last room */
 static const uint8_t k_master[NST] = {T_CLOUD};
-/* The sprite colours of the pages from `page` on. A kind takes those of the first page it stands on, so a kind's pages must have the same */
+/* The sprite colours of the pages from `page` on; a stage's last row is the Robot Master's room. A kind takes those of the first page it stands on, so a kind's pages must have the same */
 static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {0, 0, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
     {0, 12, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x27}}},   /* the clouds */
@@ -73,7 +89,14 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {0, 20, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the soldier */
     {0, 21, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
     {0, 30, {{0x0F, 0x22, 0x30}, {0x0F, 0x27, 0x30}}},   /* Cloud Man */
-    {1, 0, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},
+    {1, 0, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x37}}},    /* polar bear, flyer, crawler */
+    {1, 7, {{0x0F, 0x21, 0x30}, {0x0F, 0x16, 0x27}}},    /* the icicle hangers */
+    {1, 11, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x37}}},
+    {1, 13, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the soldier */
+    {1, 17, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x37}}},   /* the spinner */
+    {1, 20, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x37}}},   /* the second bear */
+    {1, 22, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the sleds */
+    {1, 28, {{0x0F, 0x12, 0x30}, {0x0F, 0x21, 0x37}}},   /* Freeze Man */
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. The last two go side by side, 144 px apart. */
@@ -254,6 +277,18 @@ static const uint8_t (*colours(int s, int page))[3]
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) if (k_colour[i].stage == s && k_colour[i].page <= page) at = i;
     return k_colour[at].pal;
 }
+/* The polar bear is 71 x 67 px, 71 cells: more than MM6's 64 sprites. Here three quarters of that, 43 cells. Its feet stay 33 px below MID, its
+ * middle goes 8 px down (enemies()) */
+static void smaller(uint8_t c[CANVAS][CANVAS])
+{
+    static uint8_t was[CANVAS][CANVAS];
+    memcpy(was, c, sizeof was); memset(c, 0, sizeof was);
+    for (int y = -96; y < 25; ++y)
+        for (int x = -64; x < 64; ++x) {
+            const int from = MID + 32 - ((24 - y) * 4 + 2) / 3, at = MID + (x * 4 + 2 + 3 * 96) / 3 - 96;
+            if (from >= 0 && from < CANVAS && at >= 0 && at < CANVAS) c[MID + y][MID + x] = was[from][at];
+        }
+}
 static int make_kind(int s, int t, int page)
 {
     static uint8_t c[CANVAS][CANVAS];
@@ -271,6 +306,8 @@ static int make_kind(int s, int t, int page)
             for (int j = 0; j <= i % BOLT; ++j) if (!draw_at(t, (i / BOLT + j) % 2 ? 31 : 12, -18 - 16 * j, c)) return 0;
             if (!draw_at(t, 30, -7, c)) return 0;
         } else if (!draw(t, k_kind[t].f[i], c)) return 0;
+        if (kd->type == T_FLYER && i < 2 && !draw(t, i ? 7 : 5, c)) return 0;   /* its flame */
+        if (kd->type == T_BEAR) smaller(c);
         if (!cut(s, c, colours(s, page), kd->type == T_CLOUD ? 9 : 1)) return 0;
     }
     kd->frames = (uint8_t)n;
@@ -282,8 +319,9 @@ static int make_kind(int s, int t, int page)
     return 1;
 }
 
-/* MM6's item for an item of MM7: 1 the large energy, 22 the extra life; 5 is a large bolt, money for MM7's shop: weapon energy here */
-int mm6_en7x_item(uint8_t type, uint8_t sub) { return type != T_ITEM ? -1 : sub == 1 ? 0x39 : sub == 22 ? 0x37 : sub == 5 ? 0x4A : -1; }
+/* MM6's item for an item of MM7: 1 the large energy, 22 the extra life; 3 the large weapon energy, 39 an E-tank;
+ * 5 is a large bolt, money for MM7's shop: weapon energy here */
+int mm6_en7x_item(uint8_t type, uint8_t sub) { return type != T_ITEM ? -1 : sub == 1 ? 0x39 : sub == 22 ? 0x37 : sub == 5 || sub == 3 ? 0x4A : sub == 39 ? 0x1D : -1; }
 
 /* ---- the stages ----------------------------------------------------------- */
 static int kind_of(int type) { int t = 0; while (t < NKIND && k_kind[t].type != type) ++t; return t < NKIND ? t : -1; }
@@ -311,12 +349,13 @@ static int enemies(int s)
     const Mm7Look *l = mm6x7_look(s);
     if (!l) return 0;
     for (uint32_t a = 0x10000u + mm6x7_u16(0x1D2F5u + 2u * l->stage); !(mm6x7_u8(a) & 0x80); a += 7) {
-        const int type = mm6x7_u8(a + 1), x = mm6x7_u16(a + 3);
+        const int bridge = !mm6x7_u8(a) && mm6x7_u8(a + 1) == 3;
+        const int type = bridge ? T_BRIDGE : mm6x7_u8(a + 1), x = mm6x7_u16(a + 3);
         int y = mm6x7_u16(a + 5), p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, y >> 8);
-        if (mm6x7_u8(a) != 3 || (type == T_ITEM ? mm6_en7x_item((uint8_t)type, mm6x7_u8(a + 2)) < 0 : kind_of(type) < 0)) continue;
+        if ((mm6x7_u8(a) != 3 && !bridge) || (type == T_ITEM ? mm6_en7x_item((uint8_t)type, mm6x7_u8(a + 2)) < 0 : kind_of(type) < 0)) continue;
         if (p < 0 && (y & 255) < 16 && y >= 256) { p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, (y >> 8) - 1); y = 239; }
-        if (p < 0) continue;
-        y &= 255;
+        if (p < 0 || (l->stage == 1 && type == T_CRAWLER && p == 2)) continue;   /* (one crawler is inside the rock: MM7 never shows it) */
+        y = (y & 255) + (type == T_BEAR ? 8 : 0);
         if (!place(s, type, mm6x7_u8(a + 2), p, x & 255, y > 239 ? 239 : y)) return 0;
     }
     return 1;
@@ -810,9 +849,217 @@ static void ai_ball(Obj *o)
     en_move_free(o);
     if (en_solid(en_tile(o->stage, px(o->x) + (o->vx > 0 ? 10 : -10), px(o->y)))) o->fate = 5;
 }
+/* ---- Freeze Man's stage ---- */
+/* To and fro on its floor 0.77 px a frame, 25 frames of rest at each end; when the player is at its height it dashes, 2.5 px. */
+static void ai_crawler(Obj *o)
+{
+    static const uint8_t rest[5] = {0, 4, 5, 6, 0};
+    if (en_take_hits(o) == 2) return;
+    const int dy = dist_y(o), dash = dy > -14 && dy < 14;
+    if (!o->phase) { o->phase = 1; o->right = 0; }
+    if (o->phase == 2) {
+        en_hold(o, dash ? 0 : rest[o->timer / 5]);
+        if (++o->timer < (dash ? 3 : 25)) return;
+        o->phase = 1; o->timer = 0; o->right ^= 1;
+        return;
+    }
+    const int x = px(o->x) + (o->right ? 13 : -13), y = px(o->y);
+    if (!en_solid(en_tile(o->stage, x, y + 12)) || en_solid(en_tile(o->stage, x, y))) { o->phase = 2; o->timer = 0; return; }
+    en_hold(o, 3 - o->timer / 2 % 3);
+    o->timer = (o->timer + 1) % 6;
+    o->x += (o->right ? 1 : -1) * (dash ? 0x280 : 0xC5);
+}
+/* It hangs still until the player is near (how near is ours), then turns twice, waits, and shoots to its left below and, 46 frames later, its right. */
+static void ai_spinner(Obj *o)
+{
+    static const uint8_t turn[5] = {4, 5, 0, 4, 5};
+    if (en_take_hits(o) == 2) return;
+    const int dx = dist_x(o), t = o->timer;
+    if (!o->phase) { en_hold(o, 2); if (dx > -112 && dx < 112) { o->phase = 1; o->timer = 0; } return; }
+    int f = 0;
+    if (t < 25) f = turn[t / 5];
+    else if (t >= 73 && t < 87) f = t < 76 ? 6 : t < 81 ? 8 : 9;
+    else if (t >= 119 && t < 133) f = t < 122 ? 7 : t < 127 ? 10 : 11;
+    en_hold(o, f);
+    if (t == 76 || t == 122) { SOUND(0x25); const int s = fire(o, T_SPARK, t == 76 ? -16 : 16, 3, t == 76 ? -0x16A : 0x16A, 0x16A); (void)s; }
+    if (++o->timer < 145) return;
+    o->timer = 0;
+    if (dx < -112 || dx > 112) o->phase = 0;
+}
+/* Along the ceiling to the left, 16 px in 99 frames; when the player is within 64 px it stays and drops an icicle instead. It has one ready at all
+ * times. phase 1: it walks, 2: it lets go. aux: 1 it needs a new one */
+static void ai_hanger(Obj *o)
+{
+    /* frames of k_kind[] and how long each */
+    static const uint8_t walk[14][2] = {{3, 6}, {0, 4}, {4, 4}, {5, 4}, {6, 3}, {7, 5}, {6, 5}, {7, 7}, {6, 3}, {8, 4}, {9, 4}, {10, 4}, {11, 4}, {10, 42}};
+    static const uint8_t drop[17][2] = {{1, 2}, {2, 4}, {1, 2}, {0, 6}, {2, 2}, {0, 21}, {12, 4}, {13, 4}, {14, 4}, {15, 35}, {16, 2}, {17, 4}, {16, 2}, {15, 6}, {17, 2},
+                                        {15, 40}, {14, 34}};
+    if (!o->phase) { o->phase = 1; o->aux = 1; o->right = 0; }
+    if (en_take_hits(o) == 2) return;
+    if (o->aux) { const int s = fire(o, T_ICICLE, 0, 15, 0, 0); if (s >= 0) { W(O_AUX + s, o->slot); W(O_PHASE + s, 0); o->aux = 0; } }
+    const int dx = dist_x(o);
+    if (!o->timer) o->phase = dx > -64 && dx < 64 ? 2 : 1;
+    int t = o->timer, i = 0;
+    const uint8_t (*k)[2] = o->phase == 1 ? walk : drop;
+    while (t >= k[i][1]) t -= k[i++][1];
+    en_hold(o, k[i][0]);
+    if (o->phase == 1 && !t) o->x -= i == 2 || i == 4 || i == 9 || i == 11 ? 0x200 : i == 3 || i == 10 ? 0x400 : 0;
+    if (++o->timer == (o->phase == 1 ? 99 : 174)) { if (o->phase == 2) o->aux = 1; o->timer = 0; }
+}
+/* phase 0: it hangs below its hanger (slot aux), 1: it falls and breaks on the player, 2: it stands in the floor or between the spikes for 160
+ * frames, a step to stand on */
+static void ai_icicle(Obj *o)
+{
+    const int up = o->aux;
+    en_hold(o, 0);
+    if (!o->phase) {
+        o->cls = 0;
+        if (up < FIRST_SLOT || en_slot_kind(up) != T_HANGER) { o->phase = 1; o->vy = 0; }
+        else if (R(O_PHASE + up) == 2 && R(O_TIMER + up) >= 45 && R(O_TIMER + up) < 60) { o->phase = 1; o->vy = 0; }
+        else { o->x = en_get_x(up); o->y = en_get_y(up) + (15 << 8); return; }
+    }
+    if (o->phase == 1) {
+        const int dx = dist_x(o), dy = dist_y(o);
+        o->cls = (uint8_t)(0xD0 | o->kd->contact);
+        if (o->timer) { SOUND(0x35); o->fate = 5; return; }
+        o->timer = dx > -12 && dx < 12 && dy > -4 && dy < 22;
+        en_gravity4(o); en_move_free(o);
+        const int t = en_tile(o->stage, px(o->x), px(o->y) + 4);
+        if (en_solid(t) || t == 15) { o->phase = 2; o->timer = 0; o->vy = 0; o->y = ((px(o->y) + 4 & ~15) - 4) * 256; }
+        return;
+    }
+    en_oneway(o);
+    if (o->timer >= 160) en_hold(o, 1 + o->timer / 2 % 3);
+    if (++o->timer == 184) o->fate = 2;
+}
+/* It breathes a snowflake and strikes it to the left. It does not walk. In MM7 it has 64 energy: half of that here. */
+static void ai_bear(Obj *o)
+{
+    static const uint8_t swing[6][2] = {{5, 5}, {6, 7}, {5, 5}, {7, 3}, {9, 2}, {8, 10}};
+    o->right = 0;
+    if (en_take_hits(o) == 2) return;
+    int t = o->timer, f = 0;
+    if (t < 55) f = t < 32 ? 1 : t < 48 ? 2 : 0;
+    else if (t < 87) f = t % 6 < 2 ? 3 : 4;
+    else if (t < 127) { t -= 87; for (int i = 0; i < 6; ++i) { if (t < swing[i][1]) { f = swing[i][0]; break; } t -= swing[i][1]; f = 9; } }
+    en_hold(o, f);
+    if (o->timer == 55) fire(o, T_FLAKE, -39, -4, 0, 0);
+    if (o->timer == 109) SOUND(0x25);
+    if (++o->timer == 169) o->timer = 0;
+}
+static void ai_flake(Obj *o)
+{
+    const int t = o->timer;
+    o->cls = (uint8_t)(0xD0 | o->kd->contact);
+    en_hold(o, t < 6 ? 0 : t < 12 ? 1 : t < 18 ? 2 : 3);
+    if (t < 55) ++o->timer;
+    if (t < 20) return;
+    if (t >= 54) { o->vx -= 0xCD; if (o->vx < -0x400) o->vx = -0x400; }
+    en_gravity4(o);
+    if (en_solid(en_tile(o->stage, px(o->x) - 9, px(o->y)))) { SOUND(0x35); o->fate = 5; return; }
+    en_move_terrain(o, 0, 11);
+}
+/* To and fro about its place, its shield in front: it stands 36 frames and turns, flies faster, 2.5 px a frame at most, and slower again. The sub-type
+ * says how long. aux: the clock */
+static void ai_flyer(Obj *o)
+{
+    const int n = o->phase == 2 ? 135 : 111;
+    if (!o->phase) {
+        o->phase = 1; o->right = 0;
+        for (unsigned i = 0; i < s_st[idx(o->stage)].def.nobj; ++i) {
+            const Mm2Obj *l = &s_st[idx(o->stage)].obj[i];
+            if (l->type == T_FLYER && l->secondary && l->screen * 256 + l->x == px(o->x)) o->phase = 2;
+        }
+        o->aux = o->phase == 2 ? 85 : 73;
+    }
+    o->cls = (uint8_t)(0x30 | o->kd->contact);
+    if (en_take_hits(o) == 2) return;
+    const int t = o->aux, end = n - 1 - t;
+    if (t == 10) o->right ^= 1;
+    en_hold(o, t < 7 || (t >= 14 && t < 21) ? 2 : t < 14 ? 3 : t >> 1 & 1);
+    const int from = t - 36 < end ? t - 36 : end, v = from < 0 ? 0 : from < 11 ? 0x19A : from < 20 ? 0x200 : 0x280;
+    o->x += o->right ? v : -v;
+    if (++o->aux == n) o->aux = 0;
+}
+/* Down the slope of ledges, 2.5 px a frame, and three bombs go overboard. */
+static void ai_sled(Obj *o)
+{
+    static const int8_t feet[3] = {-20, 0, 20};
+    if (en_take_hits(o) == 2) return;
+    const int t = o->timer;
+    o->right = 0; o->vx = -0x280;
+    en_hold(o, t < 4 ? 0 : t < 10 ? 1 : t < 20 ? 2 : t < 26 ? 3 : t < 36 ? 4 : t < 42 ? 5 : 6);
+    if (t == 10 || t == 26 || t == 42) { const int s = en_spawn(o->stage, T_ROLLER, px(o->x) + 4, px(o->y) - 10, 0); if (s >= 0) en_set_speed(s, 0x133, -0x700); }
+    if (t < 60) ++o->timer;
+    if (en_solid(en_tile(o->stage, px(o->x) - 32, px(o->y)))) { o->fate = 1; return; }
+    o->x += o->vx;
+    en_fall4(o, 15, -10, feet, 3);
+}
+static void ai_roller(Obj *o)
+{
+    o->cls = (uint8_t)(0xD0 | o->kd->contact);
+    const int t = o->timer;
+    en_hold(o, t < 175 ? t / 3 % 9 : 9 + (t / 3 & 1));
+    if (++o->timer == 190) { SOUND(0x35); o->fate = 5; return; }
+    if (en_solid(en_tile(o->stage, px(o->x) + (o->vx > 0 ? 8 : -8), px(o->y)))) o->vx = -o->vx;
+    const int down = o->vy > 0x100;
+    en_gravity4(o);
+    if (o->vy > 0x500) o->vy = 0x500;
+    if (en_move_terrain(o, 0, 7)) o->vy = down ? -0x300 : 0;
+}
+/* Thin ice, four cells wide: when the player has stood on it for 30 frames it starts to crumble, and 93 frames after his first step it is gone.
+ * It comes back with the object. The cells are the stage's (build_stage7), M7_SW_BRIDGE. */
+static void bridge(const Obj *o, int gone)
+{
+    const int x0 = px(o->x) - 32 & ~15;
+    for (int i = 0; i < 4; ++i) {
+        int on = 0;
+        const int c = mm6_crossover_cell_at(o->stage, x0 + 16 * i, px(o->y), M7_SW_BRIDGE, &on);
+        if (c >= 0 && on != gone) { if (gone) mm6_crossover_switch(o->stage, c); else mm6_crossover_unswitch(o->stage, c); }
+    }
+}
+static void ai_bridge(Obj *o)
+{
+    o->cls = 0; o->hidden = 1;
+    en_hold(o, 0);
+    if (!o->phase) { bridge(o, 0); o->phase = 1; }
+    int x, y;
+    const int x0 = px(o->x) - 32 & ~15, top = px(o->y) & ~15;
+    en_player_pos(&x, &y);
+    if (o->phase == 1) {
+        if (x < x0 - 6 || x > x0 + 70 || y + PLAYER_FEET < top - 1 || y + PLAYER_FEET > top + 1 || R(0x94) == 7) return;
+        o->phase = 2; o->timer = 0;
+    }
+    if (o->phase == 3) return;
+    const int t = ++o->timer;
+    if (t >= 30 && t < 93 && t % 8 == 6) en_spawn(o->stage, T_SHARD, x0 + 4 + (t * 37 & 63) % 56, top + 12, 0);
+    if (t < 93) return;
+    SOUND(0x35);
+    bridge(o, 1);
+    for (int i = 0; i < 4; ++i) { const int s = en_spawn(o->stage, T_SHARD, x0 + 8 + 16 * i, top + 8, 0); if (s >= 0) en_set_speed(s, i < 2 ? -0x80 : 0x80, -0x180); }
+    o->phase = 3;
+}
+static void ai_shard(Obj *o)
+{
+    o->cls = 0;
+    en_hold(o, o->slot % 3);
+    en_gravity4(o); en_move_free(o);
+    if (o->y >= 236 << 8 || ++o->timer > 60) o->fate = 2;
+}
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {
+    case T_CRAWLER: return ai_crawler;
+    case T_SPINNER: return ai_spinner;
+    case T_HANGER: return ai_hanger;
+    case T_ICICLE: return ai_icicle;
+    case T_BEAR: return ai_bear;
+    case T_FLAKE: return ai_flake;
+    case T_FLYER: return ai_flyer;
+    case T_SLED: return ai_sled;
+    case T_ROLLER: return ai_roller;
+    case T_BRIDGE: return ai_bridge;
+    case T_SHARD: return ai_shard;
     case T_LIFT: return ai_lift;
     case T_JET: return ai_jet;
     case T_TOP: return ai_top;
@@ -830,7 +1077,7 @@ AiFn mm6_ai7(uint8_t type)
     case T_CLOUD: return ai_cloud;
     case T_BOLT: return ai_bolt;
     case T_BALL: return ai_ball;
-    case T_SHOT: case T_BLAST: return ai_shot;
+    case T_SHOT: case T_BLAST: case T_SPARK: return ai_shot;
     }
     return NULL;
 }
