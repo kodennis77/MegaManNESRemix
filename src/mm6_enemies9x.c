@@ -27,6 +27,7 @@
 #include "mm6_bass.h"
 #include "mm6_crossover.h"
 #include "mm6_crossover9.h"
+#include "mm6_player7.h"
 #include "mm6_music9.h"
 #include "mm6_music10.h"   /* [MM10] */
 #include "mm6_select.h"

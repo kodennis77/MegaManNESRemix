@@ -2,7 +2,7 @@
 /* The pads he bounces on, the red boxes: where and which. MM7's list has most of the pads at x 13-14 of the big room; ours goes up its right side alone,
  * so page 20's second, page 22's second are ours (they stand for those of the room beside) and the box over page 20 is left out. */
 static const struct { uint8_t page, x, y; } k_pad[] = {
-    {19, 151, 87}, {20, 72, 87}, {20, 176, 44}, {21, 120, 184}, {22, 56, 169}, {22, 40, 108},
+    {19, 151, 87}, {20, 72, 87}, {20, 176, 44}, {21, 120, 184}, {22, 136, 224}, {22, 56, 169}, {22, 40, 108},
 };
 static const struct { uint8_t page, x, y, how; } k_box[] = {{17, 159, 16, 1}, {18, 64, 176, 1}, {19, 207, 16, 1}, {22, 16, 48, 0}};   /* how: 1 with a head in it */
 static int springs_build(int s)

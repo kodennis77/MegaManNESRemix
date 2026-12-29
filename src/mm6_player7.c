@@ -48,6 +48,17 @@ void mm6_player7_hold(int x, int y, int right)
     s_spring.push = 0; s_spring.far = 0; s_spring.held = 2;
 }
 void mm6_player7_fling(int vx, int vy) { set_vy(vy); s_thrown = R(0x5B1); s_spring.push = (int16_t)vx; s_spring.far = 1; s_spring.held = 0; }
+int mm6_player7_room_above(void)
+{
+    const int s = mm6x_t9_stage(mm6_crossover_current()), page = R(0x46F) + 1, x = R(0x486);
+    #define FREE(d) (x + (d) >= 8 && x + (d) < 248 && mm6x9_cell(s, page, (x + (d) - 7) >> 4, 14, NULL, NULL) != 1 && mm6x9_cell(s, page, (x + (d) + 7) >> 4, 14, NULL, NULL) != 1)
+    for (int d = 0; d <= 10; ++d)
+        for (int g = -1; g <= 1; g += 2)
+            if (FREE(d * g)) { if (d) W(0x486, x + d * g); return 1; }
+    #undef FREE
+    set_vy(mm6x7_spring(page, x >> 4, 14) == 1 ? SP_DOWN : 0x100);
+    return 0;
+}
 /* once a frame in Spring Man's stage */
 void mm6_player7_springs(void)
 {
@@ -55,6 +66,13 @@ void mm6_player7_springs(void)
     if (s_spring.held) { --s_spring.held; return; }
     if (R(0x94) != 7 && s_spring.far) { s_spring.far = 0; s_spring.push = 0; }
     const int page = R(0x46F), x = R(0x486), y = R(0x4CB), st = R(0x94), vy = (int8_t)R(0x5C8);
+    /* a ladder that ends under a floor (the big room): MM6 climbs on into it */
+    if (st == 4 && !R(0x4B4) && y > 32) {
+        const int t = mm6x_t9_stage(mm6_crossover_current());
+        if (mm6x9_cell(t, page, x >> 4, (y - 16) >> 4, NULL, NULL) == 1 && mm6x9_cell(t, page, x >> 4, y >> 4, NULL, NULL) != 1) {
+            if ((y & 15) < 8) W(0x4CB, (y & 0xF0) + 8);
+        }
+    }
     if (R(0x4B4) || (st > 3 && st != 7)) { s_spring.still = 0; s_spring.push = 0; return; }   /* he climbs, is hit, ... */
     #define AT(dx, dy) (x + (dx) < 0 || x + (dx) > 255 || y + (dy) < 0 ? 0 : mm6x7_spring(page, (x + (dx)) >> 4, (y + (dy)) >> 4))
     if (st != 7) {

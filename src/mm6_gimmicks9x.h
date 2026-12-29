@@ -708,6 +708,7 @@ static int on_up9(uint16_t a)
         return 0;
     }
     if (!cyc_mod_isolated() && mm6_crossover_current() == MM6X_MM7_FIRST + 3 && R(O_XPAGE) >= 20 && R(O_XPAGE) <= 22 && R(0x94) != 4 && R(0x5C8) >= 0x80 && !R(O_YPAGE) && R(O_Y) < 8 && pl_alive()) {   /* [MM7] Spring Man: his springs throw him into the room above */
+        if (!mm6_player7_room_above()) return 0;
         s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);
         return 0;
     }

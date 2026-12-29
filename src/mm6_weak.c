@@ -155,8 +155,8 @@ static const Weak k_weak10[8] = {
 };
 static int is_mm10(int stage) { return stage >= MM10_FIRST && stage < MM10_FIRST + (int)(sizeof k_weak10 / sizeof k_weak10[0]); }
 /* [MM7] Its Robot Masters. Cloud Man is weak to Danger Wrap, a bomb, in MM7; his own weapon does 2, as there.
- * Freeze Man: to Junk Shield (4) and Scorch Wheel (3); of those the other games have fire. Slash Man: to Freeze Cracker.
- * Spring Man: to Slash Claw */
+ * Freeze Man: to Junk Shield (4) and Scorch Wheel (3); of those the other games have fire. Slash Man: to Freeze Cracker,
+ * Spring Man: to Slash Claw (k_dmg7 below) */
 #define MM7_FIRST 189                  /* MM6X_MM7_FIRST */
 static const Weak k_weak7[4] = {
     {{46,  8, 12, 25, 39, 0x8}, 4},   /* Cloud    Bomb Crash Hard Drill Napalm Flame */
@@ -197,7 +197,12 @@ int mm6_weak_hit(int stage, uint8_t v)
     }
     if (w == 0xE) {
         int k = mm6_weapons_selected(), g = game_of(k);
-        if (g == 7 && own == 7) return 2;
+        if (g == 7 && own == 7) {   /* MM7's own: its weak spots as measured there (Slash Man 6 from Freeze Cracker, Spring Man 4 from Slash Claw; the others 1 or 0 there, 2 here but on his own coil and the bolt, which run off Spring Man's springs) */
+            static const uint8_t k_dmg7[4][4] = {
+                /*           Bolt Cracker Claw Coil */
+                /* Cloud  */ {2, 2, 2, 2}, /* Freeze */ {2, 2, 2, 2}, /* Slash */ {2, 6, 2, 2}, /* Spring */ {1, 2, 4, 1}};
+            return k >= 69 && k <= 72 ? k_dmg7[stage - MM7_FIRST][k - 69] : 2;
+        }
         return g && g != own && pick_of(b, g) == k ? b->dmg : -1;
     }
     return w >= 5 && w <= 0xC && b->pick[5] == w ? b->dmg : -1;
