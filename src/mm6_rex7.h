@@ -265,7 +265,8 @@ static void ai_rex(Obj *o)
     const int x = rex_px(14), y = rex_py(4);
     o->x = (RX_PAGE * 256 + (x < 0 ? 0 : x)) * 256; o->y = y * 256;
     o->hitbox = (uint8_t)en_hitbox(o->kd->hit_w, o->kd->hit_h);
-    if (x < 8) { o->cls = 0; return; }
+    o->cls = (uint8_t)(x < 8 ? 0 : 0x10 | o->kd->contact);
+    if (x < 8) return;
     const int hp = o->hp;
     if (en_take_hits(o) == 2) { o->fate = 0; o->hp = 1; o->phase = RP_DIES; o->timer = 0; o->cls = 0; m[RX_JAW] = 0; m[RX_HIT] = 0; m[RX_GONE] = 0x80; return; }
     if (o->hp != hp) m[RX_HIT] = 6;
