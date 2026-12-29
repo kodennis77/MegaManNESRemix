@@ -155,11 +155,12 @@ static const Weak k_weak10[8] = {
 };
 static int is_mm10(int stage) { return stage >= MM10_FIRST && stage < MM10_FIRST + (int)(sizeof k_weak10 / sizeof k_weak10[0]); }
 /* [MM7] Its Robot Masters. Cloud Man is weak to Danger Wrap, a bomb, in MM7; his own weapon does 2, as there.
- * Freeze Man: to Junk Shield (4) and Scorch Wheel (3); of those the other games have fire */
+ * Freeze Man: to Junk Shield (4) and Scorch Wheel (3); of those the other games have fire. Slash Man: to Freeze Cracker */
 #define MM7_FIRST 189                  /* MM6X_MM7_FIRST */
-static const Weak k_weak7[2] = {
+static const Weak k_weak7[3] = {
     {{46,  8, 12, 25, 39, 0x8}, 4},   /* Cloud    Bomb Crash Hard Drill Napalm Flame */
     {{47,  1, 15, 26, 39, 0x8}, 4},   /* Freeze   Fire Atomic Spark Pharaoh Napalm Flame */
+    {{45,  4,  9, 24, 34, 0x7}, 4},   /* Slash    Ice Bubble Needle Rain Water Blizzard */
 };
 static int is_mm7(int stage) { return stage >= MM7_FIRST && stage < MM7_FIRST + (int)(sizeof k_weak7 / sizeof k_weak7[0]); }
 static int row9(int stage) { return stage == SPECIAL9 ? 8 : stage - MM9_FIRST; }
