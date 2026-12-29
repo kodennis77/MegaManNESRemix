@@ -18,17 +18,18 @@
 #include "mm6_coop.h"
 #include "mm6_tanks.h"
 #include "cyc_core.h"
+#include "mm6_player7.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        CANVAS = 192, MID = CANVAS / 2,
-       NST = MM6X_MM7_STAGES, MAXK = 64, MAXF = 1024, MAXS = 16384, MAXV = 1792, MAXO = 128, MAXR = 14 };
+       NST = MM6X_MM7_STAGES, MAXK = 160, MAXF = 3072, MAXS = 49152, MAXV = 1792, MAXO = 128, MAXR = 14 };
 enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_ITEM = 31, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
        T_RAIN = 75, T_SPINNER = 1, T_CRAWLER = 2, T_SLED = 12, T_HANGER = 20, T_BEAR = 25, T_FLYER = 33,
-       T_HOP = 17, T_RAPTOR = 24, T_RIDE = 28, T_STEGO = 30, T_BELL = 56, T_REX = 50,    /* MM7's own numbers */
-       T_LOG = 0xC0, T_CUTTER, T_MISSILE, T_BEE, T_SHELL, T_FLAME, T_RING,
+       T_HOP = 17, T_RAPTOR = 24, T_RIDE = 28, T_STEGO = 30, T_BELL = 56, T_REX = 50, T_EYES = 16, T_GUN = 35, T_WORM = 53,    /* MM7's own numbers */
+       T_LOG = 0xC0, T_CUTTER, T_MISSILE, T_BEE, T_SHELL, T_FLAME, T_RING, T_PAD, T_BOX, T_HEAD, T_BASEBALL,
        T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST, T_BOLT, T_BALL, T_ICICLE, T_FLAKE, T_ROLLER, T_SPARK, T_SHARD,
        T_BRIDGE,                                         /* (class 0, type 3 of MM7's list) */
        T_CLOUD = 0xF0, T_FREEZE, T_SNOW, T_DAGGER, T_BLOCK, T_SLASH, T_CLAW, T_GOO };   /* what they fire: kinds of their own here; from T_CLOUD on, the Robot Masters' */
@@ -86,6 +87,16 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_REX, 0x4C, 0x50, 0x69, "Big dinosaur", 38, 30, 28, 4, 1, {41}, {NO}},   /* its head; it is drawn into the background (mm6_rex7.h) */
     {T_FLAME, 0x4C, 0x50, 0x69, "Its flame", 14, 14, 1, 3, 9, {25, 26, 27, 28, 29, 30, 31, 32, 33}, {NO, NO, NO, NO, NO, NO, NO, NO, NO}},
     {T_RING, 0x4C, 0x50, 0x69, "Its chest's ball", 10, 10, 1, 3, 3, {40, 39, 41}, {NO, NO, NO}},
+    /* Spring Man's stage */
+    {T_EYES, 0x18, 0x26, 0x28, "Spring eyes", 16, 34, 6, 2, 8, {0, 1, 2, 3, 4, 5, 6, 7}, {NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_GUN, 0x34, 0x42, 0x4C, "Purple cannon", 28, 26, 8, 2, 6, {0, 2, 3, 10, 11, 12}, {NO, NO, NO, NO, NO, NO}},
+    {T_BASEBALL, 0x34, 0x42, 0x4C, "Baseball", 8, 8, 1, 2, 1, {18}, {NO}},
+    /* it walks (13), looks over an edge (10), steps down (17) */
+    {T_WORM, 0x39, 0x47, 0x51, "Spring worm", 20, 34, 10, 4, 40, {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22,
+     54, 55, 56, 57, 58, 66, 67, 68, 69, 70, 82, 83, 84, 85, 86, 87, 88}, {0}},
+    {T_PAD, 0x88, 0x91, 0x47, "Spring pad", 48, 16, 0x7F, 0, 6, {0, 1, 2, 3, 4, 5}, {NO, NO, NO, NO, NO, NO}},
+    {T_BOX, 0x19, 0x27, 0x29, "Arrow box", 32, 32, 0x7F, 0, 11, {0, 11, 2, 13, 1, 16, 17, 18, 19, 20, 21}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_HEAD, 0x19, 0x27, 0x29, "Its head", 32, 32, 1, 2, 16, {29, 28, 22, 23, 24, 25, 26, 27, 37, 36, 30, 31, 32, 33, 34, 35}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
     /* Cloud Man: floating (3), charged (3), pointing down, arms up (2); from 9 on (intro_at): he comes down as a top and his cloud forms */
     {T_CLOUD, 0x6E, 0, 0xA1, "Cloud Man", 36, 52, 28, 4, 20, {0, 1, 2, 14, 15, 16, 17, 22, 23, 3, 5, 3, 5, 9, 10, 11, 12, 13, 17, 0},
      {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
@@ -126,7 +137,7 @@ static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_
                                       {T_BEAR, T_FLAKE}, {T_SLED, T_ROLLER}, {T_BRIDGE, T_SHARD},
                                       {T_STEGO, T_CUTTER}, {T_STEGO, T_MISSILE}, {T_BELL, T_BEE}, {T_RAPTOR, T_SHELL}, {T_REX, T_FLAME}, {T_REX, T_RING},
                                       {T_CLOUD, T_BOLT}, {T_CLOUD, T_BALL},
-                                      {T_FREEZE, T_SNOW}, {T_FREEZE, T_DAGGER}, {T_FREEZE, T_BLOCK}, {T_SLASH, T_CLAW}, {T_SLASH, T_GOO}};
+                                      {T_FREEZE, T_SNOW}, {T_FREEZE, T_DAGGER}, {T_FREEZE, T_BLOCK}, {T_SLASH, T_CLAW}, {T_SLASH, T_GOO}, {T_GUN, T_BASEBALL}, {T_BOX, T_HEAD}};
 /* the Robot Master of a stage: he waits in its last room */
 static const uint8_t k_master[NST] = {T_CLOUD, T_FREEZE, T_SLASH};
 /* The sprite colours of the pages from `page` on; a stage's last row is the Robot Master's room. A kind takes those of the first page it stands on, so a kind's pages must have the same */
@@ -152,6 +163,11 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {2, 8, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},    /* the long neck, the soldier, the hoppers */
     {2, 26, {{0x0F, 0x1A, 0x30}, {0x0F, 0x12, 0x27}}},   /* the raptors and their eggs */
     {2, 30, {{0x0F, 0x1C, 0x30}, {0x0F, 0x16, 0x27}}},   /* Slash Man */
+    {3, 0, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},    /* the purple cannons */
+    {3, 8, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},    /* the spring worms */
+    {3, 16, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x27}}},   /* the cannon robots, the pads */
+    {3, 24, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the soldiers */
+    {3, 27, {{0x0F, 0x00, 0x30}, {0x0F, 0x16, 0x27}}},   /* Spring Man */
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. The last two go side by side, 144 px apart. */
@@ -411,6 +427,7 @@ static int draw_parts(int t, const uint8_t part[3], int dx, uint8_t c[CANVAS][CA
     return 1;
 }
 static int rex_build(void);
+static int springs_build(int s);
 static int make_kind(int s, int t, int page)
 {
     static uint8_t c[CANVAS][CANVAS];
@@ -430,7 +447,7 @@ static int make_kind(int s, int t, int page)
             if (!cut(s, c, colours(s, page), 8)) return 0;
             continue;
         }
-        if (kd->type < T_CLOUD && k_kind[t].g[i] != 0xFF && !draw(t, k_kind[t].g[i], c)) return 0;
+        if (kd->type < T_CLOUD && kd->type != T_WORM && k_kind[t].g[i] != 0xFF && !draw(t, k_kind[t].g[i], c)) return 0;
         if (kd->type == T_BOLT) {                        /* its tip is the object's place; the second half: the pieces' other look */
             for (int j = 0; j <= i % BOLT; ++j) if (!draw_at(t, (i / BOLT + j) % 2 ? 31 : 12, -18 - 16 * j, c)) return 0;
             if (!draw_at(t, 30, -7, c)) return 0;
@@ -493,7 +510,7 @@ static int enemies(int s)
 }
 static int build(int s)
 {
-    static const char *const names[NST] = {"cloud", "freeze", "slash"};
+    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring"};
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);
@@ -502,7 +519,7 @@ static int build(int s)
     if (!L) return 0;
     for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
     for (unsigned i = 0; s == 2 && i < sizeof k_log / sizeof k_log[0]; ++i) if (!place(s, T_LOG, (int)i, k_log[i].page, k_log[i].x, 136)) return 0;
-    if (!enemies(s) || (s == 2 && !rex_build())) return 0;
+    if (!enemies(s) || (s == 2 && !rex_build()) || (s == 3 && !springs_build(s))) return 0;
     s_last = 1;
     if (k_master[s] && !need(s, k_master[s], L->pages - 1)) return 0;
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) {
@@ -595,6 +612,7 @@ void mm6_en7x_tick(int k)
     const int t = (clock7() + 1) % CLOCK;
     en_stage_ram()[0] = (uint8_t)t; en_stage_ram()[1] = (uint8_t)(t >> 8);
     if (idx(k) == 2) rex_draw(k);
+    if (idx(k) == 3) mm6_player7_springs();
 }
 int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_REX ? 200 : type == T_JET ? 160 : type == T_CHICK ? 32 : type == T_RIDE ? 128 : type == T_STEGO || type == T_MISSILE || type == T_BEE ? 64 : 0; }
 
@@ -1632,9 +1650,17 @@ static void ai_shell(Obj *o)
 }
 #include "mm6_rex7.h"
 #include "mm6_slash7.h"
+#include "mm6_spring7.h"
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {
+    case T_PAD: return ai_pad;
+    case T_BOX: return ai_box;
+    case T_HEAD: return ai_head;
+    case T_EYES: return ai_eyes;
+    case T_GUN: return ai_gun;
+    case T_BASEBALL: return ai_baseball;
+    case T_WORM: return ai_worm;
     case T_FREEZE: return ai_freeze;
     case T_SNOW: return ai_snow;
     case T_DAGGER: return ai_dagger;

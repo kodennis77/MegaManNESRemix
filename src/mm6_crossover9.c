@@ -250,6 +250,12 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
            {{1, 7}, {2, 7}, {3, 7}, {4, 7}, {5, 7}, {6, 7}, {7, 7}, {7, 6}, {7, 5}, {8, 5}, {9, 5}, {10, 5}, {11, 5}, {12, 5}, {13, 5}, {14, 5},
             {14, 4}, {15, 4}, {15, 3}, {16, 3}, {17, 3}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {21, 2}, {22, 2}, {23, 2}, {24, 2}, {25, 2}, {26, 2}},
            1ull << 16 | 1ull << 19 | 1ull << 20 | 1ull << 25},
+    /* [MM7] Spring Man: right, down the shaft at x 5, right, down at x 7, right, up at x 11, over the wall and down into the big spring room, up its
+     * right side (x 14; MM7 scrolls freely there, here he goes up room by room, on springs), right to the boss doors (rows 7-10). Left out: the big
+     * room's upper left, (12, 3)-(13, 5) and (11, 3), with the letter plates. */
+    [MM7 + 3] = {0, 28, 25, 7, {16, 26}, {5, 8, 11, 14, 16, 18, 20, 22, 24, 26}, {12, 7, 11},
+           {{1, 1}, {1, 2}, {2, 2}, {3, 2}, {4, 2}, {5, 2}, {5, 3}, {5, 4}, {5, 5}, {6, 5}, {7, 5}, {7, 6}, {8, 6}, {9, 6}, {10, 6}, {11, 6}, {11, 5}, {12, 5},
+            {12, 6}, {13, 6}, {14, 6}, {14, 5}, {14, 4}, {14, 3}, {14, 2}, {15, 2}, {16, 2}, {17, 2}}, 0},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1662,6 +1668,14 @@ static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][
             while (into[*c] != *c) *c = into[*c];
         }
 }
+/* the springs of Spring Man's stage: bit x of a row; bit 16 + x: it pushes sideways */
+static uint32_t s_spring7[M4_MAX_PAGES][16];
+int mm6x7_spring(int page, int x16, int y16)
+{
+    if (page < 0 || page >= M4_MAX_PAGES || x16 < 0 || x16 > 15 || y16 < 0 || y16 > 15) return 0;
+    const uint32_t v = s_spring7[page][y16] >> x16;
+    return v & 0x10000 ? 2 : (int)(v & 1);
+}
 static int build_stage7(int s)
 {
     static uint8_t tile[TILES7][16];
@@ -1672,6 +1686,7 @@ static int build_stage7(int s)
     const Mm7Look *l = mm6x7_look(s - MM7);
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
     s_sub7 = -1;
+    if (l->stage == 8) memset(s_spring7, 0, sizeof s_spring7);
     int n = 1, most = 0;
     memset(tile[0], 0, 16); memset(used, 0, sizeof used); memset(cell, 0, sizeof cell);
     for (int p = 0; p < r->pages; ++p) {
@@ -1689,6 +1704,10 @@ static int build_stage7(int s)
                     int a = mm6x7_attr(room[ry][x]);
                     /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
                     if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
+                    if (l->stage == 8) {
+                        if (a == MM7_SPRING || a == MM7_SIDE) s_spring7[p][y] |= (a == MM7_SIDE ? 0x10001u : 1u) << x;
+                        a = a == MM7_SPRING || a == MM7_SIDE ? MM7_WALL : a;
+                    }
                     c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
                     if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
                     if (l->stage == 1 && room[ry][x] >= 8 && room[ry][x] <= 10) add_alt_at(s, p, x, y, M7_SW_BRIDGE, 11);   /* (the cave's wall) */

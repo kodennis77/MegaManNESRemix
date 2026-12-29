@@ -707,6 +707,10 @@ static int on_up9(uint16_t a)
         s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);     /* Wily 3's shafts: up into the next room as from a ladder */
         return 0;
     }
+    if (!cyc_mod_isolated() && mm6_crossover_current() == MM6X_MM7_FIRST + 3 && R(0x94) != 4 && R(0x5C8) >= 0x80 && !R(O_YPAGE) && R(O_Y) < 8 && pl_alive()) {   /* [MM7] Spring Man: his springs throw him into the room above */
+        s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);
+        return 0;
+    }
     if (!cyc_mod_isolated() && lift10_up(s)) { s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4); return 0; }
     if (cyc_mod_isolated() || s != 5 || R(0x94) == 4 || R(O_YPAGE) || R(O_Y) >= 8 || !pl_alive()) return 0;
     for (int i = 8; i <= 0x15; ++i) {
