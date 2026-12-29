@@ -22,9 +22,11 @@
 
 enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        CANVAS = 192, MID = CANVAS / 2,
-       NST = MM6X_MM7_STAGES, MAXK = 64, MAXF = 1024, MAXS = 16384, MAXV = 1792, MAXO = 128, MAXR = 8 };
+       NST = MM6X_MM7_STAGES, MAXK = 64, MAXF = 1024, MAXS = 16384, MAXV = 1792, MAXO = 128, MAXR = 14 };
 enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_ITEM = 31, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
-       T_RAIN = 75, T_SPINNER = 1, T_CRAWLER = 2, T_SLED = 12, T_HANGER = 20, T_BEAR = 25, T_FLYER = 33,    /* MM7's own numbers */
+       T_RAIN = 75, T_SPINNER = 1, T_CRAWLER = 2, T_SLED = 12, T_HANGER = 20, T_BEAR = 25, T_FLYER = 33,
+       T_HOP = 17, T_RAPTOR = 24, T_RIDE = 28, T_STEGO = 30, T_BELL = 56,    /* MM7's own numbers */
+       T_LOG = 0xC0, T_CUTTER, T_MISSILE, T_BEE, T_SHELL,
        T_SHOT = 0xE0, T_BOMB, T_EGG, T_CHICK, T_BLAST, T_BOLT, T_BALL, T_ICICLE, T_FLAKE, T_ROLLER, T_SPARK, T_SHARD,
        T_BRIDGE,                                         /* (class 0, type 3 of MM7's list) */
        T_CLOUD = 0xF0, T_FREEZE, T_SNOW, T_DAGGER, T_BLOCK };   /* what they fire: kinds of their own here; from T_CLOUD on, the Robot Masters' */
@@ -66,6 +68,19 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_ROLLER, 0x1C, 0x2A, 0x2C, "Rolling bomb", 14, 14, 1, 2, 11, {13, 14, 15, 16, 17, 18, 19, 20, 21, 24, 25}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
     {T_SHARD, 0x48, 0x4E, 0x66, "Ice", 8, 8, 1, 0, 3, {3, 4, 5}, {NO, NO, NO}},
     {T_BRIDGE, 0x48, 0x4E, 0x66, "Ice bridge", 8, 8, 0x7F, 0, 1, {5}, {NO}},
+    /* Slash Man's stage. The two dinosaurs are put together from pieces, at two thirds of their size: MM6 has 64 sprites in all */
+    {T_STEGO, 0x28, 0x36, 0x3A, "Stegosaurus", 52, 38, 32, 4, 11, {0}, {0}},
+    {T_CUTTER, 0x28, 0x36, 0x3A, "Its back plate", 14, 14, 1, 3, 4, {64, 65, 66, 67}, {NO, NO, NO, NO}},
+    {T_MISSILE, 0x28, 0x36, 0x3A, "Its missile", 10, 10, 1, 3, 5, {47, 49, 51, 53, 55}, {NO, NO, NO, NO, NO}},   /* up, up right, right ... down */
+    {T_RIDE, 0x2B, 0x38, 0x3E, "Long-necked dinosaur", 32, 36, 0x7F, 0, 19, {0}, {0}},
+    {T_LOG, 0x21, 0x2F, 0x31, "Log", 30, 16, 0x7F, 0, 7, {15, 16, 17, 0, 4, 8, 12}, {NO, NO, NO, NO, NO, NO, NO}},
+    {T_HOP, 0x1D, 0x2B, 0x2D, "Hopper", 24, 22, 6, 2, 8, {0, 1, 2, 3, 4, 5, 6, 7}, {NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_BELL, 0x50, 0x54, 0x6E, "Bell", 28, 24, 8, 2, 1, {3}, {NO}},
+    {T_BEE, 0x50, 0x54, 0x6E, "Bee", 12, 10, 1, 2, 4, {12, 13, 14, 15}, {NO, NO, NO, NO}},
+    /* the egg (3), how it cracks (4), the raptor: hatched (3), leaps, runs (4) */
+    {T_RAPTOR, 0x24, 0x32, 0x36, "Raptor", 22, 24, 4, 3, 15, {10, 11, 12, 13, 14, 15, 16, 7, 8, 0, 22, 3, 4, 5, 6},
+     {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_SHELL, 0x24, 0x32, 0x36, "Eggshell", 8, 8, 1, 0, 5, {9, 18, 19, 20, 21}, {NO, NO, NO, NO, NO}},
     /* Cloud Man: floating (3), charged (3), pointing down, arms up (2); from 9 on (intro_at): he comes down as a top and his cloud forms */
     {T_CLOUD, 0x6E, 0, 0xA1, "Cloud Man", 36, 52, 28, 4, 20, {0, 1, 2, 14, 15, 16, 17, 22, 23, 3, 5, 3, 5, 9, 10, 11, 12, 13, 17, 0},
      {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
@@ -79,6 +94,19 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_DAGGER, 0x56, 0x5B, 0x77, "Ceiling icicle", 10, 26, 1, 3, 8, {11, 12, 13, 14, 15, 16, 17, 18}, {0}},
     {T_BLOCK, 0x56, 0x5B, 0x77, "Block of ice", 8, 8, 1, 0, 1, {25}, {0}},
 };
+/* The frames of T_STEGO and T_RIDE: up to three of their set, the hindmost first, the first `dx` px to the right */
+static const struct { uint8_t part[3]; int8_t dx; } k_stego[11] = {
+    {{NO, 1, NO}, 0}, {{NO, 3, NO}, 0}, {{NO, 5, NO}, 0},      /* it walks */
+    {{NO, 23, NO}, 0}, {{NO, 27, NO}, 0}, {{NO, 36, NO}, 0},   /* throws its plates */
+    {{NO, 9, NO}, 0},                                          /* fires */
+    {{18, 0, 11}, -28}, {{18, 0, 11}, 0}, {{20, 0, 11}, 0}, {{22, 0, 11}, 0},   /* its tail strikes */
+}, k_ride[19] = {
+    {{NO, 3, NO}, 0}, {{NO, 4, NO}, 0}, {{NO, 5, NO}, 0}, {{NO, 6, NO}, 0}, {{NO, 7, NO}, 0}, {{NO, 8, NO}, 0},   /* folded, wakes up */
+    {{11, 9, 10}, 0}, {{13, 0, 12}, 0}, {{2, 0, 1}, 0}, {{2, 15, 1}, 0},        /* gets up, stands, nods */
+    {{37, 32, 33}, 0}, {{42, 0, 38}, 0}, {{48, 43, 44}, 0}, {{52, 0, 49}, 0},   /* walks */
+    {{11, 17, 10}, 0}, {{20, 18, 19}, 0}, {{45, 21, 28}, 0}, {{27, 25, 26}, 0}, /* crouches, jumps, falls */
+    {{11, 29, 10}, 0},                                                          /* lands */
+};
 #undef NO
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
 /* Robot Masters (block 0) and weapons have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
@@ -87,6 +115,7 @@ static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, 
 /* what a kind brings along: loaded with it */
 static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST}, {T_SPINNER, T_SPARK}, {T_HANGER, T_ICICLE},
                                       {T_BEAR, T_FLAKE}, {T_SLED, T_ROLLER}, {T_BRIDGE, T_SHARD},
+                                      {T_STEGO, T_CUTTER}, {T_STEGO, T_MISSILE}, {T_BELL, T_BEE}, {T_RAPTOR, T_SHELL},
                                       {T_CLOUD, T_BOLT}, {T_CLOUD, T_BALL},
                                       {T_FREEZE, T_SNOW}, {T_FREEZE, T_DAGGER}, {T_FREEZE, T_BLOCK}};
 /* the Robot Master of a stage: he waits in its last room */
@@ -107,7 +136,12 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {1, 20, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x37}}},   /* the second bear */
     {1, 22, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the sleds */
     {1, 28, {{0x0F, 0x21, 0x30}, {0x0F, 0x13, 0x30}}},   /* Freeze Man */
-    {2, 0, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
+    {2, 0, {{0x0F, 0x2B, 0x30}, {0x0F, 0x16, 0x27}}},    /* the stegosaurus */
+    {2, 2, {{0x0F, 0x11, 0x30}, {0x0F, 0x17, 0x27}}},    /* the logs */
+    {2, 5, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},    /* the jets */
+    {2, 6, {{0x0F, 0x2B, 0x30}, {0x0F, 0x16, 0x27}}},
+    {2, 8, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},    /* the long neck, the soldier, the hoppers */
+    {2, 26, {{0x0F, 0x1A, 0x30}, {0x0F, 0x12, 0x27}}},   /* the raptors and their eggs */
     {2, 30, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* Slash Man */
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
@@ -116,6 +150,8 @@ static const struct { uint8_t stage, page, x, y, r; uint16_t period, at; } k_lif
     {0, 13, 96, 144, 32, 180, 0}, {0, 14, 80, 128, 64, 480, 0}, {0, 14, 224, 96, 64, 480, 0},
 };
 enum { NLIFT = sizeof k_lift / sizeof k_lift[0] };
+/* Slash Man's logs, also a controller's: x, and frames ahead of the clock */
+static const struct { uint8_t page, x, at; } k_log[] = {{2, 128, 0}, {3, 112, 100}, {4, 36, 0}};
 
 static Mm2Kind s_kind[MAXK];
 static Mm2Frame s_frame[MAXF];
@@ -322,6 +358,27 @@ static void smaller(uint8_t c[CANVAS][CANVAS])
             if (from >= 0 && from < CANVAS && at >= 0 && at < CANVAS) c[MID + y][MID + x] = was[from][at];
         }
 }
+/* c at two thirds, row MID + pivot stays */
+static void two_thirds(uint8_t c[CANVAS][CANVAS], int pivot)
+{
+    static uint8_t was[CANVAS][CANVAS];
+    memcpy(was, c, sizeof was); memset(c, 0, sizeof was);
+    for (int y = 0; y < CANVAS; ++y)
+        for (int x = 0; x < CANVAS; ++x) {
+            const int from = MID + pivot + ((y - MID - pivot) * 3 + 1 + 2 * 200) / 2 - 200, at = MID + ((x - MID) * 3 + 1 + 2 * 200) / 2 - 200;
+            if (from >= 0 && from < CANVAS && at >= 0 && at < CANVAS) c[y][x] = was[from][at];
+        }
+}
+static int draw_parts(int t, const uint8_t part[3], int dx, uint8_t c[CANVAS][CANVAS])
+{
+    for (int i = 0; i < 3; ++i) {
+        if (part[i] == 0xFF) continue;
+        if (!draw(t, part[i], c)) return 0;
+        if (i || !dx) continue;
+        for (int y = 0; y < CANVAS; ++y) { memmove(c[y], c[y] - dx, (size_t)(CANVAS + dx)); memset(c[y] + CANVAS + dx, 0, (size_t)-dx); }   /* (to the left) */
+    }
+    return 1;
+}
 static int make_kind(int s, int t, int page)
 {
     static uint8_t c[CANVAS][CANVAS];
@@ -334,6 +391,13 @@ static int make_kind(int s, int t, int page)
     const int n = k_kind[t].n;
     for (int i = 0; i < n; ++i) {
         memset(c, 0, sizeof c);
+        if (kd->type == T_STEGO || kd->type == T_RIDE) {
+            const int st = kd->type == T_STEGO;
+            if (!draw_parts(t, st ? k_stego[i].part : k_ride[i].part, st ? k_stego[i].dx : k_ride[i].dx, c)) return 0;
+            two_thirds(c, st ? 25 : -18);            /* its feet; the other's saddle */
+            if (!cut(s, c, colours(s, page), 8)) return 0;
+            continue;
+        }
         if (kd->type < T_CLOUD && k_kind[t].g[i] != 0xFF && !draw(t, k_kind[t].g[i], c)) return 0;
         if (kd->type == T_BOLT) {                        /* its tip is the object's place; the second half: the pieces' other look */
             for (int j = 0; j <= i % BOLT; ++j) if (!draw_at(t, (i / BOLT + j) % 2 ? 31 : 12, -18 - 16 * j, c)) return 0;
@@ -403,6 +467,7 @@ static int build(int s)
     g->name = names[s];
     if (!L) return 0;
     for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
+    for (unsigned i = 0; s == 2 && i < sizeof k_log / sizeof k_log[0]; ++i) if (!place(s, T_LOG, (int)i, k_log[i].page, k_log[i].x, 136)) return 0;
     if (!enemies(s)) return 0;
     s_last = 1;
     if (k_master[s] && !need(s, k_master[s], L->pages - 1)) return 0;
@@ -495,7 +560,7 @@ void mm6_en7x_tick(int k)
     const int t = (clock7() + 1) % CLOCK;
     en_stage_ram()[0] = (uint8_t)t; en_stage_ram()[1] = (uint8_t)(t >> 8);
 }
-int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_JET ? 160 : type == T_CHICK ? 32 : 0; }
+int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_JET ? 160 : type == T_CHICK ? 32 : type == T_RIDE ? 128 : type == T_STEGO || type == T_MISSILE || type == T_BEE ? 64 : 0; }
 
 /* sin of n / d of a turn, * 256 (Bhaskara's formula: within 0.2 %, and the same on every machine) */
 static int sine(int n, int d)
@@ -1259,6 +1324,274 @@ static void ai_block(Obj *o)
     W(0x40, 0); W(0x41, 0); W(0x99, 0); W(0x9E, 0);
     --m[M_HELD];
 }
+/* ---- Slash Man's stage ------------------------------------------------------ */
+/* A splash for 42 frames, then a log that sinks 119 px in 88 */
+static void ai_log(Obj *o)
+{
+    const int32_t x0 = o->x, y0 = o->y;
+    if (!o->phase) { o->phase = 1; for (unsigned i = 0; i < sizeof k_log / sizeof k_log[0]; ++i) if (px(o->x) == k_log[i].page * 256 + k_log[i].x) o->aux = k_log[i].at; }
+    const int ride = en_rider(o), t = (clock7() + o->aux) % 130;
+    if (t < 42) { o->cls = 0; o->y = 136 << 8; en_hold(o, t / 3 % 3); return; }
+    o->y = (135 << 8) + (t - 42) * (t - 42) * 4;
+    en_hold(o, 3 + t / 4 % 4);
+    en_oneway(o);
+    en_carry(o, ride, x0, y0);
+}
+/* The stegosaurus. To the left it walks four steps, throws three plates from its back, strikes with its tail; to the right two missiles, four steps,
+ * two missiles, the tail again; and so on. Its place is where the list has it, 28 px and 64 px either way. */
+enum { G_LEFT, G_PLATES, G_TAIL, G_FIRE, G_RIGHT, G_FIRE2, G_TAIL2 };
+static void ai_stego(Obj *o)
+{
+    static const int8_t vx[3] = {-4, -5, -6};
+    if (en_take_hits(o) == 2) return;
+    const int t = o->timer;
+    int f = 0, next = -1;
+    switch (o->phase) {
+    case G_LEFT:
+    case G_RIGHT: {
+        const int n = o->phase == G_RIGHT ? 188 : o->aux ? 188 : 85;
+        o->right = o->phase == G_RIGHT;
+        f = t / 16 % 3;
+        if (t % 3 == 0) o->x += o->right ? 0x100 : -0x100;
+        if (t >= n) { next = o->phase + 1; o->aux = 1; }
+        break;
+    }
+    case G_PLATES:
+        o->right = 0;
+        f = 3 + (t < 52 ? 0 : t < 104 ? 1 : 2);
+        if (t == 33 || t == 68 || t == 103) {
+            const int i = t / 35;
+            const int s = en_spawn(o->stage, T_CUTTER, px(o->x) - 18 + 6 * i, px(o->y) - 6 - 6 * i, 0);
+            if (s >= 0) en_set_speed(s, i == 0 ? -0x380 : i == 1 ? -0x280 : -0x180, vx[i] * 256);
+            SOUND(0x25);
+        }
+        if (t == 153) next = G_TAIL;
+        break;
+    case G_TAIL:
+    case G_TAIL2:                                        /* it turns: its tail is in front of him now */
+        o->right = o->phase == G_TAIL;
+        f = t < 30 ? 7 : t < 152 ? 8 : t < 175 ? 9 : 10;
+        if (t == 30) SOUND(0x25);
+        if (t == 195) next = o->phase == G_TAIL ? G_FIRE : G_PLATES;
+        break;
+    case G_FIRE:
+    case G_FIRE2:
+        o->right = 1;
+        f = t % 58 > 30 ? 6 : 0;
+        if (t == 39 || t == 97) { const int s = en_spawn(o->stage, T_MISSILE, px(o->x) + 22, px(o->y) - 4, 0); if (s >= 0) en_set_speed(s, 0x160, -0x160); SOUND(0x25); }
+        if (t == 115) next = o->phase + 1;
+        break;
+    }
+    if (o->phase == G_FIRE2 && next >= 0) next = G_TAIL2;
+    if (o->phase == G_TAIL2 && next >= 0) next = G_LEFT;
+    en_hold(o, f);
+    if (next < 0) o->timer = t + 1; else { o->phase = next; o->timer = 0; }
+}
+/* Up and over; on the ground it stops for 8 frames, then rolls off, faster and faster */
+static void ai_cutter(Obj *o)
+{
+    o->cls = (uint8_t)(0xD0 | o->kd->contact);
+    o->timer = (o->timer + 1) & 255;
+    en_hold(o, o->timer % 4);
+    if (!o->phase) {
+        en_gravity4(o);
+        if (o->vy > 0 && en_solid(en_tile(o->stage, px(o->x), px(o->y) + 8))) { o->phase = 1; o->timer = 0; o->vx = o->vy = 0; }
+    } else {
+        if (o->timer > 8 && o->vx > -0x400) o->vx -= 0x20;
+        o->vy = en_solid(en_tile(o->stage, px(o->x), px(o->y) + 8)) ? 0 : 0x300;
+        if (o->timer > 250) o->timer = 248;
+    }
+    en_move_free(o);
+}
+/* Out for 40 frames, then after him: 2 px a frame, an eighth of a turn at a time every 8 frames. aux: its way, 0 up, clockwise */
+static void ai_missile(Obj *o)
+{
+    static const int16_t v[8][2] = {{0, -0x200}, {0x16A, -0x16A}, {0x200, 0}, {0x16A, 0x16A}, {0, 0x200}, {-0x16A, 0x16A}, {-0x200, 0}, {-0x16A, -0x16A}};
+    if (en_take_hits(o) == 2) return;
+    if (!o->phase) { o->phase = 1; o->aux = 1; }
+    if (o->phase == 1 && o->timer == 40) { o->phase = 2; o->timer = 0; }
+    if (o->phase == 2 && o->timer % 8 == 0 && o->timer < 200) {
+        const int dx = dist_x(o), dy = dist_y(o), ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
+        const int to = 2 * ax < ay ? (dy < 0 ? 0 : 4) : 2 * ay < ax ? (dx < 0 ? 6 : 2) : dx < 0 ? (dy < 0 ? 7 : 5) : dy < 0 ? 1 : 3, turn = (to - o->aux) & 7;
+        if (turn) o->aux = (o->aux + (turn <= 4 ? 1 : 7)) & 7;
+    }
+    if (++o->timer > 240) { o->fate = 5; return; }
+    o->vx = v[o->aux & 7][0]; o->vy = v[o->aux & 7][1];
+    o->right = o->aux > 4;                               /* (the pictures point to the right) */
+    en_hold(o, o->aux > 4 ? 8 - o->aux : o->aux);
+    en_move_free(o);
+}
+/* The dinosaur Mega Man rides over the spikes. When he has stood on it for 50 frames it gets up (141), then: to the right, 2 px a frame, until the
+ * ground ends 32 px before it, crouches (7), jumps 70 px high and as far as it goes, lands (6) and rests (35). It is two thirds of MM7's with its saddle
+ * at the same place of the body, so all of it stands 20 px lower. Spikes do not hurt it. */
+enum { D_SLEEP, D_UP, D_WALK, D_CROUCH, D_JUMP, D_LAND };
+static int ground7(const Obj *o, int x)                   /* the row under the spikes, 240: none */
+{
+    for (int y = (px(o->y) + 4) & ~15; y < 240; y += 16) if (y >= 0 && en_solid(en_tile(o->stage, x, y + 8)) && en_tile(o->stage, x, y + 8) != 15) return y;
+    return 240;
+}
+/* Is Mega Man on it? MM6 loses him when what he stands on falls away fast: put back unless he jumped off or walked over an end */
+static int keep_rider(Obj *o)
+{
+    static uint8_t s_slot;                               /* the one he rides, 0 none */
+    static int s_dy;
+    if (R(0x42) & 0x80) { s_slot = 0; return en_rider(o); }                 /* he jumps */
+    if (en_rider(o)) { s_slot = o->slot; s_dy = px(en_get_y(0)) - px(o->y); return 1; }
+    if (s_slot != o->slot) return 0;
+    const int dx = px(en_get_x(0)) - px(o->x);
+    if ((o->phase != D_JUMP && o->phase != D_LAND && o->phase != D_CROUCH) || dx < -22 || dx > 22) { s_slot = 0; return 0; }
+    const int y = px(o->y) + s_dy;
+    W(O_YPAGE, (uint8_t)(y >> 8)); W(O_Y, (uint8_t)y);
+    return 1;
+}
+static void ai_ride(Obj *o)
+{
+    static const uint8_t wake[9][2] = {{4, 1}, {5, 2}, {4, 3}, {5, 4}, {19, 5}, {7, 6}, {7, 7}, {30, 8}, {60, 9}};   /* frames, picture */
+    const int32_t x0 = o->x, y0 = o->y;
+    const int ride = keep_rider(o);
+    int f = 0;
+    o->right = 1;
+    switch (o->phase) {
+    case D_SLEEP:
+        if (!o->aux) { o->aux = ground7(o, px(o->x)); o->y = (o->aux - 3) << 8; }
+        if (ride) { if (++o->timer == 50) { o->phase = D_UP; o->timer = 0; } } else if (o->timer) o->timer = 1;
+        break;
+    case D_UP: {
+        int t = o->timer, i = 0;
+        while (i < 8 && t >= wake[i][0]) t -= wake[i++][0];
+        f = wake[i][1];
+        if (i == 8 && t > 10) f = 8;
+        o->y = (o->aux - (i < 5 ? 3 : i == 5 ? 7 : i == 6 ? 17 : 21)) << 8;
+        if (++o->timer == 141) { o->phase = D_WALK; o->timer = 0; }
+        break;
+    }
+    case D_WALK: {
+        static const uint8_t walk[8] = {10, 10, 11, 11, 12, 12, 13, 13};
+        f = walk[o->timer / 5 % 8];
+        if (ground7(o, px(o->x) + 32) != o->aux) { o->phase = D_CROUCH; o->timer = 0; break; }
+        o->x += 0x200;
+        if (++o->timer == 240) o->timer = 0;
+        break;
+    }
+    case D_CROUCH:
+        f = 14; o->y = (o->aux - 7) << 8;
+        if (++o->timer == 7) { o->phase = D_JUMP; o->timer = 0; o->vy = -0x560; o->y = (o->aux - 21) << 8; }
+        break;
+    case D_JUMP: {
+        const int t = ++o->timer;
+        f = t < 9 ? 15 : t < 29 ? 16 : 17;
+        o->x += 0x200;
+        o->y += o->vy; o->vy += 0x35;
+        if (o->y < 40 << 8) o->y = 40 << 8;              /* (Mega Man stays in the picture) */
+        if (o->timer > 250) o->timer = 200;
+        if (o->vy < 0 || px(o->y) > 230) break;
+        const int g = ground7(o, px(o->x));
+        if (g < 240 && px(o->y) >= g - 28) { o->phase = D_LAND; o->timer = 0; o->aux = g; o->vy = 0; SOUND(0x35); }
+        break;
+    }
+    case D_LAND:
+        f = o->timer < 6 ? 18 : o->timer < 12 ? 7 : 8;
+        o->y = (o->aux - (o->timer < 6 ? 7 : o->timer < 12 ? 17 : 21)) << 8;
+        if (++o->timer == 41) { o->phase = D_WALK; o->timer = 0; }
+        break;
+    }
+    en_hold(o, f);
+    if (o->y >= 239 << 8) { o->fate = 2; return; }
+    en_oneway(o);
+    en_carry(o, ride, x0, y0);
+}
+/* It waits 105 frames, 49 in the air, 64 px towards him */
+static void ai_hop(Obj *o)
+{
+    static const uint8_t rest[][2] = {{4, 0}, {6, 1}, {30, 0}, {7, 6}, {4, 7}, {5, 5}, {3, 7}, {5, 5}, {3, 7}, {5, 6}, {16, 0}, {5, 1}, {12, 0}};
+    static const int8_t feet[2] = {-8, 8};
+    if (en_take_hits(o) == 2) return;
+    if (!o->phase) {
+        int t = o->timer, i = 0;
+        if (!t) en_face_player(o);
+        while (i < 12 && t >= rest[i][0]) t -= rest[i++][0];
+        en_hold(o, rest[i][1]);
+        if (++o->timer < 105) return;
+        o->phase = 1; o->timer = 0; o->vy = -0x620;
+        en_face_player(o); o->vx = o->right ? 0x155 : -0x155;
+        return;
+    }
+    const int t = ++o->timer;
+    en_hold(o, t < 4 ? 2 : t < 7 ? 3 : t < 32 ? 4 : 3);
+    en_walk4(o, 12, feet, 1);
+    if (en_fall4(o, 11, -10, feet, 2) == 1 && o->timer > 4) { o->phase = 0; o->timer = 0; o->vy = 0; }
+}
+/* It hangs in the trees; a bee comes out after 33 frames and then every 247, two at most */
+static void ai_bell(Obj *o)
+{
+    if (en_take_hits(o) == 2) return;
+    en_hold(o, 0);
+    if (!o->phase) { o->phase = 1; o->timer = 214; }
+    if (++o->timer < 247) return;
+    o->timer = 0;
+    if (en_count(o->stage, T_BEE) < 2 && o->y > 0) en_spawn(o->stage, T_BEE, px(o->x), px(o->y) + 8, 0);
+}
+/* 22 frames down out of the bell, then a figure of eight lying on its side, 140 x 70 px in 188 frames. vx, vy: its middle */
+static void ai_bee(Obj *o)
+{
+    if (en_take_hits(o) == 2) return;
+    en_hold(o, R(0xF3) / 2 % 4);
+    if (!o->phase) {
+        o->y += 0x180;
+        if (++o->timer < 22) return;
+        o->phase = 1; o->timer = 0; o->vx = px(o->x); o->vy = px(o->y);
+    }
+    const int32_t x = o->x;
+    o->x = o->vx * 256 + 70 * sine(o->timer, 188);
+    o->y = o->vy * 256 + 35 * sine(o->timer % 94, 94);
+    o->right = o->x > x;
+    if (++o->timer == 188) o->timer = 0;
+}
+/* An egg: it trembles now and then, and hatches when he is within 32 px. The raptor then leaps out and runs, 2 px a frame, over any step down. */
+static void ai_raptor(Obj *o)
+{
+    static const uint8_t shake[5] = {1, 0, 2, 0, 0};
+    static const int8_t feet[2] = {-6, 6};
+    if (en_take_hits(o) == 2) return;
+    const int t = o->timer;
+    if (!o->phase) {
+        const int dx = dist_x(o);
+        en_hold(o, t < 32 ? shake[t / 8] : 0);
+        o->timer = t == 153 ? 0 : t + 1;
+        if (dx >= -32 && dx <= 32 && dist_y(o) > -64) { o->phase = 1; o->timer = 0; }
+        return;
+    }
+    if (o->phase == 1) {
+        en_hold(o, 3 + t / 8);
+        if (++o->timer < 32) return;
+        SOUND(0x35);
+        for (int i = 0; i < 4; ++i) {
+            const int s = en_spawn(o->stage, T_SHELL, px(o->x) + (i & 1 ? 8 : -8), px(o->y) - 4, 0);
+            if (s >= 0) { W(O_AUX + s, i + 1); en_set_speed(s, i & 1 ? 0x100 : -0x100, i < 2 ? -0x280 : -0x180); }
+        }
+        o->phase = 2; o->timer = 0; en_face_player(o);
+        return;
+    }
+    if (o->phase == 2) {
+        en_hold(o, t < 5 ? 7 : t < 14 ? 8 : t < 20 ? 7 : 9);
+        if (++o->timer < 41) return;
+        o->phase = 3; o->timer = 0; o->vy = -0x500; en_face_player(o);
+        return;
+    }
+    const int down = o->vy;
+    o->vx = o->right ? 0x200 : -0x200;
+    if (en_walk4(o, 10, feet, 1)) o->right ^= 1;
+    if (en_fall4(o, 14, -10, feet, 2) == 1) { o->phase = 4; if (down > 0x200) o->timer = 0; }
+    en_hold(o, o->phase == 3 ? 10 : 11 + t / 6 % 4);
+    o->timer = (t + 1) % 240;
+}
+static void ai_shell(Obj *o)
+{
+    o->cls = 0;
+    en_hold(o, o->aux % 5);
+    en_gravity4(o); en_move_free(o);
+    if (o->y >= 236 << 8 || ++o->timer > 90) o->fate = 2;
+}
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {
@@ -1277,6 +1610,16 @@ AiFn mm6_ai7(uint8_t type)
     case T_ROLLER: return ai_roller;
     case T_BRIDGE: return ai_bridge;
     case T_SHARD: return ai_shard;
+    case T_LOG: return ai_log;
+    case T_STEGO: return ai_stego;
+    case T_CUTTER: return ai_cutter;
+    case T_MISSILE: return ai_missile;
+    case T_RIDE: return ai_ride;
+    case T_HOP: return ai_hop;
+    case T_BELL: return ai_bell;
+    case T_BEE: return ai_bee;
+    case T_RAPTOR: return ai_raptor;
+    case T_SHELL: return ai_shell;
     case T_LIFT: return ai_lift;
     case T_JET: return ai_jet;
     case T_TOP: return ai_top;
