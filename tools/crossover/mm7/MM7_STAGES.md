@@ -1,12 +1,12 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: two stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's and Freeze Man's. Each has its intro, music, terrain, colours,
-ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker). Not done: a play of
-either from start to end in one go; the music was never judged by ear.**
+**State: three stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's and Slash Man's. Each has its intro, music, terrain, colours,
+ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw). Not done: a play of
+any of them from start to end in one go; the music was never judged by ear.**
 
 ```
-MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze)
+MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash)
 ```
 
 ```
@@ -80,7 +80,8 @@ weather robot does not turn over (nor the weather); the red walker does not come
 2. Done: its weapon.
 3. Done: the page on the stage select, his intro and the music.
 4. Done: Freeze Man's stage, all of it (our stage 1).
-5. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
+5. Done: Slash Man's stage (our stage 2).
+6. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
    k_mm7_cell, `mm6_weak.c` k_weak7, `mm6_enemies7x.c` (intro_at, k_master, k_pose, the name's frame), `mm6_intro7.c` k_name; and for the weapon in `gen_weapon_data.py`,
    `mm6_en7x_weapon_chr`, `mm6_wpn7.c`, `mm6_weapons.c/.h` (list, menu column, kind, savestate length), `mm6_wget.c`, `mm6_weak.c` pick_of.
 
@@ -92,6 +93,18 @@ Freeze Man (type 43; ai_freeze), measured: he beckons until Mega Man shoots. The
 90 frames), runs to the wall, jumps back and throws one at the floor, which freezes over from there; the next goes to the ceiling, and icicles fall from the middle
 outwards, breaking the ice where they land. In MM7 Junk Shield does 4 to him and Scorch Wheel 3, everything else 1; here fire does 4. His intro is a block of ice that falls and breaks.
 **His stage's weapon in $0B85 counts as "beaten": set it in the original and he is not there.**
+
+Slash Man's stage. The two dinosaurs of the jungle (T_STEGO, T_RIDE) are put together from two or three frames of their set (k_stego, k_ride) and drawn at two thirds: whole
+they are over 100 sprites. The big dinosaur (`mm6_rex7.h`, type 50) is drawn into the background: its body is a room of the back map, its head, arms and legs frames of its sets, put on one
+canvas and cut into tiles each time it changes (`mm6x9_bt_*`, shared with Mega Man 9's elephant); page 20 has some 100 tiles free for it, and `mm6x7_page_tiles` restores the
+page's own after it. Its room is still, so the route has a gate before it and after it. 28 hits on the head (MM7: about 32). `k_edit` takes single blocks out of a room (the clouds
+behind it). The logs are a controller's in MM7 (k_log). An object below the screen is removed by MM6: what has to come back is hidden at its edge instead.
+
+Slash Man (type 79; `mm6_slash7.h`), measured; his tiles: table $81:CD27, attacks set $61. Freeze Cracker does 6 to him in MM7, everything else 1; here ice and water do 4. Ours: his
+wave of claws is there for 6 frames instead of 3 and smaller, for the 64 sprites; how soon he takes to the ceiling after hits is a fit to a few runs.
+
+Slash Claw, weapon 71: sprite set $64 (table $81:C132), MM7's weapon 5, at three quarters. Weak to it: the bosses weak to MM1's Rolling Cutter. MM7's other weapon numbers: 3 Junk Shield,
+4 Scorch Wheel, 6 Noise Crush, 7 Danger Wrap, 8 Wild Coil. The save states and the shared energies have room for all eight already (69-76).
 
 Cloud Man (type 61; `mm6_enemies7x.c` ai_cloud), from the running original, 28 energy: slot byte +3 is his step, +46 his energy; the bolts are type 67, the
 balls on the floor are in another list of objects ($0EC0 up, type 12). A Robot Master's tiles are raw in the ROM and loaded for each frame (table of set $6E:
@@ -119,7 +132,7 @@ Intro (`mm6_intro7.c`, run by `mm6_intro9.c`): the times and speeds are measured
 (block 132, frame 0 Cloud Man, 14 Freeze Man; each second frame is the stage's motto: Cloud, Junk, Shade, Slash, Burst, Turbo, Spring, Freeze). A new stage needs its name's frame and colours, and three frames of its boss (`mm6_en7x_intro`).
 
 Music (`mm6_music7.c`; asked for in `mm6_music.c` `mm7_song_for`): the notes come from the ROM while they play, the NES sounds are ours. Song table at file $50033, 3 bytes each
-from $50000: length, address in the sound chip's memory, then 8 track addresses (high byte first, like every address in a track). Songs: 4 select, 5 Freeze Man, 6 Cloud Man, 14 Robot
+from $50000: length, address in the sound chip's memory, then 8 track addresses (high byte first, like every address in a track). Songs: 4 select, 5 Freeze Man, 6 Cloud Man, 9 Slash Man, 14 Robot
 Master, 21 intro, 24 the lab, 26 weapon get, 28 stage clear; the game over's is not found (MM6's plays). A track's bytes:
 - $20 up: a note, low 5 bits its key (0 a rest), high 3 its length, 192 >> (7 - n) ticks. MIDI's key = octave * 12 + key - 1 (+ 24 octave bit, + transposes).
 - 00 triplet, 01 slur, 03 octave up: on / off; 02 the next note half longer; 04 sets the three (bits $20, $40, $08). 05 tempo (2 bytes): tempo / 256 ticks each 16 ms.

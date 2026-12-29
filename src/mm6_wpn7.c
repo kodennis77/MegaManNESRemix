@@ -14,7 +14,13 @@
  *    - It gathers for 8 frames, 30 px ahead of Mega Man and 6 above his middle, then flies at 5 px a frame.
  *    - Where its middle meets a wall it parts into six, which fly through terrain at 4 px a frame: up, down and four at 37 degrees.
  *    - On an enemy it only breaks up (8 frames).
- *    Differences: 2 to an enemy, a piece 1 (MM7: 1 to the one measured). What it leaves behind it does not fall. */
+ *    Differences: 2 to an enemy, a piece 1 (MM7: 1 to the one measured). What it leaves behind it does not fall.
+ * 71 Slash Claw, Slash Man's (weapon number 5, sprite set $64):
+ *    - New B press, 1 of 28 units a stroke; the next one 20 frames after it.
+ *    - From frame 3 on a wave of claws 47 px long before him, for 10 frames, 2.2 px further out each frame. Everything in it is hit once; it goes
+ *      on through enemies and walls.
+ *    Differences: 2 to an enemy (MM7: 1, the buster's). It is three quarters of its size, as MM6's Mega Man is of MM7's, and goes along with
+ *    him. He takes his shooting pose; MM7's has one of his own. */
 #include "mm6_weapons_ai.h"
 
 enum { O_TYPE = 0x03A0, O_CLASS = 0x0583, O_PHASE = 0x060D };
@@ -163,5 +169,46 @@ static int cracker_set(void) { return wpn_find(K_CRACKER, -1, ICE_GATHER) > 0 ||
 
 static const WpnDef k_cracker = {cracker_fire, cracker_shot, 0, 0, 0, cracker_set};
 const WpnDef *mm6_wpn7_cracker(void) { return &k_cracker; }
+/* ---- Slash Claw */
+#define K_CLAW 71
+static int claw_fire(int k)
+{
+    if (!(wpn_buttons_new() & 0x40) || wpn_energy(k) < 0 || !wpn_can_shoot() || wpn_count(k, -1)) return 0;
+    int x, y;
+    const int right = wpn_player_right();
+    wpn_player_pos(&x, &y);
+    if (wpn_spawn(k, 0, x, y, right, 0xE2, wpn_hitbox(20, 20), 1, 7) < 0) return 0;
+    wpn_mask_clear(W_MISC);
+    wpn_use(k, 1);
+    return 1;
+}
+static void claw_shot(Shot *o)
+{
+    /* the wave's box in each picture: its middle ahead of him and above, half sizes (at three quarters) */
+    static const uint8_t box[5][4] = {{0, 2, 10, 4}, {14, 5, 23, 6}, {14, 8, 23, 8}, {24, 8, 13, 8}, {28, 8, 9, 8}};
+    int x, y;
+    o->nohit = 1;
+    if (o->timer >= 18) { o->fate = 2; return; }
+    wpn_player_pos(&x, &y);
+    const int t = o->timer++ - 2, i = t < 0 ? 0 : t / 2;
+    o->hidden = t < 0 || t >= 10;
+    if (o->hidden) { o->anim = 0; return; }
+    const int d = o->right ? 1 : -1, ahead = 2 + t * 5 / 3;
+    o->x = (x + d * ahead) * 256; o->y = (y + 1) * 256;
+    o->anim = i;
+    int m = R(W_MISC) | R(W_MISC + 1) << 8;
+    const int bx = x + d * (ahead + box[i][0]), by = y + 1 - box[i][1];
+    for (int s = wpn_target_box(bx, by, box[i][2], box[i][3], 0x15, 0); s >= 0; s = wpn_target_box(bx, by, box[i][2], box[i][3], s - 1, 0)) {
+        const int b = s >= 8 ? s - 8 : 15;
+        if (m >> b & 1) continue;
+        m |= 1 << b;
+        (void)strike(s, o->shot);
+    }
+    W(W_MISC, m); W(W_MISC + 1, m >> 8);
+}
+static int claw_set(void) { const int s = wpn_find(K_CLAW, -1, -1); return s > 0 && R(0x0624 + s) >= 7 && R(0x0624 + s) <= 10; }
+static const WpnDef k_claw = {claw_fire, claw_shot, 0, 0, 0, claw_set};
+const WpnDef *mm6_wpn7_claw(void) { return &k_claw; }
+
 static const WpnDef k_bolt = {bolt_fire, bolt_shot, 0, 0, 0, bolt_set};
 const WpnDef *mm6_wpn7_bolt(void) { return &k_bolt; }

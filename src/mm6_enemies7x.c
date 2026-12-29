@@ -120,7 +120,7 @@ static const struct { uint8_t part[3]; int8_t dx; } k_stego[11] = {
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
 /* Robot Masters (block 0) and weapons have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
  * pieces of u8 rows of 16 bytes, u24 address, u8 place in VRAM (rows of 8 tiles; bit 7: the last) */
-static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}, {0x55, 0xC8C5}, {0x40, 0xBFEB}, {0x60, 0xCD27}};
+static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}, {0x55, 0xC8C5}, {0x40, 0xBFEB}, {0x60, 0xCD27}, {0x64, 0xC132}};
 /* what a kind brings along: loaded with it */
 static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST}, {T_SPINNER, T_SPARK}, {T_HANGER, T_ICICLE},
                                       {T_BEAR, T_FLAKE}, {T_SLED, T_ROLLER}, {T_BRIDGE, T_SHARD},
@@ -268,8 +268,16 @@ const uint8_t *mm6_en7x_weapon_chr(void)
         {4, 2, 3, 1, -12, -12}, {4, 2, 4, 1, -12, -12}, {1, 1, 8, 1, -8, -8}, {1, 1, 5, 0, 1, -7}, {1, 1, 7, 0, -5, -5},
         {1, 1, 0, 1, -8, -8}, {4, 2, 1, 1, -12, -12}, {1, 1, 2, 0, -8, -16}, {1, 1, 2, 0, -16, -8},
     };
-    enum { BOLT = 28, ICE = 18 };
-    static uint8_t chr[(BOLT + ICE) * 16];
+    /* Slash Claw's, from 46 on, set $64, frames 8-12: the tiles of its wave at three quarters of the size */
+    static const uint8_t k_wave[16] = {0, 2, 2, 3, 3, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 1};
+    static const struct { uint8_t f; int8_t x, y; } claw[] = {
+        {8, -5, -7}, {8, 3, -7}, {8, -13, 1}, {9, -39, -15}, {9, -39, -7}, {9, -31, -7}, {9, -23, -7}, {9, -15, -7}, {9, -7, -7}, {9, 1, -7},
+        {10, -40, -15}, {10, -32, -15}, {10, -40, -7}, {10, -32, -7}, {10, -24, -7}, {10, -16, -7}, {10, -8, -7}, {10, 0, -7},
+        {11, -37, -16}, {11, -29, -16}, {11, -37, -8}, {11, -29, -8}, {11, -21, -8}, {11, -21, 0},
+        {12, -37, -16}, {12, -29, -16}, {12, -21, -16}, {12, -37, -8}, {12, -29, -8},
+    };
+    enum { BOLT = 28, ICE = 18, CLAW = sizeof claw / sizeof claw[0] };
+    static uint8_t chr[(BOLT + ICE + CLAW) * 16];
     static int done;
     if (done) return chr;
     if (!mm6_crossover_has_mm7()) return NULL;
@@ -300,6 +308,19 @@ const uint8_t *mm6_en7x_weapon_chr(void)
             const unsigned q = k_ice[c[MID + y][MID + x]];
             chr[(t + p / 64) * 16 + p / 8 % 8] |= (uint8_t)((q & 1) << (7 - p % 8));
             chr[(t + p / 64) * 16 + 8 + p / 8 % 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
+        }
+    }
+    for (unsigned i = 0; i < CLAW; ++i, ++t) {
+        static uint8_t c[CANVAS][CANVAS];
+        if (!i || claw[i].f != claw[i - 1].f) {
+            memset(s_vram, 0, sizeof s_vram); memset(c, 0, sizeof c);
+            if (!draw_set(0x64, claw[i].f, 0, c)) return NULL;
+        }
+        for (int p = 0; p < 64; ++p) {
+            const int x = 4 * (claw[i].x + p % 8 + 64) + 2, y = 4 * (claw[i].y + p / 8 + 64) + 2;    /* (64 more: both positive) */
+            const unsigned q = k_wave[c[MID + y / 3 - 85][MID + x / 3 - 85]];
+            chr[t * 16 + p / 8] |= (uint8_t)((q & 1) << (7 - p % 8));
+            chr[t * 16 + 8 + p / 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
         }
     }
     done = 1;

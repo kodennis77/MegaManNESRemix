@@ -77,7 +77,7 @@ static const Weak k_weak[MM6_WEAK_BOSSES] = {
 static int game_of(int k)
 {
     return k >= 1 && k <= 8 ? 2 : k >= 9 && k <= 16 ? 3 : k >= 23 && k <= 30 ? 4 : k >= 33 && k <= 40 ? 5 :
-           k >= 43 && k <= 48 ? 1 : k >= 50 && k <= 57 ? 9 : k >= 58 && k <= 68 ? 10 : k == 69 || k == 70 ? 7 : 0;
+           k >= 43 && k <= 48 ? 1 : k >= 50 && k <= 57 ? 9 : k >= 58 && k <= 68 ? 10 : k >= 69 && k <= 76 ? 7 : 0;
 }
 /* [MM9] Every boss of MM1-MM6 (Robot Masters and castles) is weak to one MM9 weapon too, with the row's themed `dmg`.
  * The pick follows the row's theme: an MM6 Wind Storm row takes Tornado Blow (54), a Plant Barrier row Jewel Satellite
@@ -115,8 +115,8 @@ static int pick10(const Weak *b)
     default: return 0;
     }
 }
-/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick, Freeze Cracker where Ice Slasher is; the row's pick for game g (1-7, 9, 10) */
-static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : b->pick[0] == 45 ? 70 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
+/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick, Freeze Cracker where Ice Slasher is, Slash Claw where Rolling Cutter is; the row's pick for game g (1-7, 9, 10) */
+static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : b->pick[0] == 45 ? 70 : b->pick[0] == 43 ? 71 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
 static int own_game(int boss) { return boss < 32 ? 2 + boss / 8 : boss < MM6_WEAK_MM6 ? 1 : 6; }
 
 int mm6_weak_pick(int boss, int g)
