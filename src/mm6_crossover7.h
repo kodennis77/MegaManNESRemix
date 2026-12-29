@@ -15,6 +15,7 @@ typedef struct {
     struct { uint8_t page, zone; } run[6];              /* zone from page on, in page order (after the last: page 0) */
     uint8_t back[MM7_ZONES];                            /* the colour shared by all four palettes: the sky, or black */
     uint8_t pal[MM7_ZONES][4][3];
+    uint8_t sub[MM7_ZONES];                             /* which of MM7's own palettes the zone's blocks have */
 } Mm7Look;
 const Mm7Look *mm6x7_look(int i);
 int mm6x7_zone(const Mm7Look *l, int page);
@@ -25,7 +26,7 @@ int mm6x7_room(int gx, int gy, uint16_t block[16][16]); /* the front map's room 
 int mm6x7_attr(unsigned block);                         /* the block's collision: MM7_* */
 int mm6x7_front(unsigned block);                        /* it is drawn in front of the sprites: clouds, windmills */
 int mm6x7_block(unsigned block, uint8_t px[256]);       /* its 16 x 16 pixels: palette << 4 | colour, 0 transparent */
-const uint8_t *mm6x7_rgb(void);                         /* the 128 colours, 3 bytes each */
+const uint8_t *mm6x7_rgb(int sub);                      /* the 128 colours, 3 bytes each; sub: the stage's palette after so many changes */
 /* For its objects (mm6_enemies7x.c): the ROM by file offset (0 outside it), a packed block, a set of 16 colours, and how far each of n
  * colours (3 bytes) is from each NES colour (mm6_crossover9.c) */
 unsigned mm6x7_u8(uint32_t a);

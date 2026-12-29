@@ -243,6 +243,13 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM7 + 1] = {0, 29, 26, 6, {15, 27}, {6, 8, 10, 11, 12, 13, 15, 17, 20, 25, 27}, {9, 9, 7},
            {{1, 4}, {2, 4}, {3, 4}, {4, 4}, {4, 3}, {5, 3}, {6, 3}, {6, 2}, {7, 2}, {8, 2}, {9, 2}, {10, 2}, {11, 2}, {11, 3}, {11, 4}, {11, 5},
             {12, 5}, {13, 5}, {14, 5}, {15, 5}, {16, 5}, {17, 5}, {17, 4}, {18, 4}, {19, 4}, {20, 4}, {21, 4}, {22, 4}, {23, 4}}, 1ull << 2 | 1ull << 5 | 1ull << 20},
+    /* [MM7] Slash Man: right through the jungle and over the river, up at x 7, right over the spikes, up at x 14, up at x 15, right past the big
+     * dinosaur, up at x 18, right through the trees to the laboratory's boss doors (rows 4-7). Left out: (15, 5), the end of the spikes, and the
+     * entrance above (21, 2). Gates before the pages 17 (a ladder in its left half) and 26 (other colours). */
+    [MM7 + 2] = {0, 31, 28, 4, {18, 29}, {4, 8, 11, 15, 18, 20, 22, 24, 26, 28}, {9, 11, 8},
+           {{1, 7}, {2, 7}, {3, 7}, {4, 7}, {5, 7}, {6, 7}, {7, 7}, {7, 6}, {7, 5}, {8, 5}, {9, 5}, {10, 5}, {11, 5}, {12, 5}, {13, 5}, {14, 5},
+            {14, 4}, {15, 4}, {15, 3}, {16, 3}, {17, 3}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {21, 2}, {22, 2}, {23, 2}, {24, 2}, {25, 2}, {26, 2}},
+           1ull << 16 | 1ull << 25},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1591,6 +1598,7 @@ void mm6x7_far(const uint8_t *rgb, int count, uint16_t (*dist)[64])
         }
     }
 }
+static int s_sub7;                                       /* the palette s_far7 is of */
 /* the block's four tiles in the zone's nearest palette, which it returns */
 static int draw7(const Mm7Look *l, int zone, unsigned block, uint8_t tile[4][16])
 {
@@ -1598,6 +1606,10 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, uint8_t tile[4][16]
     int at = 0;
     long bd = -1;
     memset(tile, 0, 4 * 16);
+    if (s_sub7 != l->sub[zone]) {
+        mm6x7_far(mm6x7_rgb(s_sub7 = l->sub[zone]), 128, s_far7);
+        for (int c = 0; c < 128; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
+    }
     if (!mm6x7_block(block, px)) return 0;
     for (int r = 0; r < 4; ++r) {
         long d = 0;
@@ -1659,8 +1671,7 @@ static int build_stage7(int s)
     const Route *r = &k_route[s];
     const Mm7Look *l = mm6x7_look(s - MM7);
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
-    mm6x7_far(mm6x7_rgb(), 128, s_far7);
-    for (int c = 0; c < 128; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
+    s_sub7 = -1;
     int n = 1, most = 0;
     memset(tile[0], 0, 16); memset(used, 0, sizeof used); memset(cell, 0, sizeof cell);
     for (int p = 0; p < r->pages; ++p) {

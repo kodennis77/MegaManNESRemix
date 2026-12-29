@@ -14,7 +14,7 @@ enum { ROM_SIZE = 0x200000, MM7_FNV = 0x436C09AC, STAGES = 14, VRAM = 0x8000, BG
        PACKED = 0xE993, PACKED_COUNT = 184, TILE_SETS = 0xED2B, STAGE_PALS = 0xFB04, STRUCTS = 0xA5600 };
 
 static uint8_t *s_rom;
-static struct { uint32_t map, rooms, structs, blocks, attrs; unsigned nrooms, w, h; } S;
+static struct { int stage; uint32_t map, rooms, structs, blocks, attrs; unsigned nrooms, w, h; } S;
 static uint8_t s_vram[VRAM], s_rgb[128 * 3];
 
 /* (reads outside the ROM are 0: all offsets come from its own tables) */
@@ -78,10 +78,9 @@ static int load_tiles(int stage)
     }
     return at != 0;
 }
-static int colours(unsigned set, unsigned first, unsigned n, uint8_t *rgb)
+static int add_colours(unsigned set, unsigned first, unsigned n, uint8_t *rgb)
 {
     int any = 0;
-    memset(rgb, 0, n * 3);
     for (uint32_t p = u16(PAL_SETS + 2 * set); u8(p); p += 4)
         for (unsigned k = 0; k < u8(p); ++k) {
             const unsigned to = u8(p + 3) + k - first, c = u16((0x40000 | u16(p + 1)) + 2 * k);
@@ -90,6 +89,7 @@ static int colours(unsigned set, unsigned first, unsigned n, uint8_t *rgb)
         }
     return any;
 }
+static int colours(unsigned set, unsigned first, unsigned n, uint8_t *rgb) { memset(rgb, 0, n * 3); return add_colours(set, first, n, rgb); }
 unsigned mm6x7_u8(uint32_t a) { return s_rom ? u8(a) : 0; }
 unsigned mm6x7_u16(uint32_t a) { return s_rom ? u16(a) : 0; }
 uint32_t mm6x7_ptr(uint32_t a) { return s_rom ? ptr(a) : 0; }
@@ -124,8 +124,24 @@ int mm6x7_open(int stage)
     S.rooms = ptr(ROOMS + 3 * s); S.nrooms = u16(ROOM_WORDS + 2 * s) / 64;
     S.structs = STRUCTS + ptr(STRUCTS + 3 * s);
     S.blocks = ptr(BLOCKS + 3 * s); S.attrs = ptr(ATTRS + 3 * s);
-    colours(u8(STAGE_PALS + u16(STAGE_PALS + 2 * s)), 0, 128, s_rgb);
+    S.stage = stage;
     return S.w && S.h && load_tiles(stage);
+}
+/* Blocks we put elsewhere: w x h from (x, y) of the room go `right` columns to the right and leave air (or `fill`); 16: they go away */
+static const struct { uint8_t stage, gx, gy, x, y, w, h, right; uint16_t fill; } k_edit[] = {
+    /* Slash Man: the ladder of the left half goes to the right one (the camera must stand still there); the right ladder leads to a room we leave out */
+    {5, 14, 5, 6, 0, 3, 3, 2, 0}, {5, 14, 4, 6, 10, 3, 6, 2, 0}, {5, 15, 4, 11, 11, 3, 5, 16, 0}, {5, 15, 4, 12, 10, 1, 1, 16, 0x12B},
+};
+static void edit(int gx, int gy, uint16_t block[16][16])
+{
+    for (unsigned i = 0; i < sizeof k_edit / sizeof k_edit[0]; ++i) {
+        if (k_edit[i].stage != S.stage || k_edit[i].gx != gx || k_edit[i].gy != gy) continue;
+        for (int y = k_edit[i].y; y < k_edit[i].y + k_edit[i].h; ++y)
+            for (int x = k_edit[i].x + k_edit[i].w - 1; x >= k_edit[i].x; --x) {
+                if (x + k_edit[i].right < 16) block[y][x + k_edit[i].right] = block[y][x];
+                block[y][x] = k_edit[i].fill;
+            }
+    }
 }
 int mm6x7_room(int gx, int gy, uint16_t block[16][16])
 {
@@ -136,6 +152,7 @@ int mm6x7_room(int gx, int gy, uint16_t block[16][16])
         const uint32_t st = S.structs + u16(S.rooms + 128 * n + 2 * i);
         for (unsigned q = 0; q < 4; ++q) block[i / 8 * 2 + q / 2][i % 8 * 2 + q % 2] = (uint16_t)u16(st + 2 * q);
     }
+    edit(gx, gy, block);
     return 1;
 }
 int mm6x7_attr(unsigned block) { return (int)u8(S.attrs + block); }
@@ -165,7 +182,12 @@ int mm6x7_block(unsigned block, uint8_t px[256])
     }
     return any;
 }
-const uint8_t *mm6x7_rgb(void) { return s_rgb; }
+const uint8_t *mm6x7_rgb(int sub)
+{
+    memset(s_rgb, 0, sizeof s_rgb);                     /* (a later palette changes only some colours) */
+    for (int i = 0; i <= sub; ++i) add_colours(u8(STAGE_PALS + u16(STAGE_PALS + 2 * (unsigned)S.stage) + 3 * (unsigned)i), 0, 128, s_rgb);
+    return s_rgb;
+}
 
 /* ---- the stages --------------------------------------------------------------- */
 /* MM7's palettes have 15 colours a block, the NES 3 and a shared one. These are chosen so that each zone needs four palettes in all: a row
@@ -182,6 +204,12 @@ static const Mm7Look k_look[] = {
       {{0x01, 0x23, 0x33}, {0x01, 0x21, 0x30}, {0x01, 0x1C, 0x3C}, {0x01, 0x23, 0x28}},
       {{0x01, 0x22, 0x33}, {0x01, 0x21, 0x30}, {0x01, 0x1C, 0x3C}, {0x01, 0x23, 0x28}},
       {{0x01, 0x22, 0x33}, {0x01, 0x21, 0x30}, {0x01, 0x00, 0x10}, {0x01, 0x1C, 0x3C}}}},
+    /* Slash Man: the jungle, the night sky above it, the trees, the laboratory */
+    {5, {{0, 0}, {8, 1}, {22, 2}, {26, 3}}, {0x0A, 0x01, 0x01, 0x03},
+     {{{0x0F, 0x19, 0x29}, {0x07, 0x17, 0x27}, {0x0F, 0x00, 0x10}, {0x01, 0x12, 0x32}},
+      {{0x0F, 0x19, 0x29}, {0x07, 0x17, 0x27}, {0x0F, 0x00, 0x10}, {0x02, 0x11, 0x12}},
+      {{0x0F, 0x19, 0x29}, {0x07, 0x17, 0x27}, {0x0F, 0x00, 0x10}, {0x0F, 0x1C, 0x3B}},
+      {{0x0F, 0x1C, 0x3B}, {0x0F, 0x13, 0x23}, {0x0F, 0x1C, 0x28}, {0x0F, 0x07, 0x16}}}, {0, 0, 2, 2}},
 };
 const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
 int mm6x7_zone(const Mm7Look *l, int page)
