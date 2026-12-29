@@ -2631,3 +2631,9 @@ int mm6_en9x_boss_side(int *floor, int *drawn)
     if (mw_phase() >= 0) return 1;                       /* MM10's Wily machine comes in at the right and reaches the edge */
     return 0;
 }
+/* the background pictures for other modules */
+int mm6x9_bt_begin(int s, int cam) { return bt_begin(s, cam); }
+void mm6x9_bt_near(int near_) { s_bt.used = s_bt.lost = 0; s_bt.near_ = near_; }
+void mm6x9_bt_cell(const uint8_t v[256], uint8_t tile[4]) { bt_cell(v, tile); }
+int mm6x9_bt_lost(void) { return s_bt.lost; }
+void mm6x9_bt_end(const char *what) { bt_end(what); }

@@ -131,6 +131,7 @@ int mm6x7_open(int stage)
 static const struct { uint8_t stage, gx, gy, x, y, w, h, right; uint16_t fill; } k_edit[] = {
     /* Slash Man: the ladder of the left half goes to the right one (the camera must stand still there); the right ladder leads to a room we leave out */
     {5, 14, 5, 6, 0, 3, 3, 2, 0}, {5, 14, 4, 6, 10, 3, 6, 2, 0}, {5, 15, 4, 11, 11, 3, 5, 16, 0}, {5, 15, 4, 12, 10, 1, 1, 16, 0x12B},
+    {5, 17, 3, 0, 0, 14, 3, 16, 0},                      /* the clouds where the big dinosaur is: it needs their colours */
 };
 static void edit(int gx, int gy, uint16_t block[16][16])
 {
@@ -143,15 +144,19 @@ static void edit(int gx, int gy, uint16_t block[16][16])
             }
     }
 }
-int mm6x7_room(int gx, int gy, uint16_t block[16][16])
+int mm6x7_room_at(unsigned n, uint16_t block[16][16])
 {
-    if (gx < 0 || gy < 0 || (unsigned)gx >= S.w || (unsigned)gy >= S.h) return 0;
-    const unsigned n = u8(S.map + 2 + S.w * (unsigned)gy + (unsigned)gx);
     if (n >= S.nrooms) return 0;
     for (unsigned i = 0; i < 64; ++i) {
         const uint32_t st = S.structs + u16(S.rooms + 128 * n + 2 * i);
         for (unsigned q = 0; q < 4; ++q) block[i / 8 * 2 + q / 2][i % 8 * 2 + q % 2] = (uint16_t)u16(st + 2 * q);
     }
+    return 1;
+}
+int mm6x7_room(int gx, int gy, uint16_t block[16][16])
+{
+    if (gx < 0 || gy < 0 || (unsigned)gx >= S.w || (unsigned)gy >= S.h) return 0;
+    if (!mm6x7_room_at(u8(S.map + 2 + S.w * (unsigned)gy + (unsigned)gx), block)) return 0;
     edit(gx, gy, block);
     return 1;
 }

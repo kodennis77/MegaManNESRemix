@@ -55,6 +55,8 @@ void mm6_en9x_boss_drawn(int f);                 /* the sprite pass: his frame i
 void mm6_en9x_dma(int k, int room);               /* the same moment: the tiles of all other sprites; room: the index in mm6_en9x_room, -1 none */
 /* the same for a stage of another module: its tiles, which of them number 256 + i is, and the places not to use (NULL: none) */
 void mm6_en9x_send(const uint8_t *tiles, const uint16_t *vt, unsigned nvt, const uint8_t *keep);
+/* background pictures made anew every frame, for other modules (mm6_castleboss9x.h bt_*): begin, how many pixels may differ, a cell, are there too many, done */
+int mm6x9_bt_begin(int s, int cam); void mm6x9_bt_near(int near_); void mm6x9_bt_cell(const uint8_t v[256], uint8_t tile[4]); int mm6x9_bt_lost(void); void mm6x9_bt_end(const char *what);
 const uint8_t *mm6_en9x_vtile(int k, int attr, int tile);   /* the 16 bytes of a tile mm6_en9x_dma has not placed yet; NULL: a real tile number */
 void mm6_en9x_boss_dma(void);                    /* the sprite DMA: that frame's tiles into CHR-RAM */
 int mm6_en9x_place(int s, uint32_t id, int n, int *x, int *y);   /* MM9 stage s (0-7): where the n-th object with this id is (stage px); 0 = no more */

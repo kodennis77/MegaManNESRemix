@@ -23,6 +23,7 @@ int mm6x7_zone(const Mm7Look *l, int page);
 /* A stage's data, by MM7's stage number; everything returns 0 when it is outside the ROM or the map */
 int mm6x7_open(int stage);                              /* unpacks its tiles and palette for the calls below */
 int mm6x7_room(int gx, int gy, uint16_t block[16][16]); /* the front map's room at (gx, gy) */
+int mm6x7_room_at(unsigned n, uint16_t block[16][16]);   /* a room by its number, as MM7 has it (the back map's too) */
 int mm6x7_attr(unsigned block);                         /* the block's collision: MM7_* */
 int mm6x7_front(unsigned block);                        /* it is drawn in front of the sprites: clouds, windmills */
 int mm6x7_block(unsigned block, uint8_t px[256]);       /* its 16 x 16 pixels: palette << 4 | colour, 0 transparent */

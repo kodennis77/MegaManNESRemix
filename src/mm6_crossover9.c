@@ -245,11 +245,11 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
             {12, 5}, {13, 5}, {14, 5}, {15, 5}, {16, 5}, {17, 5}, {17, 4}, {18, 4}, {19, 4}, {20, 4}, {21, 4}, {22, 4}, {23, 4}}, 1ull << 2 | 1ull << 5 | 1ull << 20},
     /* [MM7] Slash Man: right through the jungle and over the river, up at x 7, right over the spikes, up at x 14, up at x 15, right past the big
      * dinosaur, up at x 18, right through the trees to the laboratory's boss doors (rows 4-7). Left out: (15, 5), the end of the spikes, and the
-     * entrance above (21, 2). Gates before the pages 17 (a ladder in its left half) and 26 (other colours). */
+     * entrance above (21, 2). Gates before the pages 17 (a ladder in its left half), 20 and 21 (the big dinosaur's room stands still) and 26 (other colours). */
     [MM7 + 2] = {0, 31, 28, 4, {18, 29}, {4, 8, 11, 15, 18, 20, 22, 24, 26, 28}, {9, 11, 8},
            {{1, 7}, {2, 7}, {3, 7}, {4, 7}, {5, 7}, {6, 7}, {7, 7}, {7, 6}, {7, 5}, {8, 5}, {9, 5}, {10, 5}, {11, 5}, {12, 5}, {13, 5}, {14, 5},
             {14, 4}, {15, 4}, {15, 3}, {16, 3}, {17, 3}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {21, 2}, {22, 2}, {23, 2}, {24, 2}, {25, 2}, {26, 2}},
-           1ull << 16 | 1ull << 25},
+           1ull << 16 | 1ull << 19 | 1ull << 20 | 1ull << 25},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1747,6 +1747,13 @@ static int build_stage7(int s)
     memcpy(s_chr[s], s_chr7[s - MM7][0], 0x1000);
     s_ntiles[s] = 256;
     return 1;
+}
+void mm6x7_page_tiles(int s, int page)
+{
+    size_t len = 0;
+    const uint8_t *ram = cyc_chr_ram(&len);
+    if (s < MM7 || s >= NST || !s_have[s] || page >= s_lay[s].pages || !ram || len < 0x1000) return;
+    for (int i = 0; i < 0x1000; ++i) if (ram[i] != s_chr7[s - MM7][page][i]) cyc_mod_chr_poke((uint16_t)i, s_chr7[s - MM7][page][i]);
 }
 /* the page's tiles into CHR-RAM, when that has those of another page of the stage */
 static void page_chr7(int s, int page)
