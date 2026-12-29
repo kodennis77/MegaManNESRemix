@@ -98,7 +98,7 @@ static const uint8_t k_types[30] = {0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA, 0x
                                     0xDB, 0xDC, 0xDD, 0xDE, 0xDF, 0xBA, 0xBB, 0xBC, 0xBD, 0xBE, 0xBF,
                                     0x7B, 0x7C, 0x7D, 0x7E, 0x42, 0xCE, 0xD7};
 #define NSTAGES MM6X_STAGES           /* MM2 0-7, MM3 8-15, MM4 16-23, MM5 24-31, MM1 32-37, MM2 Wily 38-43 */
-#define BANK_PHYS(k) (mm6x_is_mm3x(k) ? MM6X_MM3X_ENEMIES + 2u * (unsigned)((k) - MM6X_MM3X_FIRST) \
+#define BANK_PHYS(k) (mm6x_is_mm7(k) ? MM6X_MM7_ENEMIES + 4u * (unsigned)((k) - MM6X_MM7_FIRST) : mm6x_is_mm3x(k) ? MM6X_MM3X_ENEMIES + 2u * (unsigned)((k) - MM6X_MM3X_FIRST) \
                       : mm6x_is_wily2(k) ? MM6X_WILY2_ENEMIES + 2u * (unsigned)((k) - MM6X_WILY2_FIRST) \
                       : mm6x_is_mm4x(k) ? MM6X_MM4X_ENEMIES + 2u * (unsigned)((k) - MM6X_MM4X_FIRST) \
                       : mm6x_is_wily1(k) ? MM6X_WILY1_ENEMIES + 2u * (unsigned)((k) - MM6X_WILY1_FIRST) \
@@ -117,10 +117,11 @@ static const uint8_t k_types[30] = {0xF4, 0xF5, 0xF6, 0xF7, 0xF8, 0xF9, 0xFA, 0x
 /* MM4, MM5, MM1 and MM2 Wily stage j share the aliases $C0+2j / $C1+2j: they point at the
  * chosen set's banks (mm6_enemies_choose, from mm6_crossover_choose: stage entry, savestate load) */
 #define BANK_ALIAS(k) (!mm6x_alias_set(k) ? ((k) < 8 ? 0x60u + 2u * (unsigned)(k) : 0x90u + 2u * (unsigned)((k) - 8)) \
+                       : mm6x_is_mm7(k) ? 0xC0u   /* [MM7] the stage that is on (mm6_enemies_choose) */ \
                        : mm6x_is_spec10(k) ? 0xC0u + 4u * (unsigned)((k) - MM6X_SPEC10_FIRST) \
                        : mm6x_is_wily10(k) ? ((k) == MM6X_WILY10_FIRST + 4 ? 0xBAu : 0xC0u + 4u * (unsigned)((k) - MM6X_WILY10_FIRST)) \
                        : 0xC0u + 2u * (unsigned)mm6x_set_index(k))
-#define PAIRS(k) (mm6x_is_spec9(k) || mm6x_is_wily10(k) || mm6x_is_spec10(k) ? 2u : 1u)   /* [MM9] its special stage: a second pair of sprite banks, right after the first (aliases $C2/$C3); [MM10] the castle's stages ($C0-$CF; Wily 5 $BA-$BD, after the set's TSA aliases $B0-$B9) */
+#define PAIRS(k) (mm6x_is_spec9(k) || mm6x_is_wily10(k) || mm6x_is_spec10(k) || mm6x_is_mm7(k) ? 2u : 1u)   /* [MM9] its special stage: a second pair of sprite banks, right after the first (aliases $C2/$C3); [MM10] the castle's stages ($C0-$CF; Wily 5 $BA-$BD, after the set's TSA aliases $B0-$B9) */
 
 /* MM4 weapons (worker W, mm6_weapons.c): MM4 table damage of the selected MM4 weapon's shot
  * byte against an MM4 type (enemy or Robot Master routine type; 0 = tink, $FF = Flash Stopper
@@ -842,11 +843,12 @@ int mm6_enemies_build(uint8_t *img, const uint8_t *mm2_prg, const uint8_t *mm3_r
 }
 
 /* $C0-$CF: MM4's (game 4), MM5's (5) or MM1's (1) stage banks; host policy like the stage TSA aliases */
-static int game_aliases(int game)             /* game: an alias set (mm6x_alias_set: 4, 5, 1, 6 = MM2 Wily) */
+static int game_aliases(int game, int only)   /* game: an alias set (mm6x_alias_set: 4, 5, 1, 6 = MM2 Wily); only: of [MM7]'s stages this one */
 {
     int ok = 1;                               /* (always: the aliases are in the savestate, see mm6_crossover.c) */
     for (int j = 0; j < mm6x_set_count(game) && ok; ++j) {
         unsigned k = (unsigned)mm6x_set_first(game) + (unsigned)j;
+        if (mm6x_is_mm7((int)k) && (int)k != only) continue;
         for (unsigned b = 0; s_have[k] && ok && b < 2 * PAIRS(k); ++b) ok = cyc_mod_set_prg_alias((uint8_t)(BANK_ALIAS(k) + b), BANK_PHYS(k) + b);
     }
     return ok;
@@ -858,12 +860,12 @@ int mm6_enemies_aliases(void)
         if (s_have[k] && !mm6x_alias_set((int)k))
             ok = cyc_mod_set_prg_alias((uint8_t)BANK_ALIAS(k), BANK_PHYS(k)) &&
                  cyc_mod_set_prg_alias((uint8_t)(BANK_ALIAS(k) + 1), BANK_PHYS(k) + 1);
-    if (ok) ok = game_aliases(s_mm4 ? 4 : s_mm5 ? 5 : 1);
+    if (ok) ok = game_aliases(s_mm4 ? 4 : s_mm5 ? 5 : 1, -1);
     return ok;
 }
 void mm6_enemies_choose(int k)
 {
-    if (s_built && k >= 0 && k < NSTAGES && mm6x_alias_set(k) && !game_aliases(mm6x_alias_set(k))) fprintf(stderr, "[enemies] bank aliases refused\n");
+    if (s_built && k >= 0 && k < NSTAGES && mm6x_alias_set(k) && !game_aliases(mm6x_alias_set(k), k)) fprintf(stderr, "[enemies] bank aliases refused\n");
 }
 
 /* ---- room CHR and colours ----------------------------------------------- */

@@ -134,3 +134,174 @@ static void ai_worm(Obj *o)
     o->x = (o->vx + x * dir) * 256; o->y = (o->vy + y * s) * 256;
     en_hold(o, f);
 }
+
+/* ---- Spring Man ------------------------------------------------------------ *
+ * 28 energy, on the floor at 32 px above it. As measured in the original, over and over:
+ *   he jumps to the middle of the room, from there straight up, stays in the air and spins twice; each time a fist on a spring flies at the player,
+ *     9 px a frame for 21 frames, stays for 17 and comes back;
+ *   two coils jump out of him to the left and the right, 70 px high, and go on from wall to wall until they are shot;
+ *   he jumps at the player. Near enough he grabs him, jumps with him, jumps with him against the ceiling (8 damage), and throws him behind himself.
+ *   Without a grip he jumps again. While coils are about he leaves out the second of these.
+ * phase: what he does, timer: its frames, aux: which of the three is next. Speeds: gravity $40, jumps $5E8; his legs are long at first (4 frames'
+ * pictures), then he draws them in, which moves his middle 39 and 10 px up. */
+enum { SM_STAND, SM_JUMP, SM_LAND, SM_UP, SM_SPIN, SM_FIST, SM_FALL, SM_COILS, SM_GRIP, SM_THROW };
+enum { SM_FLOOR = 208 - 32, M_TURN = 5, M_TRIES = 6 };
+static int frame_at(const uint8_t (*k)[2], int n, int t) { int i = 0; while (i < n - 1 && t >= k[i][1]) t -= k[i++][1]; return k[i][0]; }
+#define FRAME(...) do { static const uint8_t k[][2] = {__VA_ARGS__}; f = frame_at(k, sizeof k / sizeof k[0], t); } while (0)
+/* t frames after he left the floor: which picture, and what it moves him */
+static int rises(Obj *o, int t, int legs, int body, int air)
+{
+    if (t == legs) o->y -= 39 << 8;
+    if (t == body) o->y -= 10 << 8;
+    o->x += o->vx; o->y += o->vy; o->vy += 0x40;
+    return t < legs ? air - 2 : t < body ? air - 1 : air;
+}
+static int lands(Obj *o) { if (o->vy <= 0 || o->y < SM_FLOOR << 8) return 0; o->y = SM_FLOOR << 8; o->vx = o->vy = 0; SOUND(0x35); return 1; }
+/* the player in his hands; not in a wall */
+static void held_at(const Obj *o, int y, int right)
+{
+    const int page = px(o->x) & ~255, x = px(o->x) + (o->right ? 24 : -24);
+    mm6_player7_hold(x < page + 26 ? page + 26 : x > page + 230 ? page + 230 : x, y, right);
+}
+static void s_let_go(void) { en_stage_ram()[M_HELD] = 0; }
+static void ai_spring(Obj *o)
+{
+    uint8_t *m = en_stage_ram();
+    if (en_boss_hits(o) == 2) { s_let_go(); return; }
+    const int t = o->timer, page = px(o->x) & ~255;
+    int f = 0, next = -1;
+    o->cls = (uint8_t)(0x10 | o->kd->contact);
+    switch (o->phase) {
+    case SM_STAND:
+        if (!t) en_face_player(o);
+        FRAME({0, 9}, {1, 8}, {2, 10}, {1, 9});
+        if (t < 31) break;
+        if (m[M_TURN] == 1 && en_count(o->stage, T_COIL)) m[M_TURN] = 2;
+        next = m[M_TURN] == 1 ? SM_COILS : SM_JUMP;
+        m[M_TRIES] = 0;
+        break;
+    case SM_JUMP:
+        if (!t) en_face_player(o);
+        f = t < 3 ? 1 : 6;
+        if (t == 18) {
+            const int d = m[M_TURN] ? dist_x(o) : 128 - (px(o->x) & 255), a = d < 0 ? -d : d;
+            o->vx = m[M_TURN] ? (a < 8 ? 0 : (d < 0 ? 7 - a : a - 7) * 4) : d * 4;
+            o->vy = -0x5E8;
+            SOUND(0x25);
+        }
+        if (t > 18) f = rises(o, t - 19, 8, 12, 9);
+        if (m[M_TURN]) o->cls = 0x10;                    /* (he grabs, he does not bump) */
+        if (m[M_TURN] && t > 6) {
+            const int dx = dist_x(o), dy = dist_y(o);
+            if (dx > -26 && dx < 26 && dy > -30 && dy < 30 && !m[M_HELD] && !R(0xA2) && R(O_TYPE) && en_player_placed() && R(O_HP) && R(0x94) < 8 && R(0x94) != 4) {
+                en_face_player(o);
+                m[M_HELD] = 1; o->y = SM_FLOOR << 8; o->vx = o->vy = 0; next = SM_GRIP;
+                SOUND(0x3B);
+                f = 10;
+                break;
+            }
+        }
+        if (t > 18 && lands(o)) next = m[M_TURN] ? SM_LAND : SM_UP;
+        break;
+    case SM_LAND:
+        FRAME({3, 2}, {4, 3}, {5, 3}, {6, 4}, {5, 5}, {4, 6}, {1, 16});
+        if (t < 38) break;
+        if (m[M_TURN] == 2 && ++m[M_TRIES] < 3) next = SM_JUMP; else { next = SM_STAND; m[M_TURN] = (uint8_t)((m[M_TURN] + 1) % 3); }
+        break;
+    case SM_UP:                                           /* (he lands, and up again) */
+        FRAME({3, 2}, {4, 3}, {5, 3}, {6, 20});
+        if (t == 26) { o->vy = -0x5E8; en_face_player(o); SOUND(0x25); }
+        if (t > 26) f = rises(o, t - 27, 8, 12, 9);
+        if (t > 40 && o->vy >= 0) { next = SM_SPIN; o->aux = 0; }
+        break;
+    case SM_SPIN: FRAME({9, 7}, {14, 2}, {15, 2}, {16, 2}, {17, 2}, {18, 2}, {19, 2}); if (t == 7) SOUND(0x3B); if (t == 18) next = SM_FIST; break;
+    case SM_FIST:
+        f = 19;
+        if (!t) {
+            const int x = px(o->x), y = px(o->y);
+            int dx = dist_x(o), dy = dist_y(o), n = 1;
+            while (81 * n * n < dx * dx + dy * dy) ++n;
+            for (int i = 0; i < 4; ++i) {
+                const int s = en_spawn(o->stage, T_FIST, x, y, dx > 0);
+                if (s < 0) continue;
+                const int part = i ? i : 6;              /* the rings: at one, two, three sixths of the way */
+                W(O_AUX + s, i); en_set_speed(s, dx * 256 / n * part / 6, dy * 256 / n * part / 6);
+            }
+            SOUND(0x25);
+        }
+        if (t == 59) { next = o->aux++ ? SM_FALL : SM_SPIN; en_face_player(o); }
+        break;
+    case SM_FALL:
+        f = 9;
+        if (!t) o->vy = 0;
+        o->y += o->vy; o->vy += 0x40;
+        if (lands(o)) next = SM_LAND;
+        break;
+    case SM_COILS:
+        FRAME({1, 13}, {20, 10}, {21, 6}, {22, 6}, {21, 10}, {0, 9}, {1, 8});
+        if (t == 34) {
+            for (int i = 0; i < 3; ++i) { const int s = en_spawn(o->stage, T_COIL, px(o->x), SM_FLOOR + 20, i); if (s >= 0) { W(O_AUX + s, i); en_set_speed(s, i > 1 ? 0 : i ? 0x1E0 : -0x1E0, 0); } }
+            SOUND(0x25);
+        }
+        if (t == 60) { next = SM_STAND; m[M_TURN] = 2; }
+        break;
+    case SM_GRIP: {
+        static const uint8_t at[4] = {17, 256 - 37, 256 - 7, 2};   /* the player's middle under his, by picture */
+        const int up = t >= 62;
+        o->cls = 0x0D << 4;
+        if (t < 16 || (t >= 57 && t < 62)) f = 10;
+        else {
+            const int a = up ? t - 62 : t - 16;
+            if (!a) { o->vy = up ? -0x700 : -0x400; SOUND(0x25); }
+            f = rises(o, a, 7, 11, 13);
+            if (up && t == 79) {                        /* against the ceiling */
+                o->vy = 0x140;
+                const int hp = R(O_HP) & 0x7F;
+                W(O_HP, (R(O_HP) & 0x80) | (hp > 8 ? hp - 8 : 1)); SOUND(0x35);
+                if (hp <= 8) { s_let_go(); o->phase = SM_FALL; o->timer = 1; break; }   /* (he touches the player: that is the end of him) */
+            }
+            if (o->y >= SM_FLOOR << 8 && o->vy > 0) { o->y = SM_FLOOR << 8; o->vy = 0; }
+        }
+        if (t == 110) { next = SM_THROW; o->y = SM_FLOOR << 8; o->vy = 0; }
+        held_at(o, px(o->y) + (int8_t)at[f - 10], !o->right);
+        break; }
+    case SM_THROW:
+        o->cls = 0x0D << 4;
+        FRAME({10, 2}, {12, 4}, {23, 49}, {24, 3}, {25, 60});
+        if (t < 58) { held_at(o, px(o->y) + (int8_t)(f == 10 ? 17 : f == 12 ? -7 : 2), !o->right); break; }
+        if (t == 58) { mm6_player7_fling(o->right ? -0x380 : 0x380, -0x4E8); s_let_go(); SOUND(0x3B); break; }
+        if (t == 106) { next = SM_STAND; m[M_TURN] = 0; }
+        break;
+    }
+    if (m[M_HELD] && ((R(O_HP) & 0x80) || !R(O_HP) || R(0x94) >= 8)) { s_let_go(); if (next < 0 && o->phase == SM_GRIP) { next = SM_FALL; } }
+    if (px(o->x) < page + 40) o->x = (page + 40) * 256;
+    if (px(o->x) > page + 216) o->x = (page + 216) * 256;
+    en_hold(o, f);
+    if (next < 0) { if (o->timer == t) o->timer = t + 1; } else { o->phase = (uint8_t)next; o->timer = 0; }
+}
+#undef FRAME
+/* the fist (aux 0) and three rings of its spring: 21 frames there, 17 still, 21 back */
+static void ai_fist(Obj *o)
+{
+    if (o->timer == 59 || en_slot_kind(FIRST_SLOT) != T_SPRING) { o->fate = 2; return; }
+    const int t = o->timer++;
+    o->cls = (uint8_t)(0xD0 | o->kd->contact);
+    if (o->aux) o->hitbox = (uint8_t)en_hitbox(8, 8);
+    if (t < 21) { o->x += o->vx; o->y += o->vy; } else if (t >= 38) { o->x -= o->vx; o->y -= o->vy; }
+    en_hold(o, o->aux ? 1 : 0);
+}
+/* aux 0, 1: a coil; 2: the flash where they come out */
+static void ai_coil(Obj *o)
+{
+    const int t = o->timer;
+    if (en_slot_kind(FIRST_SLOT) != T_SPRING) { o->fate = 2; return; }
+    if (o->aux == 2) { o->cls = 0; en_hold(o, t < 2 ? 3 : t < 8 ? 4 : 5); if (++o->timer == 11) o->fate = 2; return; }
+    if (en_take_hits(o) == 2) return;
+    if (en_stage_ram()[M_HELD]) o->cls = 0;
+    const int x = px(o->x) & 255;
+    if (x > 234) o->vx = -0x1E0; else if (x < 22) o->vx = 0x1E0;
+    o->x += o->vx; o->y += o->vy; o->vy += 0x40;
+    ++o->timer;
+    if (o->y >= (SM_FLOOR + 20) << 8 && o->vy > 0) { o->y = (SM_FLOOR + 20) << 8; o->vy = -0x5E8; o->timer = 0; }
+    en_hold(o, o->timer < 3 ? 0 : o->timer < 6 || o->timer > 44 ? 1 : 2);
+}

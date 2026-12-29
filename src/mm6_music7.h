@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 /* its song numbers (the table at file offset $50033) */
-enum { M7_STAGESELECT = 4, M7_FREEZEMAN = 5, M7_CLOUDMAN = 6, M7_SLASHMAN = 9, M7_BOSS = 14, M7_GAMESTART = 21, M7_GETWEAPON = 26, M7_STAGECLEAR = 28 };
+enum { M7_STAGESELECT = 4, M7_FREEZEMAN = 5, M7_CLOUDMAN = 6, M7_SLASHMAN = 9, M7_SPRINGMAN = 10, M7_BOSS = 14, M7_GAMESTART = 21, M7_GETWEAPON = 26, M7_STAGECLEAR = 28 };
 int mm6_music7_ready(void);
 /* mm6_music.c only */
 void mm6_music7_start(int song);

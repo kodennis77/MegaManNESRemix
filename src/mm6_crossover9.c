@@ -251,11 +251,11 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
             {14, 4}, {15, 4}, {15, 3}, {16, 3}, {17, 3}, {18, 3}, {18, 2}, {19, 2}, {20, 2}, {21, 2}, {22, 2}, {23, 2}, {24, 2}, {25, 2}, {26, 2}},
            1ull << 16 | 1ull << 19 | 1ull << 20 | 1ull << 25},
     /* [MM7] Spring Man: right, down the shaft at x 5, right, down at x 7, right, up at x 11, over the wall and down into the big spring room, up its
-     * right side (x 14; MM7 scrolls freely there, here he goes up room by room, on springs), right to the boss doors (rows 7-10). Left out: the big
+     * right side (x 14, behind a gate; MM7 scrolls freely there, here he goes up room by room, on springs), right to the boss doors (rows 7-10). Left out: the big
      * room's upper left, (12, 3)-(13, 5) and (11, 3), with the letter plates. */
     [MM7 + 3] = {0, 28, 25, 7, {16, 26}, {5, 8, 11, 14, 16, 18, 20, 22, 24, 26}, {12, 7, 11},
            {{1, 1}, {1, 2}, {2, 2}, {3, 2}, {4, 2}, {5, 2}, {5, 3}, {5, 4}, {5, 5}, {6, 5}, {7, 5}, {7, 6}, {8, 6}, {9, 6}, {10, 6}, {11, 6}, {11, 5}, {12, 5},
-            {12, 6}, {13, 6}, {14, 6}, {14, 5}, {14, 4}, {14, 3}, {14, 2}, {15, 2}, {16, 2}, {17, 2}}, 0},
+            {12, 6}, {13, 6}, {14, 6}, {14, 5}, {14, 4}, {14, 3}, {14, 2}, {15, 2}, {16, 2}, {17, 2}}, 1ull << 19},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),

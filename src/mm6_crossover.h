@@ -236,7 +236,7 @@ int mm6_crossover_set_mm9_mode(int mode);        /* 0 = not there; between stage
 #define MM6X_END10_ENEMIES 1770u
 #define MM6X_END10_END   1854u
 /* [MM7] Mega Man 7's stages (game 7), 189 up: Cloud Man, Freeze Man. Banks after all the others', whether those are there or not: 24 a stage for the TSA / map
- * pairs of its up to twelve parts, then lists (1 KB per stage), stage BG CHR (4 KB each), two a stage for the objects' sprites. mm6_crossover9.c makes
+ * pairs of its up to twelve parts, then lists (1 KB per stage), stage BG CHR (4 KB each), four a stage for the objects' sprites. mm6_crossover9.c makes
  * the pages (its stages 113 up: mm6x_t9_stage), mm6_crossover7.c reads the ROM. */
 #define MM6X_MM7_FIRST   189
 #define MM6X_MM7_STAGES  4
@@ -245,7 +245,7 @@ int mm6_crossover_set_mm9_mode(int mode);        /* 0 = not there; between stage
 #define MM6X_MM7_LISTS   (MM6X_MM7_TSA + MM6X_MM7_PAIRS * MM6X_MM7_STAGES)
 #define MM6X_MM7_CHR     (MM6X_MM7_LISTS + (MM6X_MM7_STAGES + 7u) / 8u)
 #define MM6X_MM7_ENEMIES (MM6X_MM7_CHR + (MM6X_MM7_STAGES + 1u) / 2u)
-#define MM6X_MM7_END     (MM6X_MM7_ENEMIES + 2u * MM6X_MM7_STAGES)
+#define MM6X_MM7_END     (MM6X_MM7_ENEMIES + 4u * MM6X_MM7_STAGES)
 static inline unsigned mm6x_mm10_tsa(int i) { return i >= 16 ? MM6X_END10_TSA + 4u * (unsigned)(i - 16) : i < 13 ? MM6X_MM10_TSA + 8u * (unsigned)i : MM6X_SPEC10_TSA + 8u * (unsigned)(i - 13); }
 static inline unsigned mm6x_mm10_part5(int i) { return i < 13 ? MM6X_MM10_PART5 + 2u * (unsigned)i : MM6X_SPEC10_PART5 + 2u * (unsigned)(i - 13); }
 static inline unsigned mm6x_mm10_list(int i) { return i >= 16 ? MM6X_END10_LISTS * 0x2000u + 0x400u * (unsigned)(i - 16) : i < 13 ? MM6X_MM10_LISTS * 0x2000u + 0x400u * (unsigned)i : MM6X_SPEC10_LISTS * 0x2000u + 0x400u * (unsigned)(i - 13); }   /* offsets, not banks */

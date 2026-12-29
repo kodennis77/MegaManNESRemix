@@ -15,6 +15,7 @@
 #include "mod_function_hooks.h"
 #include "mod_savestate.h"
 #include "mm6_keep.h"
+#include "mm6_coop.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -33,13 +34,26 @@ static int on_jump(uint16_t addr)
     return 0;
 }
 enum { SP_STILL = 3, SP_LOW = 0x5E8, SP_HIGH = 0x7A8, SP_DOWN = 0x60C, SP_SIDE = 0x500, SP_LESS = 0x1E };   /* (the fractions: not $C at the end, or letting go of the button would stop him) */
-static struct { int16_t push; uint8_t still, pad; } s_spring;
+static struct { int16_t push; uint8_t still, far, held, pad; } s_spring;    /* (far: thrown by Spring Man, it does not get less) */
 static void set_vy(int v) { W(0x5C8, v >> 8); W(0x5B1, v); W(0x94, 7); W(0xAD, 0); }
 void mm6_player7_throw(void) { set_vy(R(0x40) & 0x80 ? -SP_HIGH : -SP_LOW); s_thrown = R(0x5B1); }
+static void no_pad(void) { W(0x40, 0); W(0x41, 0); W(0x42, 0); W(0x43, 0); W(0x99, 0); W(0x9A, 0); W(0x9E, 0); }
+void mm6_player7_hold(int x, int y, int right)
+{
+    mm6_coop_mute();
+    no_pad();
+    W(0x46F, x >> 8); W(0x486, x); W(0x4B4, 0); W(0x4CB, y);
+    set_vy(0);
+    W(0x3B7, right ? R(0x3B7) | 0x40 : R(0x3B7) & ~0x40);
+    s_spring.push = 0; s_spring.far = 0; s_spring.held = 2;
+}
+void mm6_player7_fling(int vx, int vy) { set_vy(vy); s_thrown = R(0x5B1); s_spring.push = (int16_t)vx; s_spring.far = 1; s_spring.held = 0; }
 /* once a frame in Spring Man's stage */
 void mm6_player7_springs(void)
 {
     s_thrown = 0;
+    if (s_spring.held) { --s_spring.held; return; }
+    if (R(0x94) != 7 && s_spring.far) { s_spring.far = 0; s_spring.push = 0; }
     const int page = R(0x46F), x = R(0x486), y = R(0x4CB), st = R(0x94), vy = (int8_t)R(0x5C8);
     if (R(0x4B4) || (st > 3 && st != 7)) { s_spring.still = 0; s_spring.push = 0; return; }   /* he climbs, is hit, ... */
     #define AT(dx, dy) (x + (dx) < 0 || x + (dx) > 255 || y + (dy) < 0 ? 0 : mm6x7_spring(page, (x + (dx)) >> 4, (y + (dy)) >> 4))
@@ -52,7 +66,7 @@ void mm6_player7_springs(void)
         if (vy <= 0 && (AT(-5, -14) == 1 || AT(5, -14) == 1)) { set_vy(SP_DOWN); }
     }
     for (int d = -1; d <= 1; d += 2)
-        if ((AT(d * 9, -6) == 2 || AT(d * 9, 8) == 2) && s_spring.push * d >= 0) { s_spring.push = (int16_t)(-d * SP_SIDE); W(0x5C8, 0); W(0x5B1, 0); W(0x94, 7); W(0xAD, 0); }
+        if ((AT(d * 9, -6) == 2 || AT(d * 9, 8) == 2) && s_spring.push * d >= 0) { s_spring.far = 0; s_spring.push = (int16_t)(-d * SP_SIDE); W(0x5C8, 0); W(0x5B1, 0); W(0x94, 7); W(0xAD, 0); }
     #undef AT
 }
 enum { WALK = 0x180, ICE = 0x0D, ON_ICE = 5 };           /* ($64B, the floor) */
@@ -71,15 +85,16 @@ static int on_move(uint16_t addr)
     } else s_vx = (int16_t)(v > WALK ? WALK : v < -WALK ? -WALK : v);
     if (s_spring.push) {
         v = s_spring.push;
-        s_spring.push = (int16_t)(v < 0 ? v + SP_LESS : v - SP_LESS);
+        if (!s_spring.far) s_spring.push = (int16_t)(v < 0 ? v + SP_LESS : v - SP_LESS);
         if (abs(s_spring.push) < WALK) s_spring.push = 0;
     }
+    if (s_spring.held) v = 0;
     W(0xED, v >> 8); W(0xEB, v);
     if (R(0x5C8) >= 6 && R(0x5C8) < 0x80 && (R(0x5C8) > 6 || R(0x5B1) > 0x0C)) { W(0x5C8, 6); W(0x5B1, 0x0C); }
     return 0;
 }
 /* (in every save state: mm6_keep.h) */
-NES_MOD_CONSTRUCTOR(keep_mm6_player7) { MM6_KEEP("player7.ice", s_vx); MM6_KEEP("player7.spring", s_spring); MM6_KEEP("player7.thrown", s_thrown); }
+NES_MOD_CONSTRUCTOR(keep_mm6_player7) { MM6_KEEP("player7.ice", s_vx); MM6_KEEP("player7.spring", s_spring); MM6_KEEP("player7.thrown", s_thrown);  }
 __attribute__((constructor)) static void player7_register(void)
 {
     static const struct { const char *id; uint16_t addr; NESModFunctionEntryCallback cb; } k[] = {
