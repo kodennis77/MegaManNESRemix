@@ -1716,7 +1716,7 @@ static int build_stage7(int s)
                         if (a == MM7_SPRING || a == MM7_SIDE) s_spring7[p][y] |= (a == MM7_SIDE ? 0x10001u : 1u) << x;
                         a = a == MM7_SPRING || a == MM7_SIDE ? MM7_WALL : a;
                     }
-                    c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_WALL || a == MM7_HALF ? M9_WALL : M9_AIR;
+                    c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_WALL || a == MM7_HALF || a == MM7_SCRAP ? M9_WALL : M9_AIR;
                     if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
                     if (l->stage == 1 && room[ry][x] >= 8 && room[ry][x] <= 10) add_alt_at(s, p, x, y, M7_SW_BRIDGE, 11);   /* (the cave's wall) */
                     if (l->stage == 1 && p == r->pages - 1 && y == 13 && x && x < 15) add_alt_at(s, p, x, y, M7_SW_FLOOR, x & 1 ? 14 : 16);

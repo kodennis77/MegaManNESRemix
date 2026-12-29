@@ -25,8 +25,13 @@
  *    - New B press, 1 unit: a coil to either side of him, 2 px a frame. They fall, jump off the floor again and again, 35 px high, after two
  *      frames' rest, until they leave the screen or meet a wall or an enemy.
  *    - B held, 60 frames: he glows; letting go throws two that glitter and jump 72 px high, for 2 units.
- *    Differences: 2 to an enemy, charged 3. MM7's Mega Man lifts his arms for 7 frames first. */
+ *    Differences: 2 to an enemy, charged 3. MM7's Mega Man lifts his arms for 7 frames first.
+ * 73 Junk Shield, Junk Man's (weapon number 3, sprite set $43):
+ *    - New B press, 3 units: three pieces of scrap, two small ones after each, fly out of him and go round him clockwise, 64 frames a round, 32 px
+ *      from him. The next press sends them off, outwards, 4 px a frame.
+ *    Differences: 28 px from him (he is smaller). A piece does 2 and is gone with what it hits, or with a small shot it stops. */
 #include "mm6_weapons_ai.h"
+#include <math.h>
 
 enum { O_TYPE = 0x03A0, O_CLASS = 0x0583, O_PHASE = 0x060D };
 enum { GATHER, FLY, STRUCK, UP, DOWN, OFF };        /* Shot.phase */
@@ -286,6 +291,81 @@ static void coil_shot(Shot *o)
 }
 static const WpnDef k_coil = {coil_fire, coil_shot, 0, 0, 0, 0};
 const WpnDef *mm6_wpn7_coil(void) { return &k_coil; }
+
+/* ---- Junk Shield: one unseen shot, its middle; timer: the angle, 256 a round; phase 1: sent off */
+#define K_JUNK 73
+enum { WJ_GONE = W_MISC, WJ_RADIUS, WJ_AGE, JUNK_R = 28 };     /* pieces gone (bits) */
+static int junk_fire(int k)
+{
+    if (!(wpn_buttons_new() & 0x40) || wpn_foe() || !wpn_can_shoot()) return 0;
+    int s = wpn_find(k, 0, -1), x, y;
+    if (s > 0) {
+        if (R(O_PHASE + s) || R(WJ_AGE) < 12) return 0;
+        W(O_PHASE + s, 1);
+        SOUND(0x25);
+        return 1;
+    }
+    if (wpn_energy(k) < 0) return 0;
+    wpn_player_pos(&x, &y);
+    if (wpn_spawn(k, 0, x, y, wpn_player_right(), 0xE2, wpn_hitbox(8, 8), 1, 7) < 0) return 0;
+    W(WJ_GONE, 0); W(WJ_RADIUS, 2); W(WJ_AGE, 0);
+    wpn_use(k, 3);
+    return 1;
+}
+static void junk_at(int i, int angle, int cx, int cy, int *x, int *y)
+{
+    const double a = angle * 6.283185307179586 / 256 + i * 2.0943951023931953;
+    *x = cx + (int)lround(cos(a) * R(WJ_RADIUS)); *y = cy + (int)lround(sin(a) * R(WJ_RADIUS));
+}
+static int stops(int x, int y)                       /* (as mm6_wpn10b.c's swallow: small enemy shots; not in a boss's room) */
+{
+    if (R(0x0642)) return 0;
+    for (int t = wpn_target_box(x, y, 7, 7, 0x15, 1); t >= 8; t = wpn_target_box(x, y, 7, 7, t - 1, 1)) {
+        if ((R(O_CLASS + t) >> 4) != 0xD || wpn_hb_w(R(0x059A + t)) > 8 || wpn_hb_h(R(0x059A + t)) > 8) continue;
+        W(O_TYPE + t, 0); W(0x03FC + t, 0xFF); W(0x03E5 + t, 0xFF);
+        return 1;
+    }
+    return 0;
+}
+static void junk_shot(Shot *o)
+{
+    o->nohit = 1; o->hidden = 1; o->shot = 0;
+    if (!wpn_foe() && wpn_sel_k() != K_JUNK) { o->fate = 2; return; }
+    int gone = R(WJ_GONE), r = R(WJ_RADIUS), x, y;
+    if (R(WJ_AGE) < 12) W(WJ_AGE, R(WJ_AGE) + 1);
+    if (o->phase) { r += 4; if (r > 250) { o->fate = 2; return; } }
+    else {
+        wpn_player_pos(&x, &y);
+        o->x = x * 256; o->y = y * 256;
+        o->timer = (o->timer + 4) & 0xFF;
+        r = r + 4 > JUNK_R ? JUNK_R : r + 4;
+    }
+    W(WJ_RADIUS, r);
+    for (int i = 0; i < 3; ++i) {
+        if (gone >> i & 1) continue;
+        junk_at(i, o->timer, wpx(o->x), wpx(o->y), &x, &y);
+        if (o->phase && (!wpn_on_screen_x(x, 8) || y < -8 || y >= 248)) { gone |= 1 << i; continue; }
+        const int t = wpn_target_box(x, y, 7, 7, 0x15, 0);
+        if (t >= 0) (void)strike(t, 0xE2); else if (!stops(x, y)) continue;
+        gone |= 1 << i;
+    }
+    W(WJ_GONE, gone);
+    if (gone == 7) o->fate = 2;
+}
+static void junk_draw(void)
+{
+    const int s = wpn_find(K_JUNK, 0, -1);
+    if (s < 0) return;
+    for (int j = 0; j < 3; ++j)                          /* the small ones 24 and 40 of 256 behind */
+        for (int i = 0; i < 3; ++i) {
+            int x, y;
+            if (R(WJ_GONE) >> i & 1) continue;
+            junk_at(i, R(0x0624 + s) - (j ? 8 + 16 * j : 0), R(0x046F + s) << 8 | R(0x0486 + s), R(0x04CB + s), &x, &y);
+            wpn_draw_frame(K_JUNK, 0, j, x, y, 0);
+        }
+}
+static const WpnDef k_junk_shield = {junk_fire, junk_shot, 0, 0, junk_draw, 0};
+const WpnDef *mm6_wpn7_junk(void) { return &k_junk_shield; }
 
 static const WpnDef k_bolt = {bolt_fire, bolt_shot, 0, 0, 0, bolt_set};
 const WpnDef *mm6_wpn7_bolt(void) { return &k_bolt; }

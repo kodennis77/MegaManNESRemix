@@ -13,12 +13,13 @@
 enum { RATE = 48000, FRAME_CYCLES = 29781, TRACKS = 8, NONE = 0xFF, TABLE = 0x50033, BANK = 0x50000, FADE = 90 };
 
 /* Each channel plays the first of its tracks that sounds a note; pulse 2 not the one pulse 1 has. */
-typedef struct { uint8_t song; int8_t p1[3], p2[4], tri, noise[2]; } Song;
+typedef struct { uint8_t song; int8_t p1[4], p2[4], tri, noise[2]; } Song;
 static const Song k_song[] = {
     {M7_CLOUDMAN,    {0, 3, -1},  {4, 3, 7, -1}, 1, {2, 5}},
     {M7_FREEZEMAN,   {0, 4, -1},  {3, 5, 4, -1}, 1, {2, 3}},
     {M7_SLASHMAN,    {3, 4, -1},  {0, 4, -1},    2, {1, 5}},
     {M7_SPRINGMAN,   {0, 3, -1},  {3, 5, 4, -1}, 1, {2, 6}},
+    {M7_JUNKMAN,     {3, 5, 1, -1}, {4, 5, 1, -1}, 0, {2, 6}},
     {M7_BOSS,        {3, 2, -1},  {2, -1},       1, {0, 6}},
     {M7_STAGECLEAR,  {1, -1},     {2, 3, -1},    0, {4, 5}},
     {M7_GETWEAPON,   {5, -1},     {4, -1},       0, {1, 2}},

@@ -571,9 +571,14 @@ def main():
         ("W.COIL", (0x0F, 0x2A, 0x14), 75, [[(t + r, 1, 1, w, -8, y + 8 * r) for r in range(n)] + [(t + r, 1, 1, H | w, 0, y + 8 * r) for r in range(n)]
                 for w in (0, 1) for t, n, y in ((0, 2, -8), (2, 3, -12), (5, 4, -16))], [list(range(9))],
             [(t + 5, 1, 1, h, x, 8 * t - 16) for t in range(4) for h, x in ((0, -8), (H, 0))]),
+        # 73 Junk Shield, sprite set $43: 0 a big piece (6), 1, 2 small ones (3, 5)
+        ("J.SHLD", (0x0F, 0x31, 0x00), 84, [[(0, 2, 2, 0, -8, -8)], [(4, 1, 1, 0, -4, -4)], [(5, 1, 1, 0, -4, -4)]],
+            [list(range(6))], [(0, 2, 2, 0, -8, -8)]),
     ]
     for n10, (name, pal, base, frs, tsets, icon) in enumerate(tens):
         first_kind, first_frame, first_set = len(kinds), len(frames), len(sets)
+        if n10 == 11:
+            kinds7_first = len(kinds)   # MM7's: the fifth sprite bank pair
         for fr in frs:
             sp = [q for b in fr for q in block(b)]
             s10 = next(s for s in tsets if all(t in s for _, _, t, _ in sp))
@@ -616,7 +621,8 @@ def main():
         "#define WPN_KINDS %d" % len(kinds),
         "#define WPN_KINDS4_FIRST %d    /* MM4 kinds: the second sprite bank pair */" % kinds4_first,
         "#define WPN_KINDS5_FIRST %d    /* MM5 kinds: the third sprite bank pair */" % kinds5_first,
-        "#define WPN_KINDS1_FIRST %d    /* MM1, MM9, MM10 and MM7 kinds: the fourth sprite bank pair */" % kinds1_first,
+        "#define WPN_KINDS1_FIRST %d    /* MM1, MM9 and MM10 kinds: the fourth sprite bank pair */" % kinds1_first,
+        "#define WPN_KINDS7_FIRST %d    /* MM7 kinds: the fifth sprite bank pair */" % kinds7_first,
         "/* MM5 / MM1 tile sets: first entry in k_wpn_tset (ROM offsets of tiles $71..), count;",
         " * raw: MM1 tiles drawn with a room palette (2-3, MM1's colour order) are poked as they",
         " * are, the others (palettes 0-1, Mega Man's) with MM1's pixel values 1/2/3 -> 2/3/1 */",
@@ -634,7 +640,7 @@ def main():
         " * Laser Trident, Plug Ball (tile offsets: mm6_en9x_weapon_chr);",
         " * MM10 weapons 58-65: Triple Blade, Water Shield, Chill Spike, Commando Bomb, Thunder Wool, Rebound Striker, Wheel Cutter,",
         " * Solar Blaze (as MM9's: mm6_en9x_weapon_chr from tile 117); 66-68, its DLC's: Mirror Buster, Screw Crusher, Ballade Cracker;",
-        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil (mm6_en7x_weapon_chr) */",
+        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil, 73 Junk Shield (mm6_en7x_weapon_chr) */",
         "#define WPN_COUNT %d" % len(infos),
         "/* Rush Marine's ridden sets: ROM offsets of MM6 sprite tiles WPN_RIDE_FIRST.. */",
         "#define WPN_RIDE_FIRST 0x%02X" % RIDE_FIRST,

@@ -63,6 +63,7 @@
 #define MM6X_MM1_ENEMIES 532u
 #define MM6X_MM1_INTRO   544u
 #define MM6X_WEAPONS1    556u  /* MM1 weapons: sprite bank pair 556/557, aliases $E4/$E5 */
+#define MM6X_WEAPONS7    638u  /* [MM7] its weapons: sprite bank pair 638/639, aliases $E8/$E9 */
 #define MM6X_MM1_STAGES  6     /* crossover stages 32-37: cut ice bomb fire elec guts */
 /* Mega Man 2's Wily Castle (crossover stages 38-43 = Wily 1-6 = MM2 stages $08-$0D; their
  * data shares MM2 bank (stage & 7) with Heat..Flash and is read from the MM2 PRG at 64-95):
@@ -82,7 +83,7 @@
  * screen 24 only), 49-54 Wily 1-6 (MM3 stages $0C-$11; Wily 3 / 5 read their tables from their own bank and
  * their geometry from bank $0D). Read from the MM3 PRG at 160-191 like the Robot Master stages:
  *   586-607 stage TSA/map (stage k: TSA 586+2(k-44), map +1), 608-629 enemy sprite banks (pair 608+2(k-44)),
- *   630-631 lists (1 KB per stage, as MM4's), 632-637 stage BG CHR (4 KB each); 638-639 free.
+ *   630-631 lists (1 KB per stage, as MM4's), 632-637 stage BG CHR (4 KB each); 638-639 MM7's weapons.
  * Aliases: two game-switched sets ($B0+2j TSA/map, $C0+2j enemies): set 7 = the Docs and Break Man (j 0-4),
  * set 8 = Wily 1-6 (j 0-5). */
 #define MM6X_DOC3_FIRST  44
