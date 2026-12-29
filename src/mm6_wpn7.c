@@ -20,7 +20,12 @@
  *    - From frame 3 on a wave of claws 47 px long before him, for 10 frames, 2.2 px further out each frame. Everything in it is hit once; it goes
  *      on through enemies and walls.
  *    Differences: 2 to an enemy (MM7: 1, the buster's). It is three quarters of its size, as MM6's Mega Man is of MM7's, and goes along with
- *    him. He takes his shooting pose; MM7's has one of his own. */
+ *    him. He takes his shooting pose; MM7's has one of his own.
+ * 72 Wild Coil, Spring Man's (weapon number 8, sprite set $5D):
+ *    - New B press, 1 unit: a coil to either side of him, 2 px a frame. They fall, jump off the floor again and again, 35 px high, after two
+ *      frames' rest, until they leave the screen or meet a wall or an enemy.
+ *    - B held, 60 frames: he glows; letting go throws two that glitter and jump 72 px high, for 2 units.
+ *    Differences: 2 to an enemy, charged 3. MM7's Mega Man lifts his arms for 7 frames first. */
 #include "mm6_weapons_ai.h"
 
 enum { O_TYPE = 0x03A0, O_CLASS = 0x0583, O_PHASE = 0x060D };
@@ -209,6 +214,78 @@ static void claw_shot(Shot *o)
 static int claw_set(void) { const int s = wpn_find(K_CLAW, -1, -1); return s > 0 && R(0x0624 + s) >= 7 && R(0x0624 + s) <= 10; }
 static const WpnDef k_claw = {claw_fire, claw_shot, 0, 0, 0, claw_set};
 const WpnDef *mm6_wpn7_claw(void) { return &k_claw; }
+
+/* ---- Wild Coil. W_CHARGE: frames B is held, from the throw on (0: not) */
+#define K_COIL 72
+static const uint8_t k_coil_colour[2] = {0x2A, 0x14};   /* (gen_weapon_data.py's) */
+enum { COIL_FULL = 60, COIL_FOOT = 12 };
+static int coils(int k, int charged)
+{
+    int x, y, n = 0;
+    wpn_player_pos(&x, &y);
+    for (int d = -1; d <= 1; d += 2) {
+        const int s = wpn_spawn(k, 0, x + 19 * d, y - 2, d > 0, charged ? 0xE3 : 0xE2, wpn_hitbox(14, 20), 1, 7);
+        if (s < 0) continue;
+        wpn_set_speed(s, 0x200 * d, 0);
+        W(O_PHASE + s, charged);
+        ++n;
+    }
+    if (n) wpn_use(k, charged ? 2 : 1);
+    return n;
+}
+static void glow(int on)
+{
+    const uint8_t l = on ? 0x30 : k_coil_colour[0], d = on ? 0x2A : k_coil_colour[1];
+    if (wpn_foe() || (R(0x0372) == l && R(0x0373) == d)) return;
+    W(0x0372, l); W(0x0373, d); W(0x46, 1);
+}
+static int coil_fire(int k)
+{
+    const int c = R(W_CHARGE);
+    if (wpn_buttons_new() & 0x40) {
+        if (wpn_energy(k) < 0) return 0;
+        W(W_CHARGE, 1);
+        return wpn_can_shoot() && wpn_count(k, -1) < 2 && coils(k, 0);
+    }
+    if (!c) return 0;
+    if (wpn_buttons_held() & 0x40) {
+        if (c < COIL_FULL + 8) W(W_CHARGE, c + 1); else W(W_CHARGE, COIL_FULL + 1);
+        if (c == 24 || c == COIL_FULL) WSOUND(2, c == 24 ? 0x35 : 0x37, 0);
+        glow(c >= COIL_FULL ? c & 2 : c >= 24 && !(c & 6));
+        return 0;
+    }
+    if (c >= COIL_FULL && !wpn_can_shoot()) return 0;    /* (kept until he can) */
+    W(W_CHARGE, 0); glow(0);
+    return c >= COIL_FULL && wpn_energy(k) >= 2 && coils(k, 1);
+}
+static void coil_shot(Shot *o)
+{
+    const int charged = o->phase, d = o->right ? 1 : -1;
+    int t;
+    o->nohit = 1;
+    if (o->aux) { if (--o->aux == 0) o->vy = charged ? -0x5F0 : -0x420; }
+    else {
+        o->vy += 0x40;
+        if (o->vy > 0x700) o->vy = 0x700;
+        o->x += o->vx; o->y += o->vy;
+    }
+    const int x = wpx(o->x), y = wpx(o->y);
+    if (o->timer < 255) ++o->timer;
+    o->anim = (o->timer < 14 ? 0 : o->timer < 19 ? 1 : 2) + (charged && o->timer & 2 ? 3 : 0);
+    if (!wpn_on_screen_x(x, 8) || y >= 240) { o->fate = 2; return; }
+    if ((t = wpn_target_box(x, y, 8, 11, 0x15, 0)) >= 0) { (void)strike(t, o->shot); o->fate = 2; return; }
+    if (y < 8) return;
+    if (wpn_solid(x + 7 * d, y - 4) || wpn_solid(x + 7 * d, y + 4)) { SOUND(0x25); o->fate = 2; return; }
+    if (o->vy < 0 && wpn_solid(x, y - 10)) o->vy = 0;
+    if (!o->aux && o->vy > 0 && wpn_solid(x, y + COIL_FOOT)) {
+        int up = 0;
+        while (up < 12 && wpn_solid(x, y + COIL_FOOT - 1 - up)) ++up;
+        o->y = (y - up) * 256; o->vy = 0; o->aux = 2;
+        if (o->timer < 14) o->timer = 14;
+    }
+}
+static const WpnDef k_coil = {coil_fire, coil_shot, 0, 0, 0, 0};
+const WpnDef *mm6_wpn7_coil(void) { return &k_coil; }
 
 static const WpnDef k_bolt = {bolt_fire, bolt_shot, 0, 0, 0, bolt_set};
 const WpnDef *mm6_wpn7_bolt(void) { return &k_bolt; }

@@ -102,7 +102,7 @@ static const uint8_t *s_mm2, *s_mm3, *s_mm4, *s_mm5, *s_mm1;
  * weapon 32 + s5_cur, 0 none), the others' energies, Beat letter plates picked
  * up (bit j = letter j), $0699 kept while a scene reloads gfx (was RAM $06C6,
  * now W5_LIVE), and MM1's Magnet Beam picked up (s1_magnet) */
-#define SHARED_N MM6_WEAPONS_SHARED /* 44 */                             /* (33-76: MM7's eight, 72 on not made yet) */
+#define SHARED_N MM6_WEAPONS_SHARED /* 44 */                             /* (33-76: MM7's eight, 73 on not made yet) */
 static uint8_t s5_cur, s5_en[SHARED_N], s5_letters, s_stash, s1_magnet, s9_won, s10_won, s7_won;   /* s9_won: [MM9] bosses whose weapon is won, bit = stage slot (mm6_weapons_mm9); s10_won: [MM10]'s (mm6_weapons_mm10); s7_won: [MM7]'s */
 /* MM1 Ice Slasher (savestate): frames each enemy slot 8-$15 stays frozen, and
  * the object type it was frozen as (a new object in the slot is not frozen) */
@@ -183,12 +183,12 @@ static const WpnDef *def_of(int k)
         mm6_wpn1_bomb, mm6_wpn1_fire, mm6_wpn1_thunder, mm6_wpn1_magnet, mm6_wpn9_concrete,
         mm6_wpn9_magma, mm6_wpn9_hornet, mm6_wpn9_hole, mm6_wpn9_tornado, mm6_wpn9_jewel, mm6_wpn9_trident, mm6_wpn9_plug,
         mm6_wpn10_blade, mm6_wpn10_shield, mm6_wpn10_spike, mm6_wpn10_bomb, mm6_wpn10_wool, mm6_wpn10_striker, mm6_wpn10_wheel,
-        mm6_wpn10_blaze, mm6_wpn10_mirror, mm6_wpn10_screw, mm6_wpn10_cracker, mm6_wpn7_bolt, mm6_wpn7_cracker, mm6_wpn7_claw};
+        mm6_wpn10_blaze, mm6_wpn10_mirror, mm6_wpn10_screw, mm6_wpn10_cracker, mm6_wpn7_bolt, mm6_wpn7_cracker, mm6_wpn7_claw, mm6_wpn7_coil};
     static const WpnDef k_treble = {mm6_bass_treble_fire, NULL, 0, NULL, NULL, NULL};   /* [BASS] in place of Rush Coil */
     if (k == MM6_BASS_TREBLE && src_of(k) && mm6_bass_treble()) return &k_treble;
     return k >= 1 && k <= WPN_COUNT && src_of(k) ? f[k - 1]() : NULL;
 }
-/* crossover weapon selected: 1-71, else 0 */
+/* crossover weapon selected: 1-72, else 0 */
 static int sel(void) { return s_on ? k_of(R(0x0699)) : 0; }
 static int s_tbl_k;
 static void boss_tables(int on);
@@ -1110,7 +1110,7 @@ void wpn_draw_frame(int k, int kind, int anim, int x, int y, int right)
         wpn_oam(sx + dx, y + sp->y, sp->tile, sp->attr ^ (right ? 0x40 : 0));
     }
 }
-/* QA: MM6_WPN_EQUIP=k (1-71) keeps weapon k equipped while the player is in play (routes
+/* QA: MM6_WPN_EQUIP=k (1-72) keeps weapon k equipped while the player is in play (routes
  * cannot press L / R; owned weapons only: pair it with MM6_WPN_BEATEN); co-op: MM6_WPN_EQUIP2 is player 2's */
 static void qa_equip(void)
 {
@@ -1299,7 +1299,7 @@ static void put(int row, int col, const uint8_t *t, int n) { cyc_mod_ciram_uploa
  * 0-4, column 1 = cells 5-9). Strip order (k_col_order): the Mega Buster alone (no game's: user, 2026-12-21),
  * MM1, MM2, MM3, MM4, MM5, MM6, MM7, MM9, MM10, then Rush + the items (Rush Coil / Jet / Marine, MM4's Wire / Balloon |
  * MM2's Items 1-3, MM5's Super Arrow and Beat). MM6's two columns keep its weapons in MM6's own cells, the
- * buster's (cell 0) empty, so its BEAT letter plates still sit over cell 9. Entries: 1-71 a crossover weapon,
+ * buster's (cell 0) empty, so its BEAT letter plates still sit over cell 9. Entries: 1-72 a crossover weapon,
  * NAT(n) MM6's own menu position n, 0 none. A column with nothing owned is left out (MM6's two go together,
  * kept while either has a weapon or a plate is out; the buster's partner, empty, only when the buster would be
  * alone). Left on the left column / Right on the right one scrolls one column
@@ -1337,7 +1337,7 @@ static const uint8_t k_strip[NCOLS][5] = {
     {58, 59, 60, 61, 62}, {63, 64, 65, 0, 0},                                        /* MM10 */
     {NAT(0), 0, 0, 0, 0}, {0, 0, 0, 0, 0},                                        /* the Mega Buster, its empty partner */
     {66, 67, 68, 0, 0}, {0, 0, 0, 0, 0},                                            /* MM10's DLC, its empty partner */
-    {69, 70, 71, 0, 0}, {0, 0, 0, 0, 0},                                            /* MM7, its empty partner (last: savestates hold column numbers) */
+    {69, 70, 71, 72, 0}, {0, 0, 0, 0, 0},                                           /* MM7, its empty partner (last: savestates hold column numbers) */
 };
 static const char *const k_col_name[NCOLS / 2] = {"MM1", "MM2", "MM3", "MM4", "MM5", "MM6", "RUSH", "MM9", "MM10", "", "MM10 DLC", "MM7"};
 /* the strip's order (column numbers stay as above, for savestates): the games in order, Rush + items last */
@@ -1420,7 +1420,7 @@ static int kind_of_entry(int e)
         K_SHOT, K_SPREAD, K_HOMING, K_BOMB, K_SCREEN, K_SHIELD, K_SHOT, K_GROUND,                   /* MM9: 50-57 */
         K_SPREAD, K_SHIELD, K_BOMB, K_BOMB, K_GROUND, K_BOUNCE, K_GROUND, K_SPREAD,                 /* MM10: 58-65 */
         K_SHIELD, K_SHOT, K_BOMB,                                                                   /* its DLC: 66-68 */
-        K_SPREAD, K_SPREAD, K_CLOSE};                                                               /* MM7: 69-71 */
+        K_SPREAD, K_SPREAD, K_CLOSE, K_BOUNCE};                                                     /* MM7: 69-72 */
     return IS_NAT(e) ? nat[e - NAT(0)] : k[e];
 }
 static void text(int row, int col, const char *s, int n)

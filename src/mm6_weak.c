@@ -115,8 +115,8 @@ static int pick10(const Weak *b)
     default: return 0;
     }
 }
-/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick, Freeze Cracker where Ice Slasher is, Slash Claw where Rolling Cutter is; the row's pick for game g (1-7, 9, 10) */
-static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : b->pick[0] == 45 ? 70 : b->pick[0] == 43 ? 71 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
+/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick, Freeze Cracker where Ice Slasher is, Slash Claw where Rolling Cutter is, Wild Coil where Super Arm is; the row's pick for game g (1-7, 9, 10) */
+static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : b->pick[0] == 45 ? 70 : b->pick[0] == 43 ? 71 : b->pick[0] == 44 ? 72 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
 static int own_game(int boss) { return boss < 32 ? 2 + boss / 8 : boss < MM6_WEAK_MM6 ? 1 : 6; }
 
 int mm6_weak_pick(int boss, int g)
