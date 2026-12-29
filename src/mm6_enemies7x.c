@@ -136,7 +136,7 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {1, 20, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x37}}},   /* the second bear */
     {1, 22, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the sleds */
     {1, 28, {{0x0F, 0x21, 0x30}, {0x0F, 0x13, 0x30}}},   /* Freeze Man */
-    {2, 0, {{0x0F, 0x2B, 0x30}, {0x0F, 0x16, 0x27}}},    /* the stegosaurus */
+    {2, 0, {{0x0F, 0x2B, 0x30}, {0x0F, 0x17, 0x27}}},    /* the stegosaurus */
     {2, 2, {{0x0F, 0x11, 0x30}, {0x0F, 0x17, 0x27}}},    /* the logs */
     {2, 5, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},    /* the jets */
     {2, 6, {{0x0F, 0x2B, 0x30}, {0x0F, 0x16, 0x27}}},
@@ -1331,8 +1331,10 @@ static void ai_log(Obj *o)
     const int32_t x0 = o->x, y0 = o->y;
     if (!o->phase) { o->phase = 1; for (unsigned i = 0; i < sizeof k_log / sizeof k_log[0]; ++i) if (px(o->x) == k_log[i].page * 256 + k_log[i].x) o->aux = k_log[i].at; }
     const int ride = en_rider(o), t = (clock7() + o->aux) % 130;
-    if (t < 42) { o->cls = 0; o->y = 136 << 8; en_hold(o, t / 3 % 3); return; }
+    if (t < 42) { o->cls = 0; o->hidden = 0; o->y = 136 << 8; en_hold(o, t / 3 % 3); return; }
     o->y = (135 << 8) + (t - 42) * (t - 42) * 4;
+    if (o->y > 236 << 8) { o->y = 236 << 8; o->hidden = 1; o->cls = 0; return; }   /* gone until the next one (below the screen MM6 removes it) */
+    o->hidden = 0;
     en_hold(o, 3 + t / 4 % 4);
     en_oneway(o);
     en_carry(o, ride, x0, y0);
