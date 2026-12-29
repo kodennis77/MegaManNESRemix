@@ -256,6 +256,12 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM7 + 3] = {0, 28, 25, 7, {16, 26}, {5, 8, 11, 14, 16, 18, 20, 22, 24, 26}, {12, 7, 11},
            {{1, 1}, {1, 2}, {2, 2}, {3, 2}, {4, 2}, {5, 2}, {5, 3}, {5, 4}, {5, 5}, {6, 5}, {7, 5}, {7, 6}, {8, 6}, {9, 6}, {10, 6}, {11, 6}, {11, 5}, {12, 5},
             {12, 6}, {13, 6}, {14, 6}, {14, 5}, {14, 4}, {14, 3}, {14, 2}, {15, 2}, {16, 2}, {17, 2}}, 1ull << 19},
+    /* [MM7] Junk Man: right, down at x 4, right through the lift's room (x 5) and over the hot floors, up the shaft at x 9, right over the scrap, down at
+     * x 16, right to the boss doors (rows 5-8). Left out: MM7's other way from x 8 to x 13, (8, 8)-(11, 8), (11, 7)-(13, 7) and (11, 3)-(13, 2).
+     * Gates before the pages 11, 13 and 15, whose ladders lead up from the left half. */
+    [MM7 + 4] = {0, 27, 24, 5, {6, 25}, {4, 6, 8, 10, 12, 14, 15, 17, 20, 23, 25}, {13, 10, 9},
+           {{1, 6}, {2, 6}, {3, 6}, {4, 6}, {4, 7}, {5, 7}, {6, 7}, {7, 7}, {8, 7}, {9, 7}, {9, 6}, {9, 5}, {9, 4}, {9, 3}, {9, 2}, {9, 1}, {10, 1}, {11, 1},
+            {12, 1}, {13, 1}, {14, 1}, {15, 1}, {16, 1}, {16, 2}, {17, 2}, {18, 2}, {19, 2}}, 1ull << 4 | 1ull << 5 | 1ull << 10 | 1ull << 12 | 1ull << 14},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1617,8 +1623,10 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, uint8_t tile[4][16]
         for (int c = 0; c < 128; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
     }
     if (!mm6x7_block(block, px)) return 0;
+    const int rung = l->wall[0] && (mm6x7_attr(block) == MM7_LADDER || mm6x7_attr(block) == MM7_LTOP);
     for (int r = 0; r < 4; ++r) {
         long d = 0;
+        if (rung && r == 1) continue;                    /* a ladder is not to look like the wall behind it */
         for (int i = 0; i < 256; ++i) {
             int k = 0, e = px[i] ? s_far7[px[i]][l->back[zone]] : 0;
             for (int j = 0; px[i] && j < 3; ++j) if (s_far7[px[i]][l->pal[zone][r][j]] < e) { e = s_far7[px[i]][l->pal[zone][r][j]]; k = j + 1; }
@@ -1757,7 +1765,7 @@ static int build_stage7(int s)
     for (int p = 0; p < r->pages; ++p) {
         const int zone = mm6x7_zone(l, p);
         for (int i = 0; i < 256 * 4; ++i) s_cell[s][p][i >> 6][i >> 2 & 15].tile[i & 3] = id[p][cell[p][i >> 6][i >> 2 & 15][i & 3]];
-        for (int i = 0; i < 16; ++i) s_pal[s][p][i] = i & 3 ? l->pal[zone][i >> 2][(i & 3) - 1] : l->back[zone];
+        for (int i = 0; i < 16; ++i) s_pal[s][p][i] = !(i & 3) ? l->back[zone] : l->wall[0] && i >> 2 == 1 ? l->wall[(i & 3) - 1] : l->pal[zone][i >> 2][(i & 3) - 1];
         memset(s_src[s][p], 0xFF, 16);
         s_free[s][p] = 0; s_own[s][p] = 15;
     }

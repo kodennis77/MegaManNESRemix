@@ -1,12 +1,12 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: three stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's and Slash Man's. Each has its intro, music, terrain, colours,
-ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw). Not done: a play of
+**State: four stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's and Spring Man's. Each has its intro, music, terrain, colours,
+ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
 
 ```
-MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash)
+MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring)
 ```
 
 ```

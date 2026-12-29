@@ -16,6 +16,7 @@ typedef struct {
     uint8_t back[MM7_ZONES];                            /* the colour shared by all four palettes: the sky, or black */
     uint8_t pal[MM7_ZONES][4][3];
     uint8_t sub[MM7_ZONES];                             /* which of MM7's own palettes the zone's blocks have */
+    uint8_t wall[3];                                    /* the second palette as it is shown, if not as it is matched (a dim wall behind) */
 } Mm7Look;
 const Mm7Look *mm6x7_look(int i);
 int mm6x7_zone(const Mm7Look *l, int page);

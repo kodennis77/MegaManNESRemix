@@ -528,7 +528,7 @@ static int enemies(int s)
 }
 static int build(int s)
 {
-    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring"};
+    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk"};
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);
@@ -577,7 +577,7 @@ int mm6_en7x_boss(int k, Mm2Boss *b)
 int mm6_en7x_name(int s, uint8_t px[16][96])
 {
     enum { SET = 0x7F, BLOCK_NAMES = 132, X = -32, Y = -8 };
-    static const uint8_t frame[NST] = {0, 14, 6, 12}, k_of[16] = {1, 3, 3, 3, 2, 2, 2};   /* (colours 1-6 from white down, 15 the edge) */
+    static const uint8_t frame[NST] = {0, 14, 6, 12, 2}, k_of[16] = {1, 3, 3, 3, 2, 2, 2};   /* (colours 1-6 from white down, 15 the edge) */
     static uint8_t c[CANVAS][CANVAS];
     memset(c, 0, sizeof c);
     if (s < 0 || s >= NST || !load_block(BLOCK_NAMES) || !draw_set(SET, frame[s], 0, c)) return 0;
