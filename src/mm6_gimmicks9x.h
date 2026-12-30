@@ -255,10 +255,10 @@ static void reach(int k, int s)
 }
 /* A pit in the left half of a page that leads down, with the picture still on its way there (Endless Attack's segment 1): MM6 goes to the page
  * after the camera's (3E:D5AA, D7B2), so he came out in the page he had left, half a picture off. The camera runs on to the page's edge at MM6's
- * most, 8 px a frame, as soon as he is in the pit, and he waits at the bottom for it. The px to scroll now, or 0 (38:8C09, mm6_jetski5.c). */
+ * most, 8 px a frame, as soon as he is in the pit, and he waits at the bottom for it. [MM7] Turbo Man's shaft too. The px to scroll now, or 0 (38:8C09, mm6_jetski5.c). */
 int mm6_en9x_pit_cam(void)
 {
-    const int k = mm6_crossover_current(), s = k < 0 ? -1 : mm6x_x9_stage(k), p = R(O_XPAGE);
+    const int k = mm6_crossover_current(), s = k < 0 ? -1 : mm6x_t9_stage(k), p = R(O_XPAGE);
     if (s < 0 || !R(0x56) || R(0x57) + 1 != p || R(0x94) != 7 || R(0x58) || R(O_YPAGE) || R(O_Y) < 144 || R(O_VX) & 0x80 || !pl_alive() || !mm6x9_down(s, p)) return 0;
     const int x = p << 8 | R(O_X);
     for (int y = R(O_Y) + HEAD; y < 240; y += 8) if (en_solid(en_tile(k, x - 7, y)) || en_solid(en_tile(k, x + 7, y))) return 0;

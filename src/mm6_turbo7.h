@@ -223,6 +223,7 @@ static void turbo_tick(int k)
 {
     uint8_t *m = en_stage_ram();
     const int s = MM6X_X9_MM7 + idx(k), page = R(0x57), s_ok = still7();
+    if (!cyc_mod_isolated() && (R(0xF9) ? page == TB_SHAFT + 5 : page == TB_SHAFT + 4)) mm6x7_page_tiles(s, TB_SHAFT + 4);   /* (the flames' tiles go, or the road's would never come: page_chr7) */
     if (page > TB_STILL || !s_ok) return;
     if (page >= 5 && page <= 9) {
         put7(TB_TYRE, (word7(TB_TYRE) + 1) % (TYRE_N * TYRE_T));
