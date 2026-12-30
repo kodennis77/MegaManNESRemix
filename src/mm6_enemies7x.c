@@ -17,6 +17,7 @@
 #include "mm6_crossover9.h"
 #include "mm6_coop.h"
 #include "mm6_tanks.h"
+#include "mm6_shop.h"
 #include "cyc_core.h"
 #include "mm6_player7.h"
 #include "mm6_wily7.h"
@@ -847,7 +848,20 @@ static int make_kind(int s, int t, int page)
 
 /* MM6's item for an item of MM7: 1 the large energy, 22 the extra life; 3 the large weapon energy, 39 an E-tank;
  * 5 is a large bolt, money for MM7's shop: weapon energy here */
-int mm6_en7x_item(uint8_t type, uint8_t sub) { return type != T_ITEM ? -1 : sub == 1 ? 0x39 : sub == 22 ? 0x37 : sub == 5 || sub == 3 ? 0x4A : sub == 39 ? 0x1D : -1; }
+/* An item's sub-type: low four bits the kind, the high ones MM7's number of it (taken once a game). Small and large life, weapon energy and bolt (the
+ * shop's screws; without a shop weapon energy), 1-UP, E-tank, W-tank, S-tank (fills life and all weapons: an M-tank here). */
+int mm6_en7x_item(uint8_t type, uint8_t sub)
+{
+    static const uint8_t k[10] = {0x38, 0x39, 0x49, 0x4A, 0x49, 0x4A, 0x37, 0x1D, 0x1D, 0x1D};
+    if (type != T_ITEM || (sub & 15) > 9) return -1;
+    return mm6_en7x_tank(sub) >= MM6_TANK_SCREW_S ? 0x1D : k[sub & 15];
+}
+int mm6_en7x_tank(uint8_t sub)   /* mm6_tanks.c's kind */
+{
+    static const uint8_t k[10] = {0, 0, 0, 0, MM6_TANK_SCREW_S, MM6_TANK_SCREW_L, 0, 0, 1, 2};
+    const int n = (sub & 15) > 9 ? 0 : k[sub & 15];
+    return n >= MM6_TANK_SCREW_S && !mm6_shop_loaded() ? 0 : n;
+}
 
 /* ---- the stages ----------------------------------------------------------- */
 static int kind_of(int type) { int t = 0; while (t < NKIND && k_kind[t].type != type) ++t; return t < NKIND ? t : -1; }
@@ -882,10 +896,11 @@ static int enemies(int s)
         if (type == T_LANCER && !mm6x7_u8(a + 2)) type = T_WOLF;
         if (((type == T_BAT && s != 11) || type == T_ARMOUR || type == T_ZOMBIE || type == T_PUMPKIN || type == T_CROW || type == T_CANDLE || type == T_LANCER || type == T_WOLF) && s != 7) continue;
         int x = mm6x7_u16(a + 3), y = mm6x7_u16(a + 5), p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, y >> 8);
-        if ((mm6x7_u8(a) != 3 && !bridge) || (type == T_ITEM ? mm6_en7x_item((uint8_t)type, mm6x7_u8(a + 2)) < 0 : kind_of(type) < 0)) continue;
+        if ((mm6x7_u8(a) != 3 && !bridge) || (type == T_ITEM ? (mm6x7_u8(a + 2) & 15) > 9 : kind_of(type) < 0)) continue;
         if (p < 0 && (y & 255) < 16 && y >= 256) { p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, (y >> 8) - 1); y = 239; }
         if (p < 0 || (l->stage == 1 && type == T_CRAWLER && p == 2)) continue;   /* (one crawler is inside the rock: MM7 never shows it) */
         y = (y & 255) + (type == T_BEAR ? 8 : 0);
+        if (type == T_ITEM && !(y & 15)) y -= 8;             /* on the floor's edge: MM7 puts it on the floor, MM6 hides an item in a wall */
         if (type == T_REX) { p = RX_PAGE; x = 128; y = 120; }   /* it waits where it fights */
         if (!place(s, type, mm6x7_u8(a + 2), p, x & 255, y > 239 ? 239 : y)) return 0;
     }

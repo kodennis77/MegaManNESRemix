@@ -26,6 +26,7 @@ int mm6_en7x_name(int s, uint8_t px[16][96]);
 int mm6_en7x_intro(int k, int pose, int8_t oam[64][4], uint8_t chr[64][16], uint8_t pal[2][3]);
 const uint8_t *mm6_en7x_weapon_chr(void);          /* Thunder Bolt's tiles, NULL without the ROM */
 int mm6_en7x_item(uint8_t type, uint8_t sub);   /* the type of MM6's item for it, -1 none */
+int mm6_en7x_tank(uint8_t sub);                /* its kind in mm6_tanks.c, a screw too */
 int mm6_en7x_margin(uint8_t type);               /* how far outside the picture (px) a kind is kept */
 void mm6_en7x_tick(int k);                       /* once a frame */
 void mm6_en7x_dma(int k);                        /* the sprites are about to be sent: their tiles */

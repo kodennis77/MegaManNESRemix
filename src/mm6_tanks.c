@@ -42,6 +42,7 @@
 #include "mm6_tanks.h"
 #include "mm6_coop.h"
 #include "mm6_crossover.h"
+int mm6_en7x_tank(uint8_t sub);                       /* mm6_enemies7x.h (its names clash with those here) */
 #include "mm6_exit.h"
 #include "mm6_proto.h"
 #include "mm6_music9.h"
@@ -110,6 +111,7 @@ static const uint8_t k_w_mm6[][2] = {
 };
 int mm6_tanks_placed(int stage, int index, uint8_t type, uint8_t sub)
 {
+    if (mm6x_is_mm7(stage)) return mm6_en7x_tank(sub);              /* [MM7] */
     if (mm6x_is_x9(stage)) return type == 0xE6 ? K_M : type == 0xEB ? K_W : type == 0xE7 ? MM6_TANK_SCREW_S : type == 0xE8 ? MM6_TANK_SCREW_L : K_E;   /* [MM10] $0B W-tank */
     if (mm6x_mm5_stage(stage) >= 0 && type == 0xB6 && sub == 0x73) return K_M;   /* MM5's M-tank ([S5] the castle's too) */
     for (unsigned i = 0; i < sizeof k_w_spot / sizeof k_w_spot[0]; ++i)
@@ -155,6 +157,7 @@ static int key_of(int s)
     if (i & 0x80 || kind_of(s) >= MM6_TANK_SCREW_S) return -1;      /* screws come back */
     if (st < 0 || R(0x51)) return 0x8000 | (R(0x51) & 0x7F) << 8 | i;
     if (mm6x_is_mm9(st) && !mm6x_is_spec9(st) && !mm6x_is_end9(st) && mm6_crossover_mm9_mode()) st += 12 + 12 * mm6_crossover_mm9_mode();   /* [MM9] Hero / Superhero Mode: lists of their own (100-123) */
+    if (mm6x_is_mm7(st)) return 0xC000 | (st - MM6X_MM7_FIRST) << 8 | i;     /* [MM7] (MM6's $51 stays below $40) */
     return st < 128 ? st << 8 | i : -1;
 }
 static int got(int key) { for (int i = 0; i < s_ngot; ++i) if (s_got[i] == key) return 1; return 0; }
