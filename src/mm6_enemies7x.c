@@ -313,6 +313,8 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {8, 11, {{0x0F, 0x10, 0x30}, {0x0F, 0x00, 0x27}}},   /* Bass */
     {9, 0, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x27}}},
     {9, 5, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x27}}},    /* Mash */
+    {10, 0, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
+    {10, 27, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. The last two go side by side, 144 px apart. */
@@ -815,7 +817,7 @@ static int enemies(int s)
 }
 static int build(int s)
 {
-    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum"};
+    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum", "wily71"};
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);

@@ -301,6 +301,11 @@ static const Mm7Look k_look[] = {
      * the building's teal, which is nearest to MM7's dull green, green */
     {9, {{0, 0}}, {0x0F}, {{{0x01, 0x11, 0x31}, {0x0C, 0x1C, 0x3B}, {0x00, 0x01, 0x10}, {0x05, 0x17, 0x28}}}, {0}, {0x0B, 0x1B, 0x3B},
      .far = {{0, 1, 2, 2}, {1, 2, 4, 2}, {2, 3, 4, 2}, {3, 4, 6, 2}, {5, 6, 4, 2}}, .clean = 1, .tint = 0x03},
+    /* Wily 1: violet boxes, gold and grey machines; the halls behind them dim violet (they are matched as greys, and blue where the great shaft is seen) */
+    {10, {{0, 0}, {15, 1}, {21, 0}}, {0x0F, 0x0F},
+     {{{0x04, 0x24, 0x34}, {0x0C, 0x00, 0x10}, {0x07, 0x17, 0x38}, {0x00, 0x0B, 0x10}},
+      {{0x04, 0x24, 0x34}, {0x0C, 0x01, 0x10}, {0x07, 0x17, 0x38}, {0x00, 0x0B, 0x10}}}, {0, 0}, {0x0C, 0x03, 0x10}, .wall_air = 1 << 0 | 1 << 1,
+     .far = {{0, 1, 2, 2}, {1, 2, 3, 2}, {15, 16, 14, 2}, {16, 17, 16, 2}, {17, 18, 14, 2}, {18, 19, 16, 2}, {19, 21, 14, 2}}, .clean = 1},
 };
 const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
 int mm6x7_behind(const Mm7Look *l, int page, uint16_t block[16][16])

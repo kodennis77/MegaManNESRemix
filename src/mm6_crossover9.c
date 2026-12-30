@@ -290,6 +290,11 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     /* [MM7] The Robot Museum: from its wall in, past the glass cases, to the room Wily steals Guts Man from (page 5). Its shutters
      * before and after page 4 are boss doors here (rows 9-12). */
     [MM7 + 9] = {0, 6, 3, 9, {1, 3}, {2, 4, 5}, {13, 13, 13}, {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {5, 1}, {6, 1}}, 0},
+    /* [MM7] Wily 1: over the bridge and right through the hall, up at x 9, right, down two rooms at x 12, right along the rails, up two rooms at x 16, right through
+     * the room Bass waits in (page 22, one of its own) to the boss doors (rows 4-7). */
+    [MM7 + 10] = {0, 28, 25, 4, {14, 21}, {3, 6, 9, 11, 13, 14, 16, 19, 21, 23, 25}, {9, 12, 12},
+           {{1, 3}, {2, 3}, {3, 3}, {4, 3}, {5, 3}, {6, 3}, {7, 3}, {8, 3}, {9, 3}, {9, 2}, {10, 2}, {11, 2}, {12, 2}, {12, 3}, {12, 4}, {13, 4}, {14, 4}, {15, 4},
+            {16, 4}, {16, 3}, {16, 2}, {16, 1}, {17, 1}, {18, 1}, {19, 1}, {20, 1}, {21, 1}, {22, 1}}, 1ull << 7 | 1ull << 21 | 1ull << 22},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
