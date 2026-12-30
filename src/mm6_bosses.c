@@ -21,6 +21,7 @@
 #include "mod_savestate.h"
 #include "mm6_hub.h"   /* [HUB] */
 #include "mm6_endnes.h"  /* [EN] */
+#include "mm6_wily7.h"   /* [MM7] */
 #include "mm6_wily5h.h"   /* [H5] */
 #include <string.h>
 
@@ -71,6 +72,7 @@ static int on_record(uint16_t addr)
     if (mm6_endnes_run()) { cyc_mod_poke(0x06A5, 0x80); return 1; }   /* [EN] Endless: no bit, no weapon, straight to the teleport out */
     if (k < 0) return 0;
     if (mm6x_is_wily2(k)) { cyc_mod_poke(0x06A5, 0x80); return 1; }   /* MM2 Wily: no Robot Master bit, no weapon: $80 = straight to the teleport out (38:9162) [B] */
+    if (mm6_wily7_refight() == k) { cyc_mod_poke(0x06A5, 0x80); return 1; }   /* [MM7] Wily 4: neither */
     if (mm6_wily2_refight() == k) { cyc_mod_poke(0x06A5, 0); return 1; }   /* Wily 5 refight: no bit, no weapon */
     if (k < 64) s_beaten |= 1ull << k;          /* [S5] (stages 64+ have no bit: the rematch room, the castles) */
     if (mm6x_is_wily9(k) || mm6x_is_end9(k) || mm6x_is_end10(k)) { cyc_mod_poke(0x06A5, 0x80); return 1; }   /* [MM9] its castle, [E9] Endless Attack: as MM2's Wily stages */
@@ -101,7 +103,7 @@ static int on_beaten(uint16_t addr)
     int k = mm2_stage();
     CycModRegs r; cyc_mod_regs(&r);
     uint16_t from = caller(&r);
-    if (addr == 0xF523 && from == 0xF950 && (mm6_hub_rematch() || mm6_endnes_arena() || mm6_wily5h_refight() >= 0)) {   /* [HUB] a rematch (MM6's own stages too): fight; [H5] MM5 Wily 3's refights */
+    if (addr == 0xF523 && from == 0xF950 && (mm6_hub_rematch() || mm6_endnes_arena() || mm6_wily5h_refight() >= 0 || mm6_wily7_refight() >= 0)) {   /* [HUB] a rematch (MM6's own stages too): fight; [H5] MM5 Wily 3's refights */
         r.p = (uint8_t)(r.p & ~1u);
         cyc_mod_set_regs(&r);
         return 1;

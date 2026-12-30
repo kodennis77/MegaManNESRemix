@@ -17,7 +17,13 @@ int mm6_wily7_stage(void);                 /* the stage picked, -1 none */
 const char *mm6_wily7_name(int k);         /* a stage's name, in capitals */
 void mm6_wily7_leave(void);                /* EXIT STAGE */
 void mm6_wily7_boss_down(int k, int hold); /* the stage's boss is beaten: clear `hold` frames later */
-/* from mm6_exit.c's hooks: 3E:CD84 the result (1 = RTS taken), 3E:CDC3 a load; mm6_crossover.c's frame */
+/* Wily 4: the lift and its eight refights */
+uint8_t mm6_wily7_won(void);               /* save: refights won, bit = the Robot Master's slot */
+void mm6_wily7_set_won(uint8_t mask);
+int mm6_wily7_refight(void);               /* the stage played for a refight, -1 none */
+int mm6_wily7_lift(int *shut);             /* how far down the lift is; its shut doors, bit = floor * 2 + (right) */
+void mm6_wily7_warp(int k, int page, int x, int y);   /* a boss's end: on at another page, his energy kept */
+/* from mm6_exit.c's hooks: 3E:CD84 the result (1 = RTS taken, 2 = a stage loads), 3E:CDC3 a load; mm6_crossover.c's frame */
 int mm6_wily7_result(void);
 void mm6_wily7_stage_begin(void);
 void mm6_wily7_frame(void);

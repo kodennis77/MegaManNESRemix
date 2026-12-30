@@ -257,7 +257,7 @@ int mm6_exit_menu_wait(int *ret)
 static int code_now(void)
 {
     int k = mm6_crossover_current();
-    if (k >= 0 && R(0x51) == 0) return mm6_wily2_refight() >= 0 ? WILY5 : mm6_wily5h_refight() >= 0 ? MM6X_WILY5X_FIRST + 2 : k;   /* a refight: Wily 5; [H5] MM5's: Wily 3 */
+    if (k >= 0 && R(0x51) == 0) return mm6_wily2_refight() >= 0 ? WILY5 : mm6_wily5h_refight() >= 0 ? MM6X_WILY5X_FIRST + 2 : mm6_wily7_refight() >= 0 ? MM6X_MM7X_FIRST + 5 : k;   /* a refight: Wily 5; [H5] MM5's: Wily 3 */
     return MM6_CODE | (R(0x51) & 0x0F);
 }
 /* a stage whose progress is kept (MM2 Wily stage, MM6 fortress): energy snapshot */
@@ -313,7 +313,8 @@ static int on_result(uint16_t addr)
         if (mm6_wily9_result()) return 1;                           /* [MM9] its castle */
         if (mm6_spec10_result()) return 1;                          /* [MM10] its special stages */
         if (mm6_wily10_result()) return 1;                          /* [MM10] its castle */
-        if (mm6_wily7_result()) return 1;                           /* [MM7] its opening stage */
+        const int w7 = mm6_wily7_result();
+        if (w7) return w7 == 1;                           /* [MM7] its opening stage */
         if (mm6_wily5_result()) return 1;                           /* [S5] MM5's castle flow (no hooks of its own) */
         return mm6_wily1_result();                                  /* [S1] MM1's castle flow (no hooks of its own) */
     }

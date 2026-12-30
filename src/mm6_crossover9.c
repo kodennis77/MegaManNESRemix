@@ -307,6 +307,11 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
            {{1, 11}, {1, 10}, {1, 9}, {1, 8}, {2, 8}, {3, 8}, {4, 8}, {4, 7}, {4, 6}, {4, 5}, {5, 5}, {6, 5}, {6, 4}, {6, 3}, {7, 3}, {8, 3}, {9, 3},
             {9, 2}, {9, 1}, {10, 1}, {11, 1}, {11, 2}, {12, 2}, {9, 4}, {9, 5}, {9, 6}, {9, 7}, {10, 7}, {11, 7}, {11, 6}, {11, 5}, {11, 4}, {11, 3}, {12, 3}, {13, 3}, {15, 3}},
            1ull << 3 | 1ull << 16 | 1ull << 27 | 1ull << 32, 4, {{16, 17}, {16, 23}, {22, 33}, {32, 33}}},
+    /* [MM7] Wily 4: down past the items to a teleporter; the lift with the eight doors (page 8), which lead to the Robot Masters' own rooms (mm6_wily7h.c); after the
+     * eighth down (pages 3-7) to the skull machine; by itself to the capsule's room (9). */
+    [MM7 + 13] = {0, 10, -1, -1, {3, 8}, {2, 3, 5, 7, 8, 9}, {6, 5, 8},
+           {{1, 1}, {1, 2}, {1, 3}, {9, 1}, {9, 2}, {9, 3}, {9, 4}, {9, 5}, {4, 2}, {11, 5}}, 0, 6, {{0, 1}, {1, 2}, {3, 4}, {4, 5}, {5, 6}, {6, 7}},
+           .loose = 8, .cp3 = 9, .row3 = 12},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -651,7 +656,7 @@ static int way_from(const Route *r, int l, int i)
     int own = 0;
     for (int n = 0; n < r->nlink; ++n) own |= r->link[n][0] == l || r->link[n][1] == l + 1;
     for (int n = 0; n < r->nlink; ++n) if (r->link[n][0] == l && !i--) return r->link[n][1];
-    return own || i || l + 1 >= r->pages || is_door(r, l) || (r->loose && l + 1 >= r->loose) ? -1 : l + 1;
+    return own || i || l + 1 >= r->pages || is_door(r, l) || (r->loose && l + 1 >= r->loose) || (r->at[l + 1].x != r->at[l].x && r->at[l + 1].y != r->at[l].y) ? -1 : l + 1;   /* (no way from one room to another place: a teleporter) */
 }
 int mm6x10_lift(int s, int p, int *first, int *last)
 {
@@ -1696,6 +1701,19 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, int back, uint8_t t
             for (int c = 0; c < 4; ++c) s_far7[38 + c][pink[c]] = 0;
             for (int c = 0; c < 7; ++c) s_far7[70 + c][pipe[c]] = 0;
             s_far7[74][0x25] = s_far7[75][0x25] = 1200;     /* (the same spikes in the violet rooms) */
+        }
+        if (l->stage == 13) {                            /* Wily 4: the wall black with violet lines, violet machines, their lilac plates, gold and green, the lift's red pipes */
+            static const uint8_t k[96] = {
+                0x0F, 0x24, 0x24, 0x14, 0x04, 0x0F, 0x10, 0x00, 0x0F, 0x1A, 0x0F, 0x30, 0x10, 0x00, 0x27, 0x17,
+                0x0F, 0x30, 0x10, 0x10, 0x00, 0x0F, 0x10, 0x00, 0x00, 0x0F, 0x0F, 0x35, 0x25, 0x15, 0x05, 0x0F,
+                0x0F, 0x03, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x00, 0x00, 0x00, 0x0F, 0x0F, 0x25, 0x15, 0x05, 0x0F,
+                0x0F, 0x30, 0x28, 0x27, 0x17, 0x07, 0x29, 0x1A, 0x1A, 0x0F, 0x0F, 0x30, 0x10, 0x00, 0x0F, 0x0F,
+                0x0F, 0x10, 0x11, 0x11, 0x01, 0x0F, 0x27, 0x27, 0x16, 0x07, 0x0F, 0x05, 0x04, 0x0F, 0x0F, 0x0F,
+                0x0F, 0x35, 0x35, 0x15, 0x05, 0x05, 0x0F, 0x30, 0x10, 0x00, 0x00, 0x0F, 0x1A, 0x1A, 0x0F, 0x0F};
+            for (int c = 0; c < 96; ++c) if (c & 15) s_far7[32 + c][k[c]] = 0;
+            for (int c = 1; c < 6; ++c) s_far7[112 + c][c < 3 ? 0x24 : c == 3 ? 0x14 : 0x04] = 0;   /* (the teleporter, in rooms without the red) */
+            static const uint8_t sky[9] = {0x0F, 0x28, 0x29, 0x29, 0x1A, 0x0F, 0x28, 0x29, 0x1A};
+            for (int c = 1; c < 9; ++c) s_far7[96 + c][sky[c]] = 0;
         }
         if (!l->stage && mm6x7_block(84, px)) s_far7[px[0]][0x0C] = 0;   /* the opening stage's pits: dark, not the grey that is nearest */
     }

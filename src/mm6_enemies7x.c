@@ -708,6 +708,8 @@ static int wily71_build(int s);
 static void wily71_tick(int k);
 static int wily72_build(int s);
 static int wily73_build(int s);
+static int wily74_build(int s);
+static void wily74_tick(int k);
 static void mask_draw(int k);
 static void wily72_tick(int k);
 static int lamp_draw(int i, uint8_t c[CANVAS][CANVAS]);
@@ -879,7 +881,7 @@ static int enemies(int s)
 }
 static int build(int s)
 {
-    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum", "wily71", "wily72", "wily73"};
+    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum", "wily71", "wily72", "wily73", "wily74"};
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);
@@ -888,7 +890,7 @@ static int build(int s)
     if (!L) return 0;
     for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
     for (unsigned i = 0; s == 2 && i < sizeof k_log / sizeof k_log[0]; ++i) if (!place(s, T_LOG, (int)i, k_log[i].page, k_log[i].x, 136)) return 0;
-    if (!enemies(s) || (s == 2 && !rex_build()) || (s == 3 && !springs_build(s)) || (s == 4 && !junk_build(s)) || (s == 5 && !turbo_build(s)) || (s == 6 && !burst_build(s)) || (s == 7 && !shade_build(s)) || (s == 8 && !opening_build(s)) || (s == 9 && !museum_build(s)) || (s == 10 && !wily71_build(s)) || (s == 11 && !wily72_build(s)) || (s == 12 && !wily73_build(s))) return 0;
+    if (!enemies(s) || (s == 2 && !rex_build()) || (s == 3 && !springs_build(s)) || (s == 4 && !junk_build(s)) || (s == 5 && !turbo_build(s)) || (s == 6 && !burst_build(s)) || (s == 7 && !shade_build(s)) || (s == 8 && !opening_build(s)) || (s == 9 && !museum_build(s)) || (s == 10 && !wily71_build(s)) || (s == 11 && !wily72_build(s)) || (s == 12 && !wily73_build(s)) || (s == 13 && !wily74_build(s))) return 0;
     s_last = 1;
     if (k_master[s] && !need(s, k_master[s], L->pages - 1)) return 0;
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) {
@@ -996,6 +998,7 @@ void mm6_en7x_tick(int k)
     if (idx(k) == 10) wily71_tick(k);
     if (idx(k) == 11) wily72_tick(k);
     if (idx(k) == 12) mask_draw(k);
+    if (idx(k) == 13) wily74_tick(k);
     if (idx(k) == 6 || idx(k) == 12) burst_tick(k); else mm6_liquid7_tick(0);
 }
 int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_RAIL ? 216 : type == T_GRINDER || type == T_DRUM || type == T_MANE || type == T_WRECK ? 128 : type == T_REX ? 200 : type == T_TRUCK || type == T_PLOW ? 250 : type == T_VENT || type == T_BEAM || type == T_TOWER || type == T_ROCKET || type == T_RAFT || type == T_SLAB ? 128 : type == T_JET ? 160 : type == T_CUP || type == T_LINK || type == T_SCRAP ? 64 : type == T_CHICK ? 32 : type == T_RIDE ? 128 : type == T_STEGO || type == T_MISSILE || type == T_BEE ? 64 : 0; }
@@ -2059,6 +2062,7 @@ static void ai_shell(Obj *o)
 #include "mm6_wily72.h"
 #include "mm6_mask7.h"
 #include "mm6_wily73.h"
+#include "mm6_wily74.h"
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {

@@ -33,6 +33,7 @@
 #include "mm6_wily2.h"
 #include "mm6_wily5h.h"
 #include "mm6_wily7.h"
+#include "mm6_wily7.h"
 #include "cyc_core.h"
 #include "cyc_mod.h"
 #include "cyc_ring.h"
@@ -207,7 +208,7 @@ static int endless(void) { return s_endless; }
 static void stage_over(int f)                                               /* $F0: 1 won, 2 again, 3 game over, else MM6's next fortress */
 {
     if (f == 3 && !endless()) { mm6_stats_add(STAT_GAME_OVERS, 1); s_over = 1; TRACE("game over\n"); }
-    else if (f != 2 && f != 3 && !endless() && !mm6_hub_rematch() && mm6_wily2_refight() < 0 && mm6_wily5h_refight() < 0 &&
+    else if (f != 2 && f != 3 && !endless() && !mm6_hub_rematch() && mm6_wily2_refight() < 0 && mm6_wily5h_refight() < 0 && mm6_wily7_refight() < 0 &&
              !(R(0x51) == 0 && mm6x_is_hub(mm6_crossover_current()))) { mm6_stats_add(STAT_CLEARS, 1); TRACE("stage %d cleared\n", stage_now()); }
     write_file();
 }

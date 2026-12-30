@@ -70,7 +70,7 @@
  * [MG] Version 31 adds 135 after them (file bytes 257-391, mm6_megal.c): WILY'S MEGALOPOLIS, for each character and each difficulty 15:
  * stages won, lives, the order's seed (3), deaths (2), game overs, seconds (3); the most stages won, the fastest clear in seconds (3).
  * [MM7] Version 32 adds one after them (file byte 392): MM7's weapons won (mm6_weapons_mm7: bit 0 Thunder Bolt).
- * [MM7] Version 33 adds four after it (file bytes 393-396): MM7's other stages cleared (mm6_wily7.c: bit 0 the opening one), three free ones, 0. */
+ * [MM7] Version 33 adds four after it (file bytes 393-396): MM7's other stages cleared (mm6_wily7.c: bit 0 the opening one), Wily 4's refights won, two free ones, 0. */
 #include "mm6_post.h"
 #include "mm6_stats.h"
 #include "mm6_wget.h"
@@ -405,7 +405,7 @@ static void write_save(void)
     mm6_hub_save10(b + 251); mm6_char_save_hub10(b + 253);                  /* [MM10] version 30: its bosses in the rematch room */
     mm6_megal_save(b + 257);                                                /* [MG] version 31 */
     b[392] = (uint8_t)mm6_weapons_mm7();                                    /* [MM7] version 32 */
-    b[393] = mm6_wily7_beaten(); b[394] = b[395] = b[396] = 0;                                         /* [MM7] version 33 */
+    b[393] = mm6_wily7_beaten(); b[394] = mm6_wily7_won(); b[395] = b[396] = 0;                                         /* [MM7] version 33 */
     mm6_megal_real(b);                                                      /* (during a run: the castles as they were before it) */
     const int at = got_at(VERSION);
     b[at] = (uint8_t)count;
@@ -749,7 +749,7 @@ static int on_password_entry(uint16_t addr)
     mm6_hub_load10(b + 246); mm6_char_load_hub10(b + 248);             /* [MM10] version 30; older: 0 */
     mm6_megal_load(b + 252);                                           /* [MG] version 31; older: 0 */
     mm6_weapons_set_mm7(b[387]);                                       /* [MM7] version 32; older: none */
-    mm6_wily7_set_beaten(b[388]);                                      /* [MM7] version 33; older: 0 */
+    mm6_wily7_set_beaten(b[388]); mm6_wily7_set_won(b[389]);                                      /* [MM7] version 33; older: 0 */
     mm6_crossover_set_mm9_mode(0);
     mm6_stats_load(s_slot);                                            /* [ST] */
     s_pending = 1;
@@ -893,7 +893,7 @@ static int on_new_game(uint16_t addr)
         mm6_bosses_set_specials(0);
         mm6_end10_set_best(0); mm6_endnes_load(NULL); mm6_endsup_load(NULL); mm6_megal_load(NULL);
         mm6_end9_set_best(0);                                               /* [E9] */
-        mm6_bosses_set_beaten(0); for (int m = 0; m < 3; ++m) { mm6_bosses_set_clears9(m, 0); mm6_wily9_set_progress(m, 0, 0, 0); } mm6_weapons_mm5_set_letters(0); mm6_weapons_mm1_set_magnet(0); mm6_weapons_set_mm9(0); mm6_weapons_set_mm10(0); mm6_weapons_set_mm7(0); mm6_wily7_set_beaten(0); mm6_wily10_set_progress(0, 0, 0);
+        mm6_bosses_set_beaten(0); for (int m = 0; m < 3; ++m) { mm6_bosses_set_clears9(m, 0); mm6_wily9_set_progress(m, 0, 0, 0); } mm6_weapons_mm5_set_letters(0); mm6_weapons_mm1_set_magnet(0); mm6_weapons_set_mm9(0); mm6_weapons_set_mm10(0); mm6_weapons_set_mm7(0); mm6_wily7_set_beaten(0); mm6_wily7_set_won(0); mm6_wily10_set_progress(0, 0, 0);
         mm6_tanks_set_counts(0, 0); mm6_tanks_set_collected(NULL, 0); mm6_wily2_set_progress(0);
         mm6_wily2_set_hub(0); mm6_exit_set_fortress(0);
         mm6_wily3_set_progress(0); mm6_wily3_set_refights(0);               /* [S3] */
