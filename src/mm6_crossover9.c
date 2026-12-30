@@ -262,6 +262,11 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM7 + 4] = {0, 27, 24, 5, {6, 25}, {4, 6, 8, 10, 12, 14, 15, 17, 20, 23, 25}, {13, 10, 9},
            {{1, 6}, {2, 6}, {3, 6}, {4, 6}, {4, 7}, {5, 7}, {6, 7}, {7, 7}, {8, 7}, {9, 7}, {9, 6}, {9, 5}, {9, 4}, {9, 3}, {9, 2}, {9, 1}, {10, 1}, {11, 1},
             {12, 1}, {13, 1}, {14, 1}, {15, 1}, {16, 1}, {16, 2}, {17, 2}, {18, 2}, {19, 2}}, 1ull << 4 | 1ull << 5 | 1ull << 10 | 1ull << 12 | 1ull << 14},
+    /* [MM7] Turbo Man: right through the yard, up through his hall (x 5), right over the tyres, up at x 9, right past the flames, down the shaft at x 12
+     * onto the road train, right to the boss doors (rows 6-9). Left out: (10, 3), with a letter plate, and the pit at x 7. A gate before the page 4 (other colours). */
+    [MM7 + 5] = {0, 33, 30, 6, {14, 31}, {5, 8, 11, 14, 18, 20, 23, 26, 29, 31}, {9, 7, 7},
+           {{1, 7}, {2, 7}, {3, 7}, {4, 7}, {5, 7}, {5, 6}, {5, 5}, {6, 5}, {7, 5}, {8, 5}, {9, 5}, {9, 4}, {9, 3}, {9, 2}, {9, 1}, {10, 1}, {11, 1}, {12, 1},
+            {12, 2}, {12, 3}, {12, 4}, {12, 5}, {12, 6}, {12, 7}, {13, 7}, {14, 7}, {15, 7}, {16, 7}, {17, 7}, {18, 7}, {19, 7}, {20, 7}, {21, 7}}, 1ull << 3},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1611,8 +1616,8 @@ void mm6x7_far(const uint8_t *rgb, int count, uint16_t (*dist)[64])
     }
 }
 static int s_sub7;                                       /* the palette s_far7 is of */
-/* the block's four tiles in the zone's nearest palette, which it returns */
-static int draw7(const Mm7Look *l, int zone, unsigned block, uint8_t tile[4][16])
+/* the block's four tiles (before the block `back`, if that is not negative) in the zone's nearest palette, which it returns */
+static int draw7(const Mm7Look *l, int zone, unsigned block, int back, uint8_t tile[4][16])
 {
     uint8_t px[256], out[256], best[256];
     int at = 0;
@@ -1622,9 +1627,16 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, uint8_t tile[4][16]
         mm6x7_far(mm6x7_rgb(s_sub7 = l->sub[zone]), 128, s_far7);
         for (int c = 0; c < 128; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
     }
-    if (!mm6x7_block(block, px)) return 0;
-    const int rung = l->wall[0] && (mm6x7_attr(block) == MM7_LADDER || mm6x7_attr(block) == MM7_LTOP);
-    for (int r = 0; r < 4; ++r) {
+    int any = mm6x7_block(block, px);
+    if (back >= 0) {
+        uint8_t far[256];
+        any |= mm6x7_block((unsigned)back, far);
+        for (int i = 0; i < 256; ++i) if (!px[i]) px[i] = far[i];
+    }
+    if (!any) return 0;
+    const int at7 = mm6x7_attr(block), air = l->wall_air >> zone & 1, rung = l->wall[0] && !(l->wall_not >> zone & 1) && (at7 == MM7_LADDER || at7 == MM7_LTOP || (air && at7));
+    for (int n = 0; n < 4; ++n) {
+        const int r = air && n < 2 ? 1 - n : n;
         long d = 0;
         if (rung && r == 1) continue;                    /* a ladder is not to look like the wall behind it */
         for (int i = 0; i < 256; ++i) {
@@ -1698,16 +1710,17 @@ static int build_stage7(int s)
     int n = 1, most = 0;
     memset(tile[0], 0, 16); memset(used, 0, sizeof used); memset(cell, 0, sizeof cell);
     for (int p = 0; p < r->pages; ++p) {
-        uint16_t room[16][16];
-        const int zone = mm6x7_zone(l, p);
-        if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
+        uint16_t room[16][16], far[16][16];
+        const int zone = mm6x7_zone(l, p), behind = p >= l->far.page && p < l->far.end;
+        if (!mm6x7_room(r->at[p].x, r->at[p].y, room) || (behind && !mm6x7_back(l->far.gx, l->far.gy, far))) return nofit(s, __LINE__);
+        if (l->more.page && p == l->more.page && !mm6x7_more(l->more.pack, l->more.tile)) return nofit(s, __LINE__);
         for (int y = 0; y < 16; ++y)
             for (int x = 0; x < 16; ++x) {
                 const int ry = y < 15 ? y : 14, far_door = x == 0 && p > r->door_page && y >= r->door_row && y < r->door_row + 4;   /* (MM6's door is one cell wide) */
                 Cell9 *c = &s_cell[s][p][y][x];
                 uint8_t t[4][16];
                 memset(c, 0, sizeof *c);
-                if (far_door) c->pal = (uint8_t)draw7(l, zone, room[ry][1], t);   /* the wall behind it */
+                if (far_door) c->pal = (uint8_t)draw7(l, zone, room[ry][1], -1, t);   /* the wall behind it */
                 else {
                     int a = mm6x7_attr(room[ry][x]);
                     /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
@@ -1722,7 +1735,7 @@ static int build_stage7(int s)
                     if (l->stage == 1 && p == r->pages - 1 && y == 13 && x && x < 15) add_alt_at(s, p, x, y, M7_SW_FLOOR, x & 1 ? 14 : 16);
                     if (l->stage == 3 && room[ry][x] == 3 && p >= J7_LIFT - 1 && p <= J7_LIFT + 1)
                         add_alt_at(s, p, x, y, p < J7_LIFT || (p == J7_LIFT && !x) ? M7_SW_IN : M7_SW_OUT, 0);
-                    c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
+                    c->pal = (uint8_t)draw7(l, zone, room[ry][x], behind ? far[ry][x] : -1, t);
                 }
                 for (int q = 0; q < 4; ++q) {
                     int i = 0;
@@ -1738,7 +1751,7 @@ static int build_stage7(int s)
         if (a->page != p) { p = a->page; k = 0; }
         if (k == (ROWS7 - 16) * 16) return nofit(s, __LINE__);
         a->attr = mm6x7_attr(a->block) == MM7_ICE_IN ? M9_ICE : M9_AIR;
-        a->c.pal = (uint8_t)draw7(l, mm6x7_zone(l, p), a->block, t); a->pal9 = (uint8_t)k;   /* (pal9: its place in cell[]) */
+        a->c.pal = (uint8_t)draw7(l, mm6x7_zone(l, p), a->block, -1, t); a->pal9 = (uint8_t)k;   /* (pal9: its place in cell[]) */
         for (int q = 0; q < 4; ++q) {
             int i = 0;
             while (i < n && memcmp(tile[i], t[q], 16)) ++i;
@@ -1767,7 +1780,7 @@ static int build_stage7(int s)
     for (int p = 0; p < r->pages; ++p) {
         const int zone = mm6x7_zone(l, p);
         for (int i = 0; i < 256 * 4; ++i) s_cell[s][p][i >> 6][i >> 2 & 15].tile[i & 3] = id[p][cell[p][i >> 6][i >> 2 & 15][i & 3]];
-        for (int i = 0; i < 16; ++i) s_pal[s][p][i] = !(i & 3) ? l->back[zone] : l->wall[0] && i >> 2 == 1 ? l->wall[(i & 3) - 1] : l->pal[zone][i >> 2][(i & 3) - 1];
+        for (int i = 0; i < 16; ++i) s_pal[s][p][i] = !(i & 3) ? l->back[zone] : l->wall[0] && !(l->wall_not >> zone & 1) && i >> 2 == 1 ? l->wall[(i & 3) - 1] : l->pal[zone][i >> 2][(i & 3) - 1];
         memset(s_src[s][p], 0xFF, 16);
         s_free[s][p] = 0; s_own[s][p] = 15;
     }

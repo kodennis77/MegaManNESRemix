@@ -9,20 +9,25 @@ int mm6_crossover_set_mm7_rom(const char *path);
 int mm6_crossover_has_mm7(void);
 
 /* One of our stages, MM6X_MM7_FIRST + i */
-enum { MM7_ZONES = 4 };                                  /* parts of a stage with colours of their own */
+enum { MM7_ZONES = 7 };                                  /* parts of a stage with colours of their own */
 typedef struct {
     uint8_t stage;                                      /* MM7's number of it */
-    struct { uint8_t page, zone; } run[6];              /* zone from page on, in page order (after the last: page 0) */
+    struct { uint8_t page, zone; } run[7];              /* zone from page on, in page order (after the last: page 0) */
     uint8_t back[MM7_ZONES];                            /* the colour shared by all four palettes: the sky, or black */
     uint8_t pal[MM7_ZONES][4][3];
     uint8_t sub[MM7_ZONES];                             /* which of MM7's own palettes the zone's blocks have */
     uint8_t wall[3];                                    /* the second palette as it is shown, if not as it is matched (a dim wall behind) */
+    uint8_t wall_not, wall_air;                         /* bit z: not in zone z; only where nothing is solid */
+    struct { uint8_t page, pack; uint16_t tile; } more;  /* from this page on, this packed block's tiles at that number */
+    struct { uint8_t page, end, gx, gy; } far;          /* what is seen behind these pages: a room of the back map */
 } Mm7Look;
 const Mm7Look *mm6x7_look(int i);
 int mm6x7_zone(const Mm7Look *l, int page);
 
 /* A stage's data, by MM7's stage number; everything returns 0 when it is outside the ROM or the map */
 int mm6x7_open(int stage);                              /* unpacks its tiles and palette for the calls below */
+int mm6x7_more(unsigned pack, unsigned tile);           /* tiles loaded on the way */
+int mm6x7_back(int gx, int gy, uint16_t block[16][16]); /* the back map's room at (gx, gy) */
 int mm6x7_room(int gx, int gy, uint16_t block[16][16]); /* the front map's room at (gx, gy) */
 int mm6x7_room_at(unsigned n, uint16_t block[16][16]);   /* a room by its number, as MM7 has it (the back map's too) */
 int mm6x7_attr(unsigned block);                         /* the block's collision: MM7_* */
