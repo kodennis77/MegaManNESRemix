@@ -1797,6 +1797,8 @@ static int build_stage7(int s)
         uint16_t room[16][16], far[16][16];
         const int zone = mm6x7_zone(l, p), behind = mm6x7_behind(l, p, far);
         if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
+        if (l->stage == 11 && p == 15)                   /* Wily 2: the tower's first block has its top at the room's edge (MM7's rooms have a 16th row, below, that is left out here): a row further down (mm6_wily72.h, its flame) */
+            for (int x = 4; x < 6; ++x) { room[2][x] = room[1][x]; room[1][x] = room[0][x]; room[0][x] = room[0][x == 4 ? 3 : 6]; }
         if (l->more.page && p == l->more.page && !mm6x7_more(l->more.pack, l->more.tile)) return nofit(s, __LINE__);
         for (int y = 0; y < 16; ++y)
             for (int x = 0; x < 16; ++x) {

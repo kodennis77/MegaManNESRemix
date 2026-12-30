@@ -245,15 +245,20 @@ static int wily72_build(int s)
         int first = 1;
         for (int i = 0; i < s_njet; ++i) first &= s_jet[i].page != p;
         if (first && !place(s, T_TOWER, 0, p, 128, 40)) return 0;
-        s_jet[s_njet].page = (uint8_t)p; s_jet[s_njet].x = (uint8_t)x; s_jet[s_njet].y = (uint8_t)y; s_jet[s_njet++].sub = mm6x7_u8(a + 2);
+        s_jet[s_njet].page = (uint8_t)p; s_jet[s_njet].x = (uint8_t)x; s_jet[s_njet].y = (uint8_t)(y + (p == 15 ? 16 : 0)); s_jet[s_njet++].sub = mm6x7_u8(a + 2);
     }
-    return s_njet > 0 && place(s, T_SUPERB, 0, W2_BASS, 192, 40);
+    if (!s_njet || !place(s, T_SUPERB, 0, W2_BASS, 192, 40) || !turtle_build(s)) return 0;
+    s_last = 1;
+    const int ok = place(s, T_GAMER, 0, TT_PAGE, 200, 40);
+    s_last = 0;
+    return ok;
 }
 static void wily72_tick(int k)
 {
     uint8_t *m = en_stage_ram();
     const int page = R(0x57);
     superb_room(k);
+    turtle_draw(k);
     if (!still7()) return;
     if (m[W2_PAGE] != page || R(0x56)) { m[W2_PAGE] = (uint8_t)page; put7(W2_CLOCK, 0); }
     else if (word7(W2_CLOCK) < 211 * 200 + 196) put7(W2_CLOCK, word7(W2_CLOCK) + 1); else put7(W2_CLOCK, 196 + 1);
