@@ -4,7 +4,7 @@ Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d94753
 **State: all eight Robot Masters' stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's, Burst Man's and Shade Man's. Each has its intro, music, terrain, colours,
 ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel, Danger Wrap, Noise Crush). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
-**The opening stage is in the game too, in the middle of that page. Next: the Robot Museum (MM7 stage 9), then Wily 1 to 4 (10-13).**
+**The opening stage and the Robot Museum are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 1 to 4 (MM7 stages 10-13).**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring, junk, turbo)
@@ -85,6 +85,13 @@ arc, over the floor faster and faster, back from the wall); rolls forward 120 px
 has two screens, here one, so it goes 90 px. Its body is room 28 of the back map with colour sets 113 and 114, the rest sprite set $4E: nine twentieths of it are 45 sprites. Three Mets first, as in MM7.
 Bass (page 11), measured: comes down as a beam, stands and fires every 30 to 88 frames (4 px a frame), jumps 17 frames after the player's shot (6 px a frame up, 72 px); after nine hits he stops, talks and goes. No words here.
 Songs: 3 the stage, 22 Bass, 30 when he goes (seen in the sound memory of the running original). Left out: the talk, the truck he comes from, Auto's truck, the smoke.
+
+The Robot Museum (`mm6_museum7.h`, MM7 stage 9): six rooms, no enemies, two doors (pages 3 and 4), the fight on page 5. Its shutters are MM6's boss doors, so `$0642` must be 0 when a stage begins, or a restart at page 3 shows a shut one
+at its left edge. Set $62, colours 141 (three rows: the saucer, Wily, Guts Man): one picture of all three at a half and two thirds, 53 sprites. As a sprite cannot stand above the screen, its last frames are the same
+picture 8, 16 .. px higher while its place stays at the top. The hole in the ceiling is put cell by cell, again and again (a menu draws the room anew).
+Mash (type $4D, set $6D, block $6C, colours 160), measured: 28 energy, touch 6, only his head can be hurt. Rests 4 frames, winds up 23, jumps at the player (57 frames up to 97 px, the next 48 frames and 69 px, and so on),
+lands 18, looks round 63. A hit sends the head flying for 239 frames; the body hops after him (47 frames, 1.5 px a frame) until it lies still, jumps to it (57), puts it on (18 + 77). 60 frames between two hits. A tile in his set's
+own colours that no NES colour comes near can be led to one: `s_far[v][colour] = 0` after `mm6x7_far`. Songs: 13, 19. Left out: the talk with Wily.
 
 ## Steps
 
