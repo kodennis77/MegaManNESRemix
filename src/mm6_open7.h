@@ -158,6 +158,7 @@ static void ai_wreck(Obj *o)
 enum { BS_WAIT, BS_BEAM, BS_LAND, BS_STAND, BS_JUMP, BS_ENOUGH, BS_GO };
 enum { BS_Y = OP_FLOOR - 24, BF_STAND = 0, BF_FIRE = 2, BF_JUMP = 4, BF_AIR = 8, BF_ARMS = 9, BF_BEAM = 13 };
 static int bass_next(void) { return 30 + clock7() * 37 % 58; }
+int mm6_en7x_bass_goes(void) { for (int s = FIRST_SLOT; s <= LAST_SLOT; ++s) if (en_slot_kind(s) == T_BASS) return R(O_PHASE + s) >= BS_ENOUGH; return 0; }
 static void ai_bass(Obj *o)
 {
     const int t = o->timer;
@@ -174,7 +175,7 @@ static void ai_bass(Obj *o)
     case BS_WAIT:
         o->hidden = 1; o->right = 0;
         if (R(0x56) || R(0x57) != OP_BASS || R(0x46F) != OP_BASS || !still7()) { o->timer = 0; return; }
-        if (t >= 40) { next = BS_BEAM; o->y = 4 << 8; o->hidden = 0; SOUND(0x35); }
+        if (t >= 40) { next = BS_BEAM; o->y = 4 << 8; o->hidden = 0; SOUND(0x0C); }
         break;
     case BS_BEAM:
         f = BF_BEAM; o->y += 8 << 8;
@@ -201,6 +202,7 @@ static void ai_bass(Obj *o)
     case BS_ENOUGH:                                      /* (shot out of the air he lands first) */
         if (o->y < BS_Y << 8) { if (o->vy < 0) o->vy = 0; o->y += o->vy; o->vy += 0x40; f = BF_JUMP; o->timer = 0; if (o->y >= BS_Y << 8) o->y = BS_Y << 8; en_hold(o, f); return; }
         f = BF_ARMS + (t % 60 < 50 ? 0 : t / 4 % 4);
+        if (t == 8) SOUND(0x0C);                         /* (his phase is in the RAM by now) */
         if (t == 150) { next = BS_GO; mm6_wily7_boss_down(o->stage, 110); SOUND(0x35); }
         break;
     default:

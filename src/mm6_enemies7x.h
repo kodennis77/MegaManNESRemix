@@ -33,4 +33,5 @@ const uint8_t *mm6_en7x_vtile(int k, int attr, int tile);   /* as mm6_en9x_vtile
 int mm6_en7x_dark(int k, int page);                 /* Shade Man's dark hall: how many steps darker that page's colours are now */
 int mm6_en7x_lift_up(void);                         /* his stage's lift bears Mega Man out of the room */
 AiFn mm6_ai7(uint8_t type);
+int mm6_en7x_bass_goes(void);              /* the opening stage: Bass has had enough (its own song) */
 #endif

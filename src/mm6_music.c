@@ -58,7 +58,8 @@
 #include "mm6_crossover5.h"   /* [S5] mm6_crossover_mm5 */
 #include "mm6_music9.h"       /* [MM9] */
 #include "mm6_music10.h"      /* [MM10] */
-#include "mm6_music7.h"       /* [MM7] */
+#include "mm6_music7.h"
+#include "mm6_enemies7x.h"       /* [MM7] */
 #include "mm6_wily5h.h"       /* [G3] mm6_wily5h_refight */
 #include "cyc_apu_voice.h"
 #include "cyc_mod.h"
@@ -342,7 +343,7 @@ static int mm7_song_for(uint8_t id, int k)
     static const uint8_t stage[MM6X_MM7_STAGES] = {M7_CLOUDMAN, M7_FREEZEMAN, M7_SLASHMAN, M7_SPRINGMAN, M7_JUNKMAN, M7_TURBOMAN, M7_BURSTMAN, M7_SHADEMAN, M7_OPENING};
     if (id <= 0x07) return stage[k - MM6X_MM7_FIRST];
     switch (id) {
-    case 0x0C: return M7_BOSS;
+    case 0x0C: return mm6x_is_mm7x(k) ? (mm6_en7x_bass_goes() ? M7_BASSGOES : M7_BASS) : M7_BOSS;
     case 0x10: return M7_GAMESTART;
     case 0x13: return M7_STAGECLEAR;
     case 0x16: return M7_GETWEAPON;

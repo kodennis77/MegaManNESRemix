@@ -1663,6 +1663,7 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, int back, uint8_t t
         for (int c = 0; c < 128; ++c) s_dim7[c] = 30 * rgb[c * 3] + 59 * rgb[c * 3 + 1] + 11 * rgb[c * 3 + 2] >= 100 * l->dim[zone] ? MM7_DIM : 0;
         mm6x7_far(rgb, 129, s_far7);
         for (int c = 0; c < 129; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
+        if (!l->stage && mm6x7_block(84, px)) s_far7[px[0]][0x0C] = 0;   /* the opening stage's pits: dark, not the grey that is nearest */
     }
     int any = mm6x7_block(block, px);
     for (int q = 0; q < 4; ++q) s_front7[q] = any;
