@@ -717,7 +717,7 @@ static int on_up9(uint16_t a)
         s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);
         return 0;
     }
-    if (!cyc_mod_isolated() && mm6_crossover_current() == MM6X_MM7_FIRST + 6 && (R(O_XPAGE) == LQ_CRAB || R(O_XPAGE) == LQ_CRAB + 1) && R(0x94) == 7 && R(0x5C8) >= 0x80 && !R(O_YPAGE) && R(O_Y) < 10 && pl_alive()) {   /* [MM7] Burst Man's liquid carries him up */
+    if (!cyc_mod_isolated() && mm6_liquid7_crab() >= 0 && R(O_XPAGE) >= mm6_liquid7_crab() && R(O_XPAGE) <= mm6_liquid7_crab() + 1 + (mm6_liquid7_crab() == LQ_CRAB3) && R(0x94) == 7 && R(0x5C8) >= 0x80 && !R(O_YPAGE) && R(O_Y) < 10 && pl_alive()) {   /* [MM7] Burst Man's liquid carries him up */
         if (!mm6_player7_room_above()) return 0;
         s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);
         return 0;

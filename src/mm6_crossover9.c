@@ -303,7 +303,7 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     /* [MM7] Wily 3: up past the cannons, right over the spikes, up at x 4, right, up and over the platforms' spikes to the restart (page 16). There the way forks: up and
      * over a long bed of spikes (17-22; it takes Rush Jet), or down through the liquid's shaft (23-27) to the crab machine (28) and up the purple one (29-32); both come
      * to (12, 3), right to the boss doors (rows 8-11) and the mask's hall, which has no end in MM7 and is one room here. */
-    [MM7 + 12] = {0, 36, 33, 8, {16, 34}, {2, 4, 7, 9, 12, 14, 17, 21, 24, 28, 32}, {11, 11, 12},
+    [MM7 + 12] = {0, 36, 33, 8, {16, 34}, {4, 7, 9, 12, 14, 17, 21, 24, 28, 31, 34}, {11, 11, 12},
            {{1, 11}, {1, 10}, {1, 9}, {1, 8}, {2, 8}, {3, 8}, {4, 8}, {4, 7}, {4, 6}, {4, 5}, {5, 5}, {6, 5}, {6, 4}, {6, 3}, {7, 3}, {8, 3}, {9, 3},
             {9, 2}, {9, 1}, {10, 1}, {11, 1}, {11, 2}, {12, 2}, {9, 4}, {9, 5}, {9, 6}, {9, 7}, {10, 7}, {11, 7}, {11, 6}, {11, 5}, {11, 4}, {11, 3}, {12, 3}, {13, 3}, {15, 3}},
            1ull << 16 | 1ull << 27 | 1ull << 32, 4, {{16, 17}, {16, 23}, {22, 33}, {32, 33}}},
@@ -1844,8 +1844,11 @@ static int build_stage7(int s)
                     if (l->stage == 3 && room[ry][x] == 3 && p >= J7_LIFT - 1 && p <= J7_LIFT + 1)
                         add_alt_at(s, p, x, y, p < J7_LIFT || (p == J7_LIFT && !x) ? M7_SW_IN : M7_SW_OUT, 0);
                     if (l->stage == 7 && p == LQ_CRAB && room[ry][x] == 2) add_alt_at(s, p, x, y, M7_SW_IN, 0);          /* the crab machine's room: its shutter, */
+                    if (l->stage == 12 && p >= LQ_CRAB3 - 1 && p <= LQ_CRAB3 && x == (p == LQ_CRAB3 ? 0 : 15) && y >= 8 && y < 12) {   /* the same machine in Wily 3: its shutter is this side's */
+                        if (p == LQ_CRAB3) add_alt_at(s, p, x, y, M7_SW_IN, 0); else { c->attr = M9_AIR; room[ry][x] = 0; }
+                    }
                     if (l->stage == 7 && p == LQ_CRAB - 1 && room[ry][x] == 2) { c->attr = M9_AIR; room[ry][x] = 0; }
-                    if (l->stage == 7 && p == LQ_CRAB && !y && x && x < 15) add_alt_at(s, p, x, y, M7_SW_OUT, 0);         /* and its ceiling's spikes, gone when it is beaten */
+                    if (((l->stage == 7 && p == LQ_CRAB) || (l->stage == 12 && p == LQ_CRAB3)) && !y && x && x < 15) add_alt_at(s, p, x, y, M7_SW_OUT, 0);         /* and its ceiling's spikes, gone when it is beaten */
                     if (l->stage == 4 && ((p == 3 && x == 15 && y < 12) || (p == 27 && x == 2 && y < 8))) {   /* what keeps him in the yard, on the trailer (mm6_turbo7.h) */
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }
@@ -1864,7 +1867,7 @@ static int build_stage7(int s)
                         if (p == SH_PUMPKIN && x >= 2 && x < 5 && y > 12) add_alt_at(s, p, x, y, M7_SW_HOLE, 0);
                         if (p == 26 && x > 13 && y > 1 && y < 8) c->attr = M9_WALL;
                     }
-                    c->pal = (uint8_t)draw7(l, zone, room[ry][x], behind ? far[ry][x] : -1, t);
+                    c->pal = (uint8_t)draw7(l, zone, room[ry][x], behind && !(l->stage == 12 && p == LQ_CRAB3 && !y) ? far[ry][x] : -1, t);   /* (Wily 3: the spikes that go, all alike: MM6 gives each other cell that changes a number in every part of the stage) */
                 }
                 for (int q = 0; q < 4; ++q) {
                     int i = 0;
@@ -1882,7 +1885,7 @@ static int build_stage7(int s)
         a->attr = mm6x7_attr(a->block) == MM7_ICE_IN ? M9_ICE : M9_AIR;
         uint16_t far[16][16];
         const int behind = mm6x7_behind(l, p, far);
-        a->c.pal = (uint8_t)draw7(l, mm6x7_zone(l, p), a->block, behind ? far[a->y][a->x] : -1, t); a->pal9 = (uint8_t)k;   /* (pal9: its place in cell[]) */
+        a->c.pal = (uint8_t)draw7(l, mm6x7_zone(l, p), a->block, behind && !(l->stage == 12 && p == LQ_CRAB3 && !a->y) ? far[a->y][a->x] : -1, t); a->pal9 = (uint8_t)k;   /* (pal9: its place in cell[]) */
         for (int q = 0; q < 4; ++q) {
             int i = 0;
             while (i < n && memcmp(tile[i], t[q], 16)) ++i;

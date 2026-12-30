@@ -342,13 +342,13 @@ static void ai_danger(Obj *o)
 static void burst_tick(int k)
 {
     uint8_t *m = en_stage_ram();
-    const int page = R(0x46F), x = R(0x486), in = page == LQ_CRAB - 1 || (page == LQ_CRAB && x < 30 && !m[BU_IN]), on = mm6x_group_on(k, M7_SW_IN);
+    const int crab = mm6_liquid7_crab(), page = R(0x46F), x = R(0x486), in = page == crab - 1 || (page == crab && x < 30 && !m[BU_IN]), on = mm6x_group_on(k, M7_SW_IN);
     int kind;
-    if (page < LQ_CRAB) m[BU_IN] = 0; else if (!in) m[BU_IN] = 1;
+    if (page < crab) m[BU_IN] = 0; else if (!in) m[BU_IN] = 1;
     mm6_liquid7_tick(1);
-    if (page <= LQ_CRAB && in && !on) mm6_crossover_switch_group(k, M7_SW_IN);
-    if (page >= LQ_CRAB && !in && on) { SOUND(0x35); mm6_crossover_unswitch_group(k, M7_SW_IN); }
-    if (page < LQ_CRAB && mm6x_group_on(k, M7_SW_OUT)) mm6_crossover_unswitch_group(k, M7_SW_OUT);
+    if (page <= crab && in && !on) mm6_crossover_switch_group(k, M7_SW_IN);
+    if (page >= crab && !in && on) { SOUND(0x35); mm6_crossover_unswitch_group(k, M7_SW_IN); }
+    if (page < crab && mm6x_group_on(k, M7_SW_OUT)) mm6_crossover_unswitch_group(k, M7_SW_OUT);
     mm6_liquid7_surface(page, &kind);
     if (still7() && kind == LQ_PURPLE && !en_count(k, T_RAFT)) en_spawn(k, T_RAFT, page * 256 + x, 120, 0);
 }

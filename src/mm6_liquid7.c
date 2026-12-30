@@ -23,10 +23,12 @@
 #include <string.h>
 
 void mm6_view_overlay_liquid7(int on);                  /* mm6_view.c */
-enum { BURST = 6, FULL = 80, TIDE = 720, LOW = 207, SLACK = 1, FEET = 12, FLOOD = 96 };
+enum { BURST = 6, WILY3 = 12, W3_IN = 23, W3_UP = 31, W3_TOP = 112, FULL = 80, TIDE = 720, LOW = 207, SLACK = 1, FEET = 12, FLOOD = 96 };
 static struct { uint8_t rest, flood; } s;                /* the page the picture stood on last; page 13: frames since the purple one came */
 
-static int here(void) { return !cyc_mod_isolated() && mm6_crossover_current() == MM6X_MM7_FIRST + BURST; }
+static int here(void) { return !cyc_mod_isolated() && (mm6_crossover_current() == MM6X_MM7_FIRST + BURST || mm6_crossover_current() == MM6X_MM7_FIRST + WILY3); }
+static int wily(void) { return mm6_crossover_current() == MM6X_MM7_FIRST + WILY3; }
+int mm6_liquid7_crab(void) { return !here() ? -1 : wily() ? LQ_CRAB3 : LQ_CRAB; }
 static int tide(void)
 {
     const uint8_t *m = en_stage_ram();
@@ -37,6 +39,11 @@ static int tide(void)
 int mm6_liquid7_surface(int page, int *kind)
 {
     *kind = LQ_NONE;
+    if (wily()) {                                        /* Wily 3: down through the orange one, and up in the purple one */
+        if (page < W3_IN || page > W3_UP) return 240;
+        *kind = page > LQ_CRAB3 || (page == LQ_CRAB3 && s.flood >= FLOOD) ? LQ_PURPLE : LQ_ORANGE;
+        return page == W3_IN || page == W3_UP ? W3_TOP : 0;
+    }
     if (page >= 6 && page <= LQ_CRAB) {
         *kind = page == LQ_CRAB && s.flood >= FLOOD ? LQ_PURPLE : LQ_ORANGE;
         return page <= 8 ? FULL : 0;
@@ -70,8 +77,8 @@ void mm6_liquid7_tick(int on)
 {
     if (!on) { mm6_view_overlay_liquid7(0); return; }
     if (!R(0xF9)) s.rest = R(0x57);
-    if (R(0x46F) == LQ_CRAB && mm6x_group_on(MM6X_MM7_FIRST + BURST, M7_SW_OUT)) { if (s.flood < FLOOD) ++s.flood; }
-    else if (R(0x46F) < LQ_CRAB) s.flood = 0;
+    if (R(0x46F) == mm6_liquid7_crab() && mm6x_group_on(mm6_crossover_current(), M7_SW_OUT)) { if (s.flood < FLOOD) ++s.flood; }
+    else if (R(0x46F) < mm6_liquid7_crab()) s.flood = 0;
     mm6_view_overlay_liquid7(1);
 }
 
@@ -110,7 +117,7 @@ static int room_of(int y, int page, int *row)
     const int v = cyc_render_line_scroll_y(y) % 240, first = cyc_render_line_scroll_y(0) % 240;
     *row = v;
     if (!R(0xF9)) return page;
-    const int st = MM6X_X9_MM7 + BURST, other = R(0x46F) != s.rest ? R(0x46F) : R(0x57);
+    const int st = MM6X_X9_MM7 + mm6_crossover_current() - MM6X_MM7_FIRST, other = R(0x46F) != s.rest ? R(0x46F) : R(0x57);
     int x0, y0, x1, y1;
     if (other == s.rest || !mm6x9_at(st, s.rest, &x0, &y0) || !mm6x9_at(st, other, &x1, &y1) || y0 == y1) return page;
     const int upper = y0 < y1 ? s.rest : other, lower = y0 < y1 ? other : s.rest;
@@ -139,7 +146,7 @@ int mm6_liquid7_paint(uint32_t *out, int W, int origin, const uint32_t *only)
             if (x >= origin && x < origin + 8 && !(cyc_render_line_mask(y) & 2)) continue;   /* (the console leaves these columns black) */
             const int p = room_of(y, page, &row), top = mm6_liquid7_surface(p, &kind);
             if (kind == LQ_NONE || row < top || (only && (x < origin || x >= origin + 256 || out[y * W + x] != only[y * 256 + x - origin]))) continue;
-            if (p == LQ_CRAB && kind == LQ_ORANGE && s.flood && row >= 240 - 240 * s.flood / FLOOD) kind = LQ_PURPLE;   /* it wells up from the floor */
+            if (p == mm6_liquid7_crab() && kind == LQ_ORANGE && s.flood && row >= 240 - 240 * s.flood / FLOOD) kind = LQ_PURPLE;   /* it wells up from the floor */
             uint32_t *q = out + y * W + x;
             *q = top && row < top + 2 && (row == top) == (((wx + wave) & 15) < 8) ? s_foam[kind - 1] : dyed(kind, *q);
         }

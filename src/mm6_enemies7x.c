@@ -29,10 +29,10 @@
 
 enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        CANVAS = 192, MID = CANVAS / 2,
-       NST = MM6X_MM7_STAGES, MAXK = 256, MAXF = 4096, MAXS = 65536, MAXV = 1792, MAXO = 128, MAXR = 14 };
+       NST = MM6X_MM7_STAGES, MAXK = 320, MAXF = 4096, MAXS = 65536, MAXV = 1792, MAXO = 128, MAXR = 14 };
 enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_ITEM = 31, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
        T_RAIN = 75, T_SPINNER = 1, T_CRAWLER = 2, T_SLED = 12, T_HANGER = 20, T_BEAR = 25, T_FLYER = 33,
-       T_HOP = 17, T_RAPTOR = 24, T_SNAKE = 29, T_ROACH = 52, T_RIDE = 28, T_STEGO = 30, T_BELL = 56, T_REX = 50, T_EYES = 16, T_GUN = 35, T_WORM = 53,
+       T_SCOOT = 39, T_HOP = 17, T_RAPTOR = 24, T_SNAKE = 29, T_ROACH = 52, T_RIDE = 28, T_STEGO = 30, T_BELL = 56, T_REX = 50, T_EYES = 16, T_GUN = 35, T_WORM = 53,
        T_ENGINE = 9, T_CONE = 10, T_TOTEM = 13, T_TYRE = 63, T_TRUCK = 65, T_FACE = 69, T_BAT = 23, T_ARMOUR = 36, T_ZOMBIE = 54, T_PUMPKIN = 59, T_CROW = 62, T_CANDLE = 70, T_LANCER = 72, T_COUNT = 11, T_MINE = 15, T_DIVER = 27, T_CRAB = 38, T_FISH = 73,    /* MM7's own numbers */
        T_SHADE = 0xA0, T_STONE, T_STATUE, T_NOISE, T_CRUSH, T_COFFIN, T_CLOD, T_BLADE, T_WOLF, T_SEED, T_SLAB,
        T_FOAM = 0xB0, T_EMBER, T_RAFT, T_FLAK, T_BURST, T_SOAP, T_LIFTER, T_DANGER, T_SPIKED,
@@ -235,6 +235,7 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_TSHELL, 0x79, 0x74, 0xA9, "Its shell", 58, 42, 0x7F, 2, 1, {36}, {NO}},
     {T_TFIRE, 0x79, 0x74, 0x1A9, "Its fire", 10, 14, 1, 4, 4, {13, 14, 15, 16}, {NO, NO, NO, NO}},
     {T_TURTLE, 0x79, 0x74, 0xA9, "A small turtle", 20, 14, 2, 3, 9, {22, 23, 24, 25, 30, 31, 32, 37, 38}, {NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_SCOOT, 0x3B, 0x48, 0x53, "Rocket platform", 34, 24, 0x7F, 0, 17, {16, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22}, {NO, NO, NO, 29, 30, NO, 29, 30, NO, 29, 30, NO, 29, 30, NO, 29, 30}},   /* stage 3: mm6_wily73.h */
     {T_PUNCH, 0x4B, 0x4F, 104, "His rocket fist", 20, 10, 1, 6, 3, {3, 4, 5}, {NO, NO, NO}},
 };
 /* The frames of T_STEGO and T_RIDE: up to three of their set, the hindmost first, the first `dx` px to the right */
@@ -344,6 +345,17 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {11, 14, {{0x0F, 0x00, 0x30}, {0x0F, 0x16, 0x27}}},
     {11, 15, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
     {11, 23, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},  /* the last machine */
+    {12, 0, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},   /* the purple cannons */
+    {12, 3, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},   /* the soldier */
+    {12, 4, {{0x0F, 0x14, 0x30}, {0x0F, 0x16, 0x27}}},   /* Mets, jets */
+    {12, 7, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x27}}},
+    {12, 12, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},  /* the soldier */
+    {12, 13, {{0x0F, 0x00, 0x30}, {0x0F, 0x16, 0x27}}},  /* the rocket platforms */
+    {12, 16, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
+    {12, 22, {{0x0F, 0x2B, 0x30}, {0x0F, 0x17, 0x27}}},  /* the stegosaurus */
+    {12, 23, {{0x0F, 0x21, 0x30}, {0x0F, 0x16, 0x27}}},  /* the diving Mets */
+    {12, 28, {{0x0F, 0x13, 0x30}, {0x0F, 0x16, 0x27}}},  /* the crab machine */
+    {12, 29, {{0x0F, 0x12, 0x30}, {0x0F, 0x16, 0x27}}},
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. The last two go side by side, 144 px apart. */
@@ -690,6 +702,7 @@ static int opening_build(int s);
 static int wily71_build(int s);
 static void wily71_tick(int k);
 static int wily72_build(int s);
+static int wily73_build(int s);
 static void wily72_tick(int k);
 static int lamp_draw(int i, uint8_t c[CANVAS][CANVAS]);
 static int gutsg_draw(int type, int i, uint8_t c[CANVAS][CANVAS]);
@@ -866,7 +879,7 @@ static int build(int s)
     if (!L) return 0;
     for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
     for (unsigned i = 0; s == 2 && i < sizeof k_log / sizeof k_log[0]; ++i) if (!place(s, T_LOG, (int)i, k_log[i].page, k_log[i].x, 136)) return 0;
-    if (!enemies(s) || (s == 2 && !rex_build()) || (s == 3 && !springs_build(s)) || (s == 4 && !junk_build(s)) || (s == 5 && !turbo_build(s)) || (s == 6 && !burst_build(s)) || (s == 7 && !shade_build(s)) || (s == 8 && !opening_build(s)) || (s == 9 && !museum_build(s)) || (s == 10 && !wily71_build(s)) || (s == 11 && !wily72_build(s))) return 0;
+    if (!enemies(s) || (s == 2 && !rex_build()) || (s == 3 && !springs_build(s)) || (s == 4 && !junk_build(s)) || (s == 5 && !turbo_build(s)) || (s == 6 && !burst_build(s)) || (s == 7 && !shade_build(s)) || (s == 8 && !opening_build(s)) || (s == 9 && !museum_build(s)) || (s == 10 && !wily71_build(s)) || (s == 11 && !wily72_build(s)) || (s == 12 && !wily73_build(s))) return 0;
     s_last = 1;
     if (k_master[s] && !need(s, k_master[s], L->pages - 1)) return 0;
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) {
@@ -973,7 +986,7 @@ void mm6_en7x_tick(int k)
     if (idx(k) == 9) museum_tick(k);
     if (idx(k) == 10) wily71_tick(k);
     if (idx(k) == 11) wily72_tick(k);
-    if (idx(k) == 6) burst_tick(k); else mm6_liquid7_tick(0);
+    if (idx(k) == 6 || idx(k) == 12) burst_tick(k); else mm6_liquid7_tick(0);
 }
 int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_RAIL ? 216 : type == T_GRINDER || type == T_DRUM || type == T_MANE || type == T_WRECK ? 128 : type == T_REX ? 200 : type == T_TRUCK || type == T_PLOW ? 250 : type == T_VENT || type == T_BEAM || type == T_TOWER || type == T_ROCKET || type == T_RAFT || type == T_SLAB ? 128 : type == T_JET ? 160 : type == T_CUP || type == T_LINK || type == T_SCRAP ? 64 : type == T_CHICK ? 32 : type == T_RIDE ? 128 : type == T_STEGO || type == T_MISSILE || type == T_BEE ? 64 : 0; }
 
@@ -2034,6 +2047,7 @@ static void ai_shell(Obj *o)
 #include "mm6_wily71.h"
 #include "mm6_turtle7.h"
 #include "mm6_wily72.h"
+#include "mm6_wily73.h"
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {
@@ -2080,6 +2094,7 @@ AiFn mm6_ai7(uint8_t type)
     case T_BEAM: return ai_beam;
     case T_SUPERB: return ai_superb;
     case T_PUNCH: return ai_punch;
+    case T_SCOOT: return ai_scoot;
     case T_GAMER: return ai_gamer;
     case T_TSHELL: return ai_tshell;
     case T_TFIRE: return ai_tfire;
