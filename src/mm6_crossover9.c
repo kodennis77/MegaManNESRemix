@@ -295,6 +295,11 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM7 + 10] = {0, 28, 25, 4, {14, 21}, {3, 6, 9, 11, 13, 14, 16, 19, 21, 23, 25}, {9, 12, 12},
            {{1, 3}, {2, 3}, {3, 3}, {4, 3}, {5, 3}, {6, 3}, {7, 3}, {8, 3}, {9, 3}, {9, 2}, {10, 2}, {11, 2}, {12, 2}, {12, 3}, {12, 4}, {13, 4}, {14, 4}, {15, 4},
             {16, 4}, {16, 3}, {16, 2}, {16, 1}, {17, 1}, {18, 1}, {19, 1}, {20, 1}, {21, 1}, {22, 1}}, 1ull << 7 | 1ull << 21 | 1ull << 22},
+    /* [MM7] Wily 2: right, up and up again to the room of Bass and Treble (page 10, one of its own, as is the sky after it), up the belts and through the shaft of the
+     * blocks that come and go (pages 15-17), up to the boss doors (rows 8-11). */
+    [MM7 + 11] = {0, 24, 21, 8, {9, 11}, {1, 3, 6, 8, 10, 11, 13, 15, 17, 19, 21}, {11, 7, 12},
+           {{1, 13}, {2, 13}, {3, 13}, {3, 12}, {4, 12}, {4, 11}, {4, 10}, {5, 10}, {5, 9}, {5, 8}, {6, 8}, {7, 8}, {8, 8}, {8, 7}, {8, 6}, {9, 6}, {9, 5}, {9, 4},
+            {9, 3}, {10, 3}, {10, 2}, {10, 1}, {11, 1}, {12, 1}}, 1ull << 9 | 1ull << 10, .cp3 = 22, .row3 = 12},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1671,6 +1676,12 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, int back, uint8_t t
         for (int c = 0; c < 128; ++c) s_dim7[c] = 30 * rgb[c * 3] + 59 * rgb[c * 3 + 1] + 11 * rgb[c * 3 + 2] >= 100 * l->dim[zone] ? MM7_DIM : 0;
         mm6x7_far(rgb, 129, s_far7);
         for (int c = 0; c < 129; ++c) for (int n = 0; n < 64; ++n) if (s_far7[c][n] > 2500) s_far7[c][n] = 2500;   /* past 50 it is just wrong */
+        if (l->stage == 11) {                            /* Wily 2's wall in two colours, and its black; the belts' violet */
+            static const uint8_t k[2][16] = {{0x0F, 0x01, 0x0C, 0x0C, 0x0C, 0x0C, 0x0F, 0x0F, 0x11, 0x11, 0x0C, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F}, {0x0F, 0x0B, 0x0B, 0x0B, 0x0B, 0x0B, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F, 0x0F}},
+                                 violet[5] = {0x24, 0x24, 0x14, 0x14, 0x0F};
+            for (int c = 1; c < 16; ++c) s_far7[96 + c][k[s_sub7 > 1][c]] = 0;
+            for (int c = 0; c < 5; ++c) s_far7[40 + c][violet[c]] = 0;
+        }
         if (!l->stage && mm6x7_block(84, px)) s_far7[px[0]][0x0C] = 0;   /* the opening stage's pits: dark, not the grey that is nearest */
     }
     int any = mm6x7_block(block, px);
@@ -1760,12 +1771,13 @@ static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][
             while (into[*c] != *c) *c = into[*c];
         }
 }
-/* the springs of Spring Man's stage: bit x of a row; bit 16 + x: it pushes sideways */
-static uint32_t s_spring7[M4_MAX_PAGES][16];
+/* the springs of Spring Man's stage, and Wily 2's: bit x of a row; bit 16 + x: it pushes sideways */
+static uint32_t s_spring7[2][M4_MAX_PAGES][16];
 int mm6x7_spring(int page, int x16, int y16)
 {
-    if (page < 0 || page >= M4_MAX_PAGES || x16 < 0 || x16 > 15 || y16 < 0 || y16 > 15) return 0;
-    const uint32_t v = s_spring7[page][y16] >> x16;
+    const int i = mm6_crossover_current() - MM6X_MM7_FIRST;
+    if ((i != 3 && i != 11) || page < 0 || page >= M4_MAX_PAGES || x16 < 0 || x16 > 15 || y16 < 0 || y16 > 15) return 0;
+    const uint32_t v = s_spring7[i == 11][page][y16] >> x16;
     return v & 0x10000 ? 2 : (int)(v & 1);
 }
 static int build_stage7(int s)
@@ -1798,11 +1810,11 @@ static int build_stage7(int s)
                     /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
                     if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
                     if (a == MM7_SHELF) a = ry < 14 && mm6x7_attr(room[ry + 1][x]) == MM7_WALL ? MM7_WALL : MM7_AIR;   /* (the free ones: mm6_wily71.h) */
-                    if (l->stage == 8) {
-                        if (a == MM7_SPRING || a == MM7_SIDE) s_spring7[p][y] |= (a == MM7_SIDE ? 0x10001u : 1u) << x;
+                    if (l->stage == 8 || l->stage == 11) {
+                        if (a == MM7_SPRING || a == MM7_SIDE) s_spring7[l->stage == 11][p][y] |= (a == MM7_SIDE ? 0x10001u : 1u) << x;
                         a = a == MM7_SPRING || a == MM7_SIDE ? MM7_WALL : a;
                     }
-                    c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_WALL || a == MM7_HALF || a == MM7_SCRAP ? M9_WALL : M9_AIR;
+                    c->attr = a == MM7_LADDER ? M9_LADDER : a == MM7_LTOP ? M9_LTOP : a == MM7_SPIKE ? M9_SPIKE : a == MM7_ICE || a == MM7_ICE_IN ? M9_ICE : a == MM7_BELT_R ? 0x2001 : a == MM7_BELT_L ? 0x4001 : a == MM7_WALL || a == MM7_HALF || a == MM7_SCRAP ? M9_WALL : M9_AIR;
                     if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
                     if (l->stage == 1 && room[ry][x] >= 8 && room[ry][x] <= 10) add_alt_at(s, p, x, y, M7_SW_BRIDGE, 11);   /* (the cave's wall) */
                     if (l->stage == 1 && p == r->pages - 1 && y == 13 && x && x < 15) add_alt_at(s, p, x, y, M7_SW_FLOOR, x & 1 ? 14 : 16);

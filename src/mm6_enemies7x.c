@@ -29,7 +29,7 @@
 
 enum { FRAMES = 0x73600, LAYOUTS = 0xF6A1, VTILES = 512,
        CANVAS = 192, MID = CANVAS / 2,
-       NST = MM6X_MM7_STAGES, MAXK = 200, MAXF = 3072, MAXS = 49152, MAXV = 1792, MAXO = 128, MAXR = 14 };
+       NST = MM6X_MM7_STAGES, MAXK = 256, MAXF = 4096, MAXS = 65536, MAXV = 1792, MAXO = 128, MAXR = 14 };
 enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT = 18, T_FAN = 19, T_ITEM = 31, T_BIRD = 21, T_HELMET = 22, T_TOP = 26,
        T_RAIN = 75, T_SPINNER = 1, T_CRAWLER = 2, T_SLED = 12, T_HANGER = 20, T_BEAR = 25, T_FLYER = 33,
        T_HOP = 17, T_RAPTOR = 24, T_SNAKE = 29, T_ROACH = 52, T_RIDE = 28, T_STEGO = 30, T_BELL = 56, T_REX = 50, T_EYES = 16, T_GUN = 35, T_WORM = 53,
@@ -43,7 +43,7 @@ enum { T_CANNON = 3, T_JET = 5, T_WALKER = 6, T_FEET = 7, T_SHIELD = 14, T_LIFT 
        T_BRIDGE,                                         /* (class 0, type 3 of MM7's list) */
        T_CLOUD = 0xF0, T_FREEZE, T_SNOW, T_DAGGER, T_BLOCK, T_SLASH, T_CLAW, T_GOO, T_SPRING, T_FIST, T_COIL,
        T_JUNK, T_SCRAP, T_HEAP, T_TURBO,
-       T_GRINDER = 0x80, T_DRUM, T_MANE, T_WRECK, T_BASS, T_BASSHOT, T_CAPSULE, T_MASH, T_MASHHEAD, T_RAIL, T_BIGSHOT, T_GUTSG, T_BOULDER, T_RUBBLE };   /* what they fire: kinds of their own here; from T_CLOUD on, the Robot Masters' */
+       T_GRINDER = 0x80, T_DRUM, T_MANE, T_WRECK, T_BASS, T_BASSHOT, T_CAPSULE, T_MASH, T_MASHHEAD, T_RAIL, T_BIGSHOT, T_GUTSG, T_BOULDER, T_RUBBLE, T_TOWER, T_LAMP };   /* what they fire: kinds of their own here; from T_CLOUD on, the Robot Masters' */
 
 /* A kind's frame i is frame f[i] of its set over frame g[i] of it (g 0xFF: nothing under it). set, block and pal as in MM7's enemy table
  * (file $9489 + 5 * type: block, set, damage, -, energy). The boxes are by the pictures.
@@ -225,6 +225,9 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_GUTSG, 0x66, 0x66, 155, "Guts Man G", 34, 48, 0x1B, 4, 27, {0}, {0}},
     {T_BOULDER, 0x66, 0x66, 155, "His boulder", 28, 28, 0x7F, 4, 1, {7}, {NO}},
     {T_RUBBLE, 0x66, 0x66, 155, "A piece of it", 14, 14, 1, 3, 2, {11, 12}, {NO, NO}},
+    /* stage 2: mm6_wily72.h */
+    {T_TOWER, 0x30, 0x3E, 0x48, "The tower's flames", 10, 20, 0x7F, 4, 1, {0}, {NO}},
+    {T_LAMP, 0x30, 0x3E, 0x48, "A block's lamps", 8, 8, 0x7F, 0, 4, {0}, {NO}},
 };
 /* The frames of T_STEGO and T_RIDE: up to three of their set, the hindmost first, the first `dx` px to the right */
 static const struct { uint8_t part[3]; int8_t dx; } k_stego[11] = {
@@ -260,7 +263,7 @@ static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_
                                       {T_TRUCK, T_PLOW}, {T_CONE, T_PELLET}, {T_TOTEM, T_KEG}, {T_FACE, T_ROCKET}, {T_TURBO, T_FIRE},
                                       {T_MINE, T_FLAK}, {T_DIVER, T_PELLET}, {T_CRAB, T_FOAM}, {T_CRAB, T_EMBER}, {T_BURST, T_SOAP}, {T_BURST, T_LIFTER}, {T_BURST, T_DANGER}, {T_BURST, T_SPIKED},
                                       {T_ZOMBIE, T_COFFIN}, {T_ZOMBIE, T_CLOD}, {T_ARMOUR, T_BLADE}, {T_PUMPKIN, T_SEED}, {T_SHADE, T_STONE}, {T_SHADE, T_STATUE}, {T_SHADE, T_NOISE}, {T_SHADE, T_CRUSH},
-                                      {T_GRINDER, T_DRUM}, {T_GRINDER, T_MANE}, {T_GRINDER, T_WRECK}, {T_GRINDER, T_MET}, {T_BASS, T_BASSHOT}, {T_MASH, T_MASHHEAD}, {T_GUTSG, T_BOULDER}, {T_GUTSG, T_RUBBLE}};
+                                      {T_GRINDER, T_DRUM}, {T_GRINDER, T_MANE}, {T_GRINDER, T_WRECK}, {T_GRINDER, T_MET}, {T_BASS, T_BASSHOT}, {T_MASH, T_MASHHEAD}, {T_GUTSG, T_BOULDER}, {T_GUTSG, T_RUBBLE}, {T_TOWER, T_LAMP}};
 /* the Robot Master of a stage: he waits in its last room */
 static const uint8_t k_master[NST] = {T_CLOUD, T_FREEZE, T_SLASH, T_SPRING, T_JUNK, T_TURBO, T_BURST, T_SHADE};
 /* The sprite colours of the pages from `page` on; a stage's last row is the Robot Master's room. A kind takes those of the first page it stands on, so a kind's pages must have the same */
@@ -325,6 +328,14 @@ static const struct { uint8_t stage, page, pal[2][3]; } k_colour[] = {
     {10, 22, {{0x0F, 0x10, 0x30}, {0x0F, 0x00, 0x27}}},  /* Bass */
     {10, 23, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
     {10, 27, {{0x0F, 0x10, 0x30}, {0x0F, 0x16, 0x27}}},  /* Guts Man */
+    {11, 0, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
+    {11, 10, {{0x0F, 0x10, 0x30}, {0x0F, 0x16, 0x27}}},  /* Bass with Treble */
+    {11, 11, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
+    {11, 12, {{0x0F, 0x00, 0x30}, {0x0F, 0x16, 0x27}}},  /* the totem's iron */
+    {11, 13, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
+    {11, 14, {{0x0F, 0x00, 0x30}, {0x0F, 0x16, 0x27}}},
+    {11, 15, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},
+    {11, 23, {{0x0F, 0x1A, 0x30}, {0x0F, 0x16, 0x27}}},  /* the last machine */
 };
 /* Objects that a stage controller of MM7 makes, not its list: the clouds of Cloud Man's stage go round, clockwise, around x, y. `at`: where
  * on its way each is at clock 0. The last two go side by side, 144 px apart. */
@@ -670,6 +681,9 @@ static int shade_build(int s);
 static int opening_build(int s);
 static int wily71_build(int s);
 static void wily71_tick(int k);
+static int wily72_build(int s);
+static void wily72_tick(int k);
+static int lamp_draw(int i, uint8_t c[CANVAS][CANVAS]);
 static int gutsg_draw(int type, int i, uint8_t c[CANVAS][CANVAS]);
 static int museum_build(int s);
 static int museum_draw(int type, int i, uint8_t c[CANVAS][CANVAS]);
@@ -731,6 +745,7 @@ static int make_kind(int s, int t, int page)
         if (kd->type == T_GRINDER) { if (!grinder_draw(i, c) || !cut(s, c, colours(s, page), 12)) return 0; continue; }
         if (kd->type >= T_CAPSULE && kd->type <= T_MASHHEAD) { if (!museum_draw(kd->type, i, c) || !cut(s, c, colours(s, page), kd->type == T_MASHHEAD ? 4 : 10)) return 0; continue; }
         if (kd->type >= T_GUTSG && kd->type <= T_RUBBLE) { if (!gutsg_draw(kd->type, i, c) || !cut(s, c, colours(s, page), kd->type == T_GUTSG ? 9 : 5)) return 0; continue; }
+        if (kd->type == T_LAMP) { if (!lamp_draw(i, c) || !cut(s, c, colours(s, page), 1)) return 0; continue; }
         if (kd->type == T_TRUCK) { if (!truck_draw(i, c) || !cut(s, c, colours(s, page), 8)) return 0; continue; }
         if (kd->type == T_STEGO || kd->type == T_RIDE) {
             const int st = kd->type == T_STEGO;
@@ -818,7 +833,7 @@ static int enemies(int s)
         if (type == T_ROACH && mm6x7_u8(a + 2) & 0x80) type = T_WELDER;
         if (!type) type = T_MET;
         if (type == T_LANCER && !mm6x7_u8(a + 2)) type = T_WOLF;
-        if ((type == T_BAT || type == T_ARMOUR || type == T_ZOMBIE || type == T_PUMPKIN || type == T_CROW || type == T_CANDLE || type == T_LANCER || type == T_WOLF) && s != 7) continue;
+        if (((type == T_BAT && s != 11) || type == T_ARMOUR || type == T_ZOMBIE || type == T_PUMPKIN || type == T_CROW || type == T_CANDLE || type == T_LANCER || type == T_WOLF) && s != 7) continue;
         int x = mm6x7_u16(a + 3), y = mm6x7_u16(a + 5), p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, y >> 8);
         if ((mm6x7_u8(a) != 3 && !bridge) || (type == T_ITEM ? mm6_en7x_item((uint8_t)type, mm6x7_u8(a + 2)) < 0 : kind_of(type) < 0)) continue;
         if (p < 0 && (y & 255) < 16 && y >= 256) { p = mm6x9_page_of(MM6X_X9_MM7 + s, x >> 8, (y >> 8) - 1); y = 239; }
@@ -831,7 +846,7 @@ static int enemies(int s)
 }
 static int build(int s)
 {
-    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum", "wily71"};
+    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum", "wily71", "wily72"};
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);
@@ -840,7 +855,7 @@ static int build(int s)
     if (!L) return 0;
     for (int i = 0; i < NLIFT; ++i) if (k_lift[i].stage == s && !place(s, T_LIFT, 0, k_lift[i].page, k_lift[i].x, k_lift[i].y)) return 0;
     for (unsigned i = 0; s == 2 && i < sizeof k_log / sizeof k_log[0]; ++i) if (!place(s, T_LOG, (int)i, k_log[i].page, k_log[i].x, 136)) return 0;
-    if (!enemies(s) || (s == 2 && !rex_build()) || (s == 3 && !springs_build(s)) || (s == 4 && !junk_build(s)) || (s == 5 && !turbo_build(s)) || (s == 6 && !burst_build(s)) || (s == 7 && !shade_build(s)) || (s == 8 && !opening_build(s)) || (s == 9 && !museum_build(s)) || (s == 10 && !wily71_build(s))) return 0;
+    if (!enemies(s) || (s == 2 && !rex_build()) || (s == 3 && !springs_build(s)) || (s == 4 && !junk_build(s)) || (s == 5 && !turbo_build(s)) || (s == 6 && !burst_build(s)) || (s == 7 && !shade_build(s)) || (s == 8 && !opening_build(s)) || (s == 9 && !museum_build(s)) || (s == 10 && !wily71_build(s)) || (s == 11 && !wily72_build(s))) return 0;
     s_last = 1;
     if (k_master[s] && !need(s, k_master[s], L->pages - 1)) return 0;
     for (unsigned i = 0; i < sizeof k_colour / sizeof k_colour[0]; ++i) {
@@ -939,16 +954,17 @@ void mm6_en7x_tick(int k)
     const int t = (clock7() + 1) % CLOCK;
     en_stage_ram()[0] = (uint8_t)t; en_stage_ram()[1] = (uint8_t)(t >> 8);
     if (idx(k) == 2) rex_draw(k);
-    if (idx(k) == 3) mm6_player7_springs();
+    if (idx(k) == 3 || idx(k) == 11) mm6_player7_springs();
     if (idx(k) == 4) junk_shutters(k);
     if (idx(k) == 5) turbo_tick(k);
     if (idx(k) == 7) shade_tick(k);
     if (idx(k) == 8) opening_tick(k);
     if (idx(k) == 9) museum_tick(k);
     if (idx(k) == 10) wily71_tick(k);
+    if (idx(k) == 11) wily72_tick(k);
     if (idx(k) == 6) burst_tick(k); else mm6_liquid7_tick(0);
 }
-int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_RAIL ? 216 : type == T_GRINDER || type == T_DRUM || type == T_MANE || type == T_WRECK ? 128 : type == T_REX ? 200 : type == T_TRUCK || type == T_PLOW ? 250 : type == T_VENT || type == T_BEAM || type == T_ROCKET || type == T_RAFT || type == T_SLAB ? 128 : type == T_JET ? 160 : type == T_CUP || type == T_LINK || type == T_SCRAP ? 64 : type == T_CHICK ? 32 : type == T_RIDE ? 128 : type == T_STEGO || type == T_MISSILE || type == T_BEE ? 64 : 0; }
+int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_RAIL ? 216 : type == T_GRINDER || type == T_DRUM || type == T_MANE || type == T_WRECK ? 128 : type == T_REX ? 200 : type == T_TRUCK || type == T_PLOW ? 250 : type == T_VENT || type == T_BEAM || type == T_TOWER || type == T_ROCKET || type == T_RAFT || type == T_SLAB ? 128 : type == T_JET ? 160 : type == T_CUP || type == T_LINK || type == T_SCRAP ? 64 : type == T_CHICK ? 32 : type == T_RIDE ? 128 : type == T_STEGO || type == T_MISSILE || type == T_BEE ? 64 : 0; }
 
 /* sin of n / d of a turn, * 256 (Bhaskara's formula: within 0.2 %, and the same on every machine) */
 static int sine(int n, int d)
@@ -2005,6 +2021,7 @@ static void ai_shell(Obj *o)
 #include "mm6_open7.h"
 #include "mm6_museum7.h"
 #include "mm6_wily71.h"
+#include "mm6_wily72.h"
 AiFn mm6_ai7(uint8_t type)
 {
     switch (type) {
@@ -2049,6 +2066,8 @@ AiFn mm6_ai7(uint8_t type)
     case T_KEG: return ai_keg;
     case T_VENT: return ai_vent;
     case T_BEAM: return ai_beam;
+    case T_TOWER: return ai_tower;
+    case T_LAMP: return ai_lamp;
     case T_FACE: return ai_face;
     case T_ROCKET: return ai_rocket;
     case T_TURBO: return ai_turbo;

@@ -117,7 +117,7 @@ static int on_move(uint16_t addr)
         int lift;
         const int was = (int16_t)(R(0x5C8) << 8 | R(0x5B1)), vy = mm6_liquid7_move(was, R(0x94) != 7, &lift);
         if (lift) { set_vy(vy); s_thrown = R(0x5B1); }
-        else if (mm6_crossover_current() != MM6X_MM7_FIRST + 3) s_thrown = 0;
+        else if (mm6_crossover_current() != MM6X_MM7_FIRST + 3 && mm6_crossover_current() != MM6X_MM7_FIRST + 11) s_thrown = 0;
         if (!lift && vy != was) { W(0x5C8, vy >> 8); W(0x5B1, vy); }
     }
     if (R(0x5C8) >= 6 && R(0x5C8) < 0x80 && (R(0x5C8) > 6 || R(0x5B1) > 0x0C)) { W(0x5C8, 6); W(0x5B1, 0x0C); }

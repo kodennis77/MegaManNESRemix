@@ -712,7 +712,7 @@ static int on_up9(uint16_t a)
         s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);
         return 0;
     }
-    if (!cyc_mod_isolated() && mm6_crossover_current() == MM6X_MM7_FIRST + 10 && R(O_XPAGE) == 19 && R(0x94) != 4 && R(0x5C8) >= 0x80 && !R(O_YPAGE) && R(O_Y) < 8 && pl_alive()) {   /* [MM7] Wily 1: from page 19's ledge he jumps up into the room above */
+    if (!cyc_mod_isolated() && ((mm6_crossover_current() == MM6X_MM7_FIRST + 10 && R(O_XPAGE) == 19) || (mm6_crossover_current() == MM6X_MM7_FIRST + 11 && (R(O_XPAGE) == 15 || R(O_XPAGE) == 16))) && R(0x94) != 4 && R(0x5C8) >= 0x80 && !R(O_YPAGE) && R(O_Y) < 8 && pl_alive()) {   /* [MM7] Wily 1: from page 19's ledge he jumps up into the room above; Wily 2: up the tower */
         if (!mm6_player7_room_above()) return 0;
         s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);
         return 0;
