@@ -379,8 +379,8 @@ const uint8_t *mm6_en7x_weapon_chr(void)
         {11, -37, -16}, {11, -29, -16}, {11, -37, -8}, {11, -29, -8}, {11, -21, -8}, {11, -21, 0},
         {12, -37, -16}, {12, -29, -16}, {12, -21, -16}, {12, -37, -8}, {12, -29, -8},
     };
-    enum { BOLT = 28, ICE = 18, CLAW = sizeof claw / sizeof claw[0], COIL = 9, JUNK = 6, FIRE = 8 };
-    static uint8_t chr[(BOLT + ICE + CLAW + COIL + JUNK + FIRE) * 16];
+    enum { BOLT = 28, ICE = 18, CLAW = sizeof claw / sizeof claw[0], COIL = 9, JUNK = 6, FIRE = 8, WRAP = 25 };
+    static uint8_t chr[(BOLT + ICE + CLAW + COIL + JUNK + FIRE + WRAP) * 16];
     static int done;
     if (done) return chr;
     if (!mm6_crossover_has_mm7()) return NULL;
@@ -462,6 +462,28 @@ const uint8_t *mm6_en7x_weapon_chr(void)
         if (!draw_set(0x3F, i / 4, 0, c)) return NULL;
         for (int p = 0; p < 64; ++p) {
             const unsigned v = c[y0 + p / 8][x0 + p % 8], g = rgb[3 * v + 1], q = !v ? 0 : g > 150 ? 2 : g > 40 ? 3 : 1;
+            chr[t * 16 + p / 8] |= (uint8_t)((q & 1) << (7 - p % 8));
+            chr[t * 16 + 8 + p / 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
+        }
+    }
+    /* Danger Wrap's, set $42, colours $5A: a bubble at three quarters (frames 4, 5, 6: corner, bottom, side of its lower right, and its gleam),
+     * the mine's left half falling (9), how it grows (0, 1, 2 at two thirds), the mine's left half open (11) and lit (13) */
+    static const struct { uint8_t f, how; int8_t x, y; } wrap[WRAP] = {
+        {4, 1, 4, 4}, {4, 1, -4, 4}, {4, 1, 4, -4}, {4, 2, -6, -11}, {5, 1, 4, 4}, {5, 1, -4, 4}, {5, 1, 4, -4}, {5, 2, -8, -10},
+        {6, 1, 4, 4}, {6, 1, -4, 4}, {6, 1, 4, -4}, {6, 2, -9, -10}, {9, 0, -8, -5}, {9, 0, -8, 3}, {0, 0, -4, -4}, {1, 0, 0, 0}, {2, 3, 0, 0},
+        {11, 0, -12, -7}, {11, 0, -4, -7}, {11, 0, -12, 1}, {11, 0, -4, 1}, {13, 0, -12, -7}, {13, 0, -4, -7}, {13, 0, -12, 1}, {13, 0, -4, 1}};
+    if (!mm6x7_colours(0x5A, rgb)) return NULL;
+    for (int i = 0; i < WRAP; ++i, ++t) {
+        static uint8_t c[CANVAS][CANVAS];
+        memset(s_vram, 0, sizeof s_vram); memset(c, 0, sizeof c);
+        if (!draw_set(0x42, wrap[i].f, 0, c)) return NULL;
+        const int a = wrap[i].how == 0 ? 1 : wrap[i].how == 3 ? 3 : 4, b = wrap[i].how == 0 ? 1 : wrap[i].how == 3 ? 2 : 3;
+        for (int p = 0; p < 64; ++p) {
+            const int x = 2 * (wrap[i].x + p % 8) + 1, y = 2 * (wrap[i].y + p / 8) + 1;
+            const int gleam = x * x + y * y <= 18 * 18;
+            const unsigned v = c[MID - 64 + (y * a + 128 * b) / (2 * b)][MID - 64 + (x * a + 128 * b) / (2 * b)];
+            unsigned q = !v ? 0 : rgb[3 * v + 1] > 150 ? 2 : rgb[3 * v] > 90 ? 3 : 1;
+            if ((wrap[i].how == 1 && gleam) || (wrap[i].how == 2 && (!gleam || q != 2))) q = 0;
             chr[t * 16 + p / 8] |= (uint8_t)((q & 1) << (7 - p % 8));
             chr[t * 16 + 8 + p / 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
         }

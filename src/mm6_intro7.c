@@ -84,7 +84,7 @@ void mm6_intro7_picture(int stage, int t, uint8_t (*dot)[256], uint8_t band[15])
 int mm6_intro7_bg_colors(int stage, int t, uint8_t out[16])
 {
     static const uint8_t pal[3][3] = {{0x02, 0x1C, 0x3B}, {0x01, 0x1C, 0x3B}, {0x01, 0x27, 0x30}}, white[4] = {0x30, 0x10, 0x00, 0x0F};
-    static const uint8_t k_name[MM6X_MM7_STAGES] = {0x27, 0x21, 0x2A, 0x16, 0x28, 0x16};   /* the name's colour: Cloud Man orange, Freeze Man ice, Slash Man green, Spring Man red, Junk Man yellow, Turbo Man red */
+    static const uint8_t k_name[MM6X_MM7_STAGES] = {0x27, 0x21, 0x2A, 0x16, 0x28, 0x16, 0x24};   /* the name's colour: Cloud Man orange, Freeze Man ice, Slash Man green, Spring Man red, Junk Man yellow, Turbo Man red, Burst Man pink */
     const int f = t - T_STAND, n = f < 0 ? 3 : f < 10 ? 0 : f < 20 ? 1 : f < 30 ? 2 : 3;
     for (int r = 0; r < 4; ++r)
         for (int c = 0; c < 4; ++c) out[4 * r + c] = c ? r % 3 == 2 && c == 2 ? k_name[stage] : pal[r % 3][c - 1] : white[n];

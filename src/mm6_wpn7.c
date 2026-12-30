@@ -34,7 +34,13 @@
  *    - New B press, 2 of 28 units; one at a time. Four balls of fire go round him clockwise, 27 frames a round, out to 16 px in 16 frames; then
  *      the wheel rolls off at 4 px a frame, along the floor, and falls where there is none.
  *    - What it meets, a wall too, is its end: it closes up in 6 frames. It hits once.
- *    Differences: 14 px out (he is smaller), 2 to an enemy. MM7's Mega Man lifts his arms and stands still until it rolls. */
+ *    Differences: 14 px out (he is smaller), 2 to an enemy. MM7's Mega Man lifts his arms and stands still until it rolls.
+ * 75 Danger Wrap, Burst Man's (weapon number 7, sprite set $42):
+ *    - New B press, 2 of 28 units; one at a time. It grows for 13 frames 30 px ahead of him, 6 above his middle: a bubble with a mine in it. It
+ *      drifts on, 1.5 px a frame and ever slower (up held: a quarter of that), and rises, ever faster.
+ *    - Down held: the mine alone. It falls to the floor and opens; from 160 frames on it blinks, at 180 it goes off.
+ *    Differences: MM7's bubble closes round a small enemy and lifts it away; here it bursts and does 3, the mine 4. The bubble is three
+ *    quarters of its size, and 24 px ahead (he is smaller). */
 #include "mm6_weapons_ai.h"
 #include <math.h>
 
@@ -429,6 +435,87 @@ static void wheel_draw(void)
 }
 static const WpnDef k_scorch_wheel = {wheel_fire, wheel_shot, 0, 0, wheel_draw, 0};
 const WpnDef *mm6_wpn7_wheel(void) { return &k_scorch_wheel; }
+
+/* ---- Danger Wrap. aux: 0 level, 1 up, 2 a mine */
+#define K_WRAP 75
+enum { WRAP_GROW, WRAP_FLOAT, WRAP_POP, WRAP_FALL, WRAP_LIE, WRAP_BLAST };
+static int wrap_fire(int k)
+{
+    int x, y;
+    if (!(wpn_buttons_new() & 0x40) || wpn_energy(k) < 0 || !wpn_can_shoot() || wpn_count(k, -1)) return 0;
+    const int right = wpn_player_right(), pad = wpn_buttons_held();
+    wpn_player_pos(&x, &y);
+    const int s = wpn_spawn(k, 0, x + (right ? 24 : -24), y - 4, right, 0xE3, wpn_hitbox(20, 20), 1, 7);
+    if (s < 0) return 0;
+    W(0x03E5 + s, pad & 8 ? 1 : pad & 4 ? 2 : 0);
+    wpn_mask_clear(W_MISC);
+    wpn_use(k, 2);
+    return 1;
+}
+static void wrap_blast(Shot *o)
+{
+    const int x = wpx(o->x), y = wpx(o->y) - 4;
+    o->phase = WRAP_BLAST; o->timer = 0; o->vx = o->vy = 0; o->shot = 0xE4; o->hitbox = wpn_hitbox(32, 32);
+    wpn_explode(o);
+    for (int i = 0; i < 4; ++i) wpn_explosion_at(o->k, x + (i & 1 ? 9 : -9), y + (i & 2 ? 9 : -9));
+    SOUND(0x27);
+}
+static void wrap_shot(Shot *o)
+{
+    const int d = o->right ? 1 : -1;
+    int t;
+    o->nohit = 1;
+    ++o->timer;
+    if (o->phase >= WRAP_FALL) {
+        if (o->phase == WRAP_BLAST) {
+            (void)wpn_hit_once(o, o->shot, W_MISC);
+            if (o->timer >= wpn_expl_frames()) o->fate = 2;
+            return;
+        }
+        o->vy += 0x30;
+        if (o->vy > 0x600) o->vy = 0x600;
+        o->y += o->vy;
+        const int x = wpx(o->x), y = wpx(o->y);
+        if (y >= 248 || !wpn_on_screen_x(x, 16)) { o->fate = 2; return; }
+        if (y >= 8 && wpn_solid(x, y + 9)) {
+            int up = 0;
+            while (up < 12 && wpn_solid(x, y + 8 - up)) ++up;
+            o->y = (y - up) * 256; o->vy = 0; o->phase = WRAP_LIE;
+        } else if (o->vy > 0x100) o->phase = WRAP_FALL;
+        o->anim = o->phase == WRAP_FALL ? 6 : o->timer >= 147 && o->timer & 4 ? 8 : 7;
+        if (o->timer >= 167 || wpn_target_box(x, y, 9, 8, 0x15, 0) >= 0) wrap_blast(o);
+        return;
+    }
+    if (o->phase == WRAP_GROW) {
+        o->anim = o->timer < 2 ? 3 : o->timer < 6 ? 4 : 5;
+        if (o->timer < 13) return;
+        o->timer = 0;
+        if (o->aux == 2) { o->phase = WRAP_FALL; o->anim = 6; o->vy = 0; return; }
+        o->phase = WRAP_FLOAT; o->vx = o->aux ? 0x54 * d : 0x180 * d; o->vy = 0;
+    }
+    if (o->phase == WRAP_POP) { o->anim = o->timer < 4 ? 5 : 4; if (o->timer >= 7) o->fate = 2; return; }
+    const int least = o->aux ? 0x1F : 0xB3;
+    if (o->vx * d > least) o->vx -= (o->aux ? 1 : 4) * d;
+    o->vy = o->vy > -0x20D ? o->vy - 11 : -0x20D;
+    o->x += o->vx; o->y += o->vy;
+    o->timer %= 40;
+    o->anim = o->timer < 12 ? 1 : o->timer < 20 ? 0 : o->timer < 32 ? 1 : 2;
+    const int x = wpx(o->x), y = wpx(o->y);
+    if (!wpn_on_screen_x(x, 12) || y < -12) { o->fate = 2; return; }
+    if ((t = wpn_target_box(x, y, 11, 11, 0x15, 0)) >= 0) {
+        if (strike(t, o->shot)) wpn_explosion_at(o->k, x, y);
+        o->phase = WRAP_POP; o->timer = 0;
+        return;
+    }
+    if (y >= 16 && wpn_solid(x, y - 6)) { o->phase = WRAP_POP; o->timer = 0; SOUND(0x25); }
+}
+static int wrap_set(void)                            /* the bubble's tiles, or the others */
+{
+    const int s = wpn_find(K_WRAP, -1, -1);
+    return s > 0 && R(O_PHASE + s) != WRAP_FLOAT;
+}
+static const WpnDef k_danger_wrap = {wrap_fire, wrap_shot, 0, 0, 0, wrap_set};
+const WpnDef *mm6_wpn7_wrap(void) { return &k_danger_wrap; }
 
 static const WpnDef k_bolt = {bolt_fire, bolt_shot, 0, 0, 0, bolt_set};
 const WpnDef *mm6_wpn7_bolt(void) { return &k_bolt; }

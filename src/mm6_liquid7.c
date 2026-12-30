@@ -16,6 +16,8 @@
 #include "mm6_crossover9.h"
 #include "mm6_enemies_ai.h"
 #include "mm6_keep.h"
+#include "mm6_weapons.h"
+#include "mm6_wget.h"
 #include "cyc_mod.h"
 #include "cyc_render.h"
 #include <string.h>
@@ -114,9 +116,16 @@ static int room_of(int y, int page, int *row)
     const int upper = y0 < y1 ? s.rest : other, lower = y0 < y1 ? other : s.rest;
     return v >= first ? upper : lower;
 }
+/* the stage is what the picture shows: not a menu, not the screens after it, and there is light */
+static int shown(void)
+{
+    if (!here() || mm6_crossover_menu() || mm6_weapons_menu_open() || mm6_wget_on()) return 0;
+    for (int i = 0; i < 16; ++i) if (i % 4 && (cyc_render_palette(i) & 15) < 13) return 1;
+    return 0;
+}
 int mm6_liquid7_paint(uint32_t *out, int W, int origin, const uint32_t *only)
 {
-    if (!here()) return 0;
+    if (!shown()) return 0;
     int near = 0, kind;
     for (int p = R(0x57) - 1; p <= R(0x57) + 2; ++p) near |= p >= 0 && mm6_liquid7_surface(p, &kind) < 240;
     if (!near || !out) return near;

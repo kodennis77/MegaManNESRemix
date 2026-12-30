@@ -308,7 +308,7 @@ static void ai_danger(Obj *o)
         o->y += o->vy;
         if (o->y > 191 << 8) o->y = 191 << 8;
         if (o->y < 32 << 8) { o->fate = 5; return; }
-        if (dx > -13 && dx < 13 && dy > -20 && dy < 20 && R(0x94) != 6 && !(R(0xA2) & 0x3F) && !en_offscreen(o)) {
+        if (dx > -16 && dx < 16 && dy > -20 && dy < 20 && R(0x94) != 6 && !(R(0xA2) & 0x3F) && !en_offscreen(o)) {
             for (int s = FIRST_SLOT; s <= LAST_SLOT; ++s) if (s != o->slot && en_slot_kind(s) == T_DANGER && R(O_PHASE + s) == 2) return;   /* (one at a time) */
             o->phase = 2; o->timer = 0; o->aux = 0; o->vy = 0; SOUND(0x3B);
         }

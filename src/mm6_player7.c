@@ -109,6 +109,10 @@ static int on_move(uint16_t addr)
     }
     if (s_spring.held) v = 0;
     W(0xED, v >> 8); W(0xEB, v);
+    if (R(0x94) == 7 && R(0x40) & 8 && !R(0x4B4)) {      /* a ladder's lower end: MM7's middle is 4 px higher than MM6's, and some are only just in reach (4 px more: he catches them) */
+        const int s = mm6_crossover_current(), x = R(0x46F) << 8 | R(0x486), y = R(0x4CB);
+        if (y >= 8 && mm6_crossover_mm2_tile(s, x, y) == 0 && mm6_crossover_mm2_tile(s, x, y - 8) == 4) W(0x4CB, (y & 0xF0) - 1);
+    }
     if (R(0x94) <= 3 || R(0x94) == 7) {                  /* Burst Man's liquids */
         int lift;
         const int was = (int16_t)(R(0x5C8) << 8 | R(0x5B1)), vy = mm6_liquid7_move(was, R(0x94) != 7, &lift);

@@ -115,8 +115,8 @@ static int pick10(const Weak *b)
     default: return 0;
     }
 }
-/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick, Freeze Cracker where Ice Slasher is, Slash Claw where Rolling Cutter is, Wild Coil where Super Arm is, Junk Shield where Hyper Bomb is, Scorch Wheel where Fire Storm is; the row's pick for game g (1-7, 9, 10) */
-static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : b->pick[0] == 45 ? 70 : b->pick[0] == 43 ? 71 : b->pick[0] == 44 ? 72 : b->pick[0] == 46 ? 73 : b->pick[0] == 47 ? 74 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
+/* [MM7] Thunder Bolt where MM1's Thunder Beam is the pick, Freeze Cracker where Ice Slasher is, Slash Claw where Rolling Cutter is, Wild Coil where Super Arm is, Junk Shield where Hyper Bomb is (Danger Wrap where MM5's Napalm Bomb is too), Scorch Wheel where Fire Storm is; the row's pick for game g (1-7, 9, 10) */
+static int pick_of(const Weak *b, int g) { return g == 7 ? (b->pick[0] == 48 ? 69 : b->pick[0] == 45 ? 70 : b->pick[0] == 43 ? 71 : b->pick[0] == 44 ? 72 : b->pick[0] == 46 ? (b->pick[4] == 39 ? 75 : 73) : b->pick[0] == 47 ? 74 : 0) : g == 10 ? pick10(b) : g == 9 ? pick9(b) : g >= 1 && g <= 6 ? b->pick[g - 1] : 0; }
 static int own_game(int boss) { return boss < 32 ? 2 + boss / 8 : boss < MM6_WEAK_MM6 ? 1 : 6; }
 
 int mm6_weak_pick(int boss, int g)
@@ -156,15 +156,17 @@ static const Weak k_weak10[8] = {
 static int is_mm10(int stage) { return stage >= MM10_FIRST && stage < MM10_FIRST + (int)(sizeof k_weak10 / sizeof k_weak10[0]); }
 /* [MM7] Its Robot Masters. Cloud Man is weak to Danger Wrap, a bomb, in MM7; his own weapon does 2, as there.
  * Freeze Man: to Junk Shield (4) and Scorch Wheel (3); of those the other games have fire. Slash Man: to Freeze Cracker,
- * Spring Man: to Slash Claw, Junk Man: to Thunder Bolt (k_dmg7 below). Turbo Man: to Noise Crush there; of those the other games have, water, and what pulls iron */
+ * Spring Man: to Slash Claw, Junk Man: to Thunder Bolt (k_dmg7 below). Turbo Man: to Noise Crush there; of those the other games have, water, and what pulls iron. Burst Man: to Scorch Wheel (4)
+ * and Freeze Cracker (4); of those the other games have fire, and Needle Cannon for his bubbles */
 #define MM7_FIRST 189                  /* MM6X_MM7_FIRST */
-static const Weak k_weak7[6] = {
+static const Weak k_weak7[7] = {
     {{46,  8, 12, 25, 39, 0x8}, 4},   /* Cloud    Bomb Crash Hard Drill Napalm Flame */
     {{47,  1, 15, 26, 39, 0x8}, 4},   /* Freeze   Fire Atomic Spark Pharaoh Napalm Flame */
     {{45,  4,  9, 24, 34, 0x7}, 4},   /* Slash    Ice Bubble Needle Rain Water Blizzard */
     {{43,  7, 16, 27, 36, 0xB}, 4},   /* Spring   Cutter Metal Shadow Ring Gyro Tomahawk */
     {{48,  2, 15, 28, 33, 0xC}, 4},   /* Junk     Thunder Air Spark Dust Gravity Centaur */
     {{45,  4, 10, 24, 34, 0x7}, 4},   /* Turbo    Ice Bubble Magnet Rain Water Blizzard */
+    {{47,  1,  9, 26, 39, 0x8}, 4},   /* Burst    Fire Atomic Needle Pharaoh Napalm Flame */
 };
 static int is_mm7(int stage) { return stage >= MM7_FIRST && stage < MM7_FIRST + (int)(sizeof k_weak7 / sizeof k_weak7[0]); }
 static int row9(int stage) { return stage == SPECIAL9 ? 8 : stage - MM9_FIRST; }
@@ -199,12 +201,13 @@ int mm6_weak_hit(int stage, uint8_t v)
     }
     if (w == 0xE) {
         int k = mm6_weapons_selected(), g = game_of(k);
-        if (g == 7 && own == 7) {   /* MM7's own: its weak spots as measured there (Slash Man 6 from Freeze Cracker, Spring Man 4 from Slash Claw, Junk Man 4 from Thunder Bolt, Freeze Man 4 from Junk Shield and 3 from Scorch Wheel, Slash Man 4 from Scorch Wheel; the others 1 or 0 there, 2 here but on his own coil and the bolt, which run off Spring Man's springs, and what does nothing to Junk Man and Turbo Man there) */
-            static const uint8_t k_dmg7[6][6] = {
-                /*           Bolt Cracker Claw Coil Shield Wheel */
-                /* Cloud  */ {2, 2, 2, 2, 2, 2}, /* Freeze */ {2, 2, 2, 2, 4, 3}, /* Slash */ {2, 6, 2, 2, 2, 4}, /* Spring */ {1, 2, 4, 1, 2, 2},
-                /* Junk   */ {4, 2, 2, 1, 2, 1}, /* Turbo */ {1, 2, 2, 2, 2, 1}};
-            return k >= 69 && k <= 74 ? k_dmg7[stage - MM7_FIRST][k - 69] : 2;
+        if (g == 7 && own == 7) {   /* MM7's own: its weak spots as measured there (Slash Man 6 from Freeze Cracker, Spring Man 4 from Slash Claw, Junk Man 4 from Thunder Bolt, Freeze Man 4 from Junk Shield and 3 from Scorch Wheel, Slash Man 4 from Scorch Wheel, Burst Man 4 from Freeze Cracker and Scorch Wheel, Cloud Man from Danger Wrap (not measured, 4 here); the others 1 or 0 there, 2 here but on his own coil and the bolt, which run off Spring Man's springs, and what does nothing to Junk Man and Turbo Man there, or his own wrap to Burst Man) */
+            static const uint8_t k_dmg7[7][7] = {
+                /*           Bolt Cracker Claw Coil Shield Wheel Wrap */
+                /* Cloud  */ {2, 2, 2, 2, 2, 2, 4}, /* Freeze */ {2, 2, 2, 2, 4, 3, 1}, /* Slash */ {2, 6, 2, 2, 2, 4, 1}, /* Spring */ {1, 2, 4, 1, 2, 2, 2},
+                /* Junk   */ {4, 2, 2, 1, 2, 1, 2}, /* Turbo */ {1, 2, 2, 2, 2, 1, 2},
+                /* Burst  */ {2, 4, 2, 2, 2, 4, 1}};
+            return k >= 69 && k <= 75 ? k_dmg7[stage - MM7_FIRST][k - 69] : 2;
         }
         return g && g != own && pick_of(b, g) == k ? b->dmg : -1;
     }

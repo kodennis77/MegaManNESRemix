@@ -493,6 +493,12 @@ def main():
     big_ball = [(0, 1, 1, 0, -22, -12), (1, 1, 1, 0, -14, -12), (0, 1, 1, H, -6, -12), (2, 1, 1, 0, -22, -4), (3, 1, 1, 0, -14, -4),
                 (2, 1, 1, H, -6, -4), (0, 1, 1, V, -22, 4), (1, 1, 1, V, -14, 4), (0, 1, 1, HV, -6, 4)]
     sparks = [[(4, 3, -11), (5, -8, -16), (6, 5, 3), (7, -6, 8), (8, 18, -9)], [(9, -19, -16), (10, 16, 2), (11, -9, 11), (12, -11, -15), (13, -23, 5)]]
+    def ring(t, gx, gy):                            # its lower right quarter all round, and the gleam at gx, gy
+        return [(t, 1, 1, 0, 4, 4), (t, 1, 1, V, 4, -12), (t, 1, 1, H, -12, 4), (t, 1, 1, HV, -12, -12), (t + 1, 1, 1, 0, -4, 4), (t + 1, 1, 1, V, -4, -12),
+                (t + 2, 1, 1, 0, 4, -4), (t + 2, 1, 1, H, -12, -4), (t + 3, 1, 1, 0, gx, gy)]
+    def turned(t):                                  # its lower right quarter all round
+        return [(t, 1, 1, 0, 0, 0), (t, 1, 1, V, 0, -8), (t, 1, 1, H, -8, 0), (t, 1, 1, HV, -8, -8)]
+    falling = [(12, 1, 1, 0, -8, -5), (12, 1, 1, H, 0, -5), (13, 1, 1, 0, -8, 3), (13, 1, 1, H, 0, 3)]
     tens = [
         ("T.BLADE", (0x0F, 0x20, 0x14), 117, [[(24, 2, 1, 0, -8, -4)], [(8, 2, 2, 0, -8, -8)], [(0, 2, 2, 0, -8, -8)],
                                                [(12, 2, 2, 0, -8, -7)], [(4, 2, 2, 0, -8, -8)]],
@@ -576,6 +582,12 @@ def main():
             [list(range(6))], [(0, 2, 2, 0, -8, -8)]),
         # 74 Scorch Wheel, sprite set $3F: a ball of fire, 0, 1 (its pictures 0 and 1), 2, 3 those turned over
         ("S.WHEEL", (0x0F, 0x27, 0x16), 90, [[(t, 2, 2, f, -8, -8)] for f in (0, HV) for t in (0, 4)], [list(range(8))], [(0, 2, 2, 0, -8, -8)]),
+        # 75 Danger Wrap, sprite set $42: 0-2 the bubble (4, 5, 6) and the mine in it; then, tile set 1, 3-5 it grows (0, 1, 2),
+        # 6 the mine falling (9; its tiles have the same places in both sets), 7, 8 open (11) and lit (13)
+        ("D.WRAP", (0x0F, 0x34, 0x14), 98, [ring(4 * i, *g) + falling for i, g in enumerate(((-6, -11), (-8, -10), (-9, -10)))]
+            + [[(14, 1, 1, 0, -4, -4)], turned(15), turned(16), falling]
+            + [[(t, 1, 1, 0, -12, -7), (t + 1, 1, 1, 0, -4, -7), (t, 1, 1, H, 4, -7), (t + 2, 1, 1, 0, -12, 1), (t + 3, 1, 1, 0, -4, 1), (t + 2, 1, 1, H, 4, 1)] for t in (17, 21)],
+            [[12, 13] + list(range(12)), [12, 13] + list(range(14, 25))], [(q[0], 1, 1, q[3], q[4], q[5] - 3) for q in falling]),
     ]
     for n10, (name, pal, base, frs, tsets, icon) in enumerate(tens):
         first_kind, first_frame, first_set = len(kinds), len(frames), len(sets)
@@ -642,7 +654,7 @@ def main():
         " * Laser Trident, Plug Ball (tile offsets: mm6_en9x_weapon_chr);",
         " * MM10 weapons 58-65: Triple Blade, Water Shield, Chill Spike, Commando Bomb, Thunder Wool, Rebound Striker, Wheel Cutter,",
         " * Solar Blaze (as MM9's: mm6_en9x_weapon_chr from tile 117); 66-68, its DLC's: Mirror Buster, Screw Crusher, Ballade Cracker;",
-        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil, 73 Junk Shield, 74 Scorch Wheel (mm6_en7x_weapon_chr) */",
+        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil, 73 Junk Shield, 74 Scorch Wheel, 75 Danger Wrap (mm6_en7x_weapon_chr) */",
         "#define WPN_COUNT %d" % len(infos),
         "/* Rush Marine's ridden sets: ROM offsets of MM6 sprite tiles WPN_RIDE_FIRST.. */",
         "#define WPN_RIDE_FIRST 0x%02X" % RIDE_FIRST,
