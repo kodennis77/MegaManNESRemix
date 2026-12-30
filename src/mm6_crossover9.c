@@ -299,7 +299,7 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
      * blocks that come and go (pages 15-17), up to the boss doors (rows 8-11). */
     [MM7 + 11] = {0, 24, 21, 8, {9, 11}, {1, 3, 6, 8, 10, 11, 13, 15, 17, 19, 21}, {11, 7, 12},
            {{1, 13}, {2, 13}, {3, 13}, {3, 12}, {4, 12}, {4, 11}, {4, 10}, {5, 10}, {5, 9}, {5, 8}, {6, 8}, {7, 8}, {8, 8}, {8, 7}, {8, 6}, {9, 6}, {9, 5}, {9, 4},
-            {9, 3}, {10, 3}, {10, 2}, {10, 1}, {11, 1}, {12, 1}}, 1ull << 9 | 1ull << 10, .cp3 = 22, .row3 = 12},
+            {9, 3}, {10, 3}, {10, 2}, {10, 1}, {11, 1}, {12, 1}}, 1ull << 1 | 1ull << 9 | 1ull << 10 | 1ull << 14, .cp3 = 22, .row3 = 12},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1799,6 +1799,10 @@ static int build_stage7(int s)
         if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
         if (l->stage == 11 && p == 15)                   /* Wily 2: the tower's first block has its top at the room's edge (MM7's rooms have a 16th row, below, that is left out here): a row further down (mm6_wily72.h, its flame) */
             for (int x = 4; x < 6; ++x) { room[2][x] = room[1][x]; room[1][x] = room[0][x]; room[0][x] = room[0][x == 4 ? 3 : 6]; }
+        if (l->stage == 11 && p == 16)                   /* the block over it a column to the left: he rises into this room with no way to the side while the picture climbs, and would hit his head from nearly everywhere on the one below */
+            for (int y = 10; y < 12; ++y) { room[y][3] = room[y][4]; room[y][4] = room[y][5]; room[y][5] = 0x181; }
+        if (l->stage == 11 && p == 17)                   /* the ladder three rows longer: under this ceiling he comes to it on his way down, and MM6's Mega Man reaches less far up */
+            for (int y = 1; y < 4; ++y) for (int x = 1; x < 4; ++x) room[y][x] = room[0][x];
         if (l->more.page && p == l->more.page && !mm6x7_more(l->more.pack, l->more.tile)) return nofit(s, __LINE__);
         for (int y = 0; y < 16; ++y)
             for (int x = 0; x < 16; ++x) {

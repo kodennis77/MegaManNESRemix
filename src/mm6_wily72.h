@@ -4,7 +4,7 @@
  * 52 + 48 n frames after it comes into view its first flame, then one every 211; one lamp is yellow for 32 frames before it, for the last 16 all are red and
  * blink. In MM7 a block comes into view as the picture climbs; here all of a room's do as he comes in. The flame is drawn into the background, with the
  * vents' picture from Turbo Man's stage (MM7 has the same one there); the lamps are sprites. */
-enum { W2_PAGE = 2, W2_CLOCK = 3, W2_IN = 5, W2_BASS = 10 };                      /* stage RAM: the page the clock is of; 3-4 its frames */
+enum { W2_PAGE = 2, W2_CLOCK = 3, W2_IN = 5, W2_TOP = 6, W2_OVER = 7, W2_BASS = 10 };                      /* stage RAM: the page the clock is of; 3-4 its frames */
 enum { JETS = 24, JET_LONG = 64 };
 static struct { uint8_t page, x, y, sub; } s_jet[JETS];  /* the block's middle */
 static int s_njet;
@@ -245,7 +245,8 @@ static int wily72_build(int s)
         int first = 1;
         for (int i = 0; i < s_njet; ++i) first &= s_jet[i].page != p;
         if (first && !place(s, T_TOWER, 0, p, 128, 40)) return 0;
-        s_jet[s_njet].page = (uint8_t)p; s_jet[s_njet].x = (uint8_t)x; s_jet[s_njet].y = (uint8_t)(y + (p == 15 ? 16 : 0)); s_jet[s_njet++].sub = mm6x7_u8(a + 2);
+        s_jet[s_njet].page = (uint8_t)p; s_jet[s_njet].x = (uint8_t)(x - (p == 16 && (x & 255) < 112 && (y & 255) > 144 ? 16 : 0));   /* (the two blocks mm6_crossover9.c moves) */
+        s_jet[s_njet].y = (uint8_t)(y + (p == 15 ? 16 : 0)); s_jet[s_njet++].sub = mm6x7_u8(a + 2);
     }
     if (!s_njet || !place(s, T_SUPERB, 0, W2_BASS, 192, 40) || !turtle_build(s)) return 0;
     s_last = 1;
@@ -253,12 +254,29 @@ static int wily72_build(int s)
     s_last = 0;
     return ok;
 }
+/* The tower's rooms (15-17) are one shaft in MM7, whose picture climbs with him. Here the next room comes when he leaves the picture from a block at its
+ * top, so that he can land on that block from below */
+int mm6_en7x_tower_up(void) { return (R(0x46F) == 15 || R(0x46F) == 16) && en_stage_ram()[W2_TOP]; }
+/* MM6 holds him at the picture's upper edge while he still rises, which makes the jump between the tower's top blocks too short. MM7's goes on
+ * above it: how far (W2_OVER, quarters of a pixel) is counted, and he comes down only when that is used up */
+static void tower_over(uint8_t *m)
+{
+    const int page = R(0x46F), vy = (int16_t)(R(0x5C8) << 8 | R(0x5B1)) / 64;
+    if (R(0x94) != 7 || page < 15 || page > 17 || R(0x4B4) || R(0x58) || !R(O_HP) || (R(O_HP) & 0x80)) { m[W2_OVER] = 0; return; }
+    if (vy < 0) { if (!R(0x4CB)) { const int o = m[W2_OVER] - vy; m[W2_OVER] = (uint8_t)(o > 240 ? 240 : o); } return; }
+    if (!m[W2_OVER]) return;
+    const int o = m[W2_OVER] - vy;
+    m[W2_OVER] = (uint8_t)(o > 0 ? o : 0);
+    W(0x4CB, o > 0 ? 0 : -o / 4);
+}
 static void wily72_tick(int k)
 {
     uint8_t *m = en_stage_ram();
     const int page = R(0x57);
     superb_room(k);
     turtle_draw(k);
+    if (R(0x94) <= 2) m[W2_TOP] = !R(0x4B4) && R(0x4CB) < 16;
+    tower_over(m);
     if (!still7()) return;
     if (m[W2_PAGE] != page || R(0x56)) { m[W2_PAGE] = (uint8_t)page; put7(W2_CLOCK, 0); }
     else if (word7(W2_CLOCK) < 211 * 200 + 196) put7(W2_CLOCK, word7(W2_CLOCK) + 1); else put7(W2_CLOCK, 196 + 1);

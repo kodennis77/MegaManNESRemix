@@ -4,7 +4,7 @@ Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d94753
 **State: all eight Robot Masters' stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's, Burst Man's and Shade Man's. Each has its intro, music, terrain, colours,
 ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel, Danger Wrap, Noise Crush). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
-**The opening stage, the Robot Museum and Wily 1 are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 2 to 4 (MM7 stages 11-13).**
+**The opening stage, the Robot Museum, Wily 1 and Wily 2 are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 3 and 4 (MM7 stages 12, 13).**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring, junk, turbo)
@@ -100,6 +100,17 @@ through: MM6 has no such tile, so three unseen platforms stand in front of its p
 (objects 78 and 82). His quakes lower the ceiling a row at a time, three at most, by writing the room's cells anew. Page 13's pillar is 80 pixels above the floor beside it and his jump is 68: it takes Rush Coil, in the original too.
 Songs 15, 22 and 19. A way through the shaft for a test: from the page 18 ladder wait for
 the platform at the bottom, jump over each chain, from the ledge take the platform that crosses the seam between the rooms.
+
+Wily 2 (`mm6_wily72.h`, `mm6_turtle7.h`, MM7 stage 11, id 200): 24 pages, twelve parts (all MM6 allows: `MM6X_LAYOUT=1` prints how full they are; "conversion check 2" is a part with
+too many 16x16 blocks, fewer colours of the wall make fewer). Belts ($36 right, $37 left, half a pixel a frame), springy side walls ($39). The tower (pages 15-17, 20): blocks that spit fire
+(class 0, type 13) are drawn into the background as Turbo Man's vents; pages 15-17 are one shaft in MM7, here he jumps out of the picture from the block at its top (`mm6_en7x_tower_up`,
+`on_up9`). MM7's rooms have 16 rows, the picture 15: a block on a room's edge has to move (page 15's first one). Moved or changed for his way up: page 15's first block (a row down), page 16's
+lowest left one (a column left: while the picture climbs he rises 28 px without going sideways, so a block right above the way in stops him), page 17's ladder (three rows longer), and in the tower a jump
+goes on above the picture (`tower_over`; MM6 holds him at its edge, which makes jumps between blocks at the top too short: look for that in every room with blocks near its top). **A room that is left upwards must be one of its own (`gates`) if he can
+leave it left of the middle of its first page: the picture has to stand at the page's edge when it climbs, or the next room is drawn in the wrong place.** Page 10: Bass with Treble (type 78 sub 1, set $4A
+frames 39-82, colours $73; the walls that keep him in are not to be seen). Page 23: the turtle machine (type 76, sets $79 and $7D, the latter raw, colours $A9; its shell is room 32 of the back map in palette 5),
+background made anew every frame as the dinosaur, 107 tiles at most. The third restart is `.cp3` (`mm6_wily7.c`). Songs: 16, 22 (Bass), 19. A test player's copies (`dev-tools/mm7-bot`) must
+be stopped after each run: a thousand of them fill the memory.
 
 ## Steps
 

@@ -2,6 +2,7 @@
  * State: savestate record "mm6.wily7"; the stages cleared in save version 33. */
 #include "mm6_wily7.h"
 #include "mm6_crossover.h"
+#include "mm6_crossover9.h"
 #include "mm6_save.h"
 #include "mm6_select.h"
 #include "cyc_mod.h"
@@ -78,6 +79,8 @@ void mm6_wily7_frame(void)
     const int k = cur();
     if (k < 0 || !mm6x_is_mm7x(k) || R(0x51) != 0 || R(0xF0) != 0) return;
     if (S.frames < 0xFFFF) ++S.frames;
+    const int page = R(0x046F), third = mm6x9_third(mm6x_t9_stage(k));
+    if (third && page >= third && R(0x0684) < third) W_(0x0684, third);   /* Wily 2's third restart (MM6 has two) */
     static int clear_at = -1;
     if (clear_at < 0) { const char *e = getenv("MM6_WILY7_CLEAR"); clear_at = e ? atoi(e) : 0; }
     if ((S.down && !--S.down) || (clear_at > 0 && S.frames == clear_at)) { W_(0xF0, 1); S.live = 2; }
