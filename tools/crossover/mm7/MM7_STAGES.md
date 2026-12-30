@@ -4,7 +4,7 @@ Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d94753
 **State: all eight Robot Masters' stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's, Burst Man's and Shade Man's. Each has its intro, music, terrain, colours,
 ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel, Danger Wrap, Noise Crush). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
-**The opening stage, the Robot Museum and Wily 1 to 3 are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 4 (MM7 stage 13).**
+**The opening stage, the Robot Museum and Wily 1 to 4 are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). With that every stage of Mega Man 7 is in. Left out: the talks, the story scenes and the ending.**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring, junk, turbo)
@@ -118,6 +118,15 @@ Longer ladders on pages 1 and 8 and a longer ledge on page 2: MM7 wants Rush Coi
 Rocket platforms (`ai_scoot`): count from 4 to 0, then burst. The guard, a flying mask (type 87, room 60 of the back map, set $7A, colours $AA), is background made anew every frame, about 97 tiles of 112. MM7's hall runs on
 without an end; here the hall stands still and its floor is a belt to the left. Songs 17 and 19. **An object's timer is a byte: a round longer than 255 frames needs phases** (the crab machine never got to its flames).
 Known and left: while the picture moves from page 3 to 4 the hall's brown lines are green for a second.
+
+Wily 4 (`mm6_wily74.h`, `mm6_skull7.h`, `mm6_wily7.c`, MM7 stage 13, id 202): ten pages, six parts. 0-2 the shaft down with items and the teleporter, 8 the lift, 3-6 the shaft after the rematches, 7 the walking skull, 9 the capsule.
+The lift (`hall_draw`) has four floors with two doors each. A door starts that Robot Master's own stage in his room (`mm6_wily7_refight`): a win gives no weapon and is no "beaten", a death or a win leads back to the lift, and after
+the eighth he goes on to page 3. The save file keeps which are won (byte 394). MM7 fights them in one plain room of this stage. QA: `MM6_WILY7_WON=hex`, `MM6_WILY7_TRACE=1`. The skull (T_STRIDER, two thirds) and the capsule (T_WILYCAP,
+three quarters) are background made anew every frame, 138 of 190 and 53 of 182 tiles; Wily's begging afterwards is left out. Songs 18, 19 and 20.
+**Two ways between pages must not differ in both x and y (`way_from`). No background may be made while a room loads: guard with `!R(O_TYPE)`. Object class $90 kills at once, $D0 hurts. `s_last = 1` only for the last page. The stage RAM
+has `EN_STAGE_RAM` bytes: three machines wrote past its end and savestates lost the rest; a new list of its bytes needs the `_Static_assert`.**
+**Items (type 31): the sub-type's low four bits are the kind (0-9: small and large life, weapon energy and bolt, 1-UP, E-, W- and S-tank), the high ones its number. An item whose y is a floor's edge goes 8 px up, or MM6 hides it in the wall.
+Tanks are kept once a game (`mm6_tanks.c`, keys $C000).**
 
 ## Steps
 

@@ -13,6 +13,7 @@
 enum { SW_PAGE = 7, WC_PAGE = 9, SW_FLOOR = 192, SW_BODY = 132, SW_FOOT = 139, SW_FEET = 12 };
 enum { SW_ON = 8, SW_XL, SW_XH, SW_Y, SW_NX, SW_NY, SW_FX, SW_FY, SW_DIR, SW_FACE, SW_GLASS, SW_LIT, SW_HELD };   /* stage RAM: on; its place (x + 256; y + 112); the near and the far
                                                          * foot (from the body, + 128) and how high; 1: to the right; Wily's face; the glass, 3 open; hit; frames he is still held */
+_Static_assert(SW_HELD < EN_STAGE_RAM, "the stage RAM's size");
 enum { SP_HEAD, SP_LEG, SP_NEAR, SP_FAR, SP_FACE, SP_GLASS = 10, SP_N = 13, WP_N = 11 };
 static uint8_t s_sw[SP_N][CANVAS][CANVAS], s_wc[WP_N][CANVAS][CANVAS], s_swscr[240][256];   /* as C_, their origin at MID */
 static uint8_t skull_class(const uint8_t *c)             /* rex_class, but blue is not black */
@@ -311,6 +312,7 @@ static void ai_wilycap(Obj *o)                           /* aux: the place it wa
         if (++o->timer < 30) return;
         o->phase = WC_COME; o->timer = 0; o->aux = 0; o->vx = 0;
         m[SW_LIT] = m[SW_HELD] = 0; m[SW_ON] = 0;
+        SOUND(0x0C);
         o->slot = b4w_to_slot8(o->slot);
         return;
     }

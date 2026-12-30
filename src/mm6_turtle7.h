@@ -9,6 +9,7 @@
  * Ours: what is still in the air when the shell comes back flies away; no more than four small turtles at a time. */
 enum { TT_PAGE = 23, TT_GROUND = 174, TT_HIGH = 158, TT_X0 = 184, TT_XL = 49, TT_FLOOR = 192, TT_HIN = 0, TT_HOUT = 198 };
 enum { TT_ON = 8, TT_X, TT_Y, TT_HEAD, TT_LEGS, TT_JET, TT_HOUSE, TT_DOOR, TT_LIT };   /* stage RAM: on; its place (y + 70); the head's and the legs' picture; 1 jets down, 2 back; the house's y, 0 in the shell; its door; hit */
+_Static_assert(TT_LIT < EN_STAGE_RAM, "the stage RAM's size");
 enum { TP_HEAD = 0, TP_TAIL = 11, TP_LEGS = 15, TP_JET = 21, TP_HOUSE = 28, TP_HATCH = 31, TP_RIBS, TP_SHELL, TP_N };
 static uint8_t s_tt[TP_N][CANVAS][CANVAS];               /* three quarters, as C_; their origin at MID */
 static uint8_t s_ttscr[240][256];

@@ -369,7 +369,7 @@ const uint8_t *en_mm2(void);
 const uint8_t *en_mm3(void);
 const uint8_t *en_mm4(void);                  /* MM4 PRG, 512 KB, no header (MM4 has no CHR-ROM) */
 const uint8_t *en_mm5(void);                  /* MM5 PRG (256 KB) then CHR-ROM (256 KB), no header */
-#define EN_STAGE_RAM 16
+#define EN_STAGE_RAM 24
 /* MM5 stages: byte 15 of the stage RAM is the framework's gravity-flip flag (en5_flipped); the MM5
  * stage ticks use bytes 0-14 */
 #define EN5_RAM_FLIP 15

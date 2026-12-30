@@ -2573,7 +2573,8 @@ static int on_wait(uint16_t addr)
 }
 /* ---- savestate: the room whose CHR is loaded ----------------------------- */
 /* + the stage-tick RAM; + the kept hp per list entry (SS_LEN2, older states lack it) */
-enum { SS_LEN = 2 + EN_STAGE_RAM, SS_LEN2 = SS_LEN + (int)sizeof s_list_hp };
+enum { SS_LEN = 2 + EN_STAGE_RAM, SS_LEN2 = SS_LEN + (int)sizeof s_list_hp,
+       SS_OLD = 2 + 16, SS_OLD2 = SS_OLD + (int)sizeof s_list_hp };          /* states made when the stage RAM had 16 bytes */
 static int ss_get(uint8_t *out, int cap)
 {
     if (cap < SS_LEN2) return -1;
@@ -2583,15 +2584,16 @@ static int ss_get(uint8_t *out, int cap)
     memcpy(out + SS_LEN, s_list_hp, sizeof s_list_hp);
     return SS_LEN2;
 }
-static int ss_valid(const uint8_t *in, int len) { return !len || (in && (len == 1 || len == SS_LEN || len == SS_LEN2)); }
+static int ss_valid(const uint8_t *in, int len) { return !len || (in && (len == 1 || len == SS_LEN || len == SS_LEN2 || len == SS_OLD || len == SS_OLD2)); }
 static int ss_set(const uint8_t *in, int len)
 {
     if (!ss_valid(in, len)) return 0;
     s_room = !len || in[0] == 0xFF ? -1 : in[0];
     memset(s_sram, 0, sizeof s_sram); s_sram_stage = 0xFF;
     memset(s_list_hp, 0, sizeof s_list_hp);
-    if (len >= SS_LEN) { s_sram_stage = in[1]; memcpy(s_sram, in + 2, EN_STAGE_RAM); }
-    if (len == SS_LEN2) memcpy(s_list_hp, in + SS_LEN, sizeof s_list_hp);
+    const int ram = len == SS_LEN || len == SS_LEN2 ? EN_STAGE_RAM : len >= SS_OLD ? 16 : 0;
+    if (ram) { s_sram_stage = in[1]; memcpy(s_sram, in + 2, (size_t)ram); }
+    if (len >= SS_OLD2) memcpy(s_list_hp, in + 2 + ram, sizeof s_list_hp);
     return 1;
 }
 /* 3E:CE4A, MM6's stage setup clearing $0650-$066F / $0340-$035F: MM2 refills every
