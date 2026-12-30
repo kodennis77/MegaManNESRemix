@@ -227,7 +227,7 @@ static const struct { uint8_t part[3], up; } k_zombie[27] = {
 enum { NKIND = sizeof k_kind / sizeof k_kind[0] };
 /* Robot Masters (block 0) and weapons have their tiles raw in the ROM, some pieces for each frame: from this table of bank $81 on a pointer a frame, to
  * pieces of u8 rows of 16 bytes, u24 address, u8 place in VRAM (rows of 8 tiles; bit 7: the last) */
-static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}, {0x55, 0xC8C5}, {0x40, 0xBFEB}, {0x60, 0xCD27}, {0x64, 0xC132}, {0x58, 0xC9AD}, {0x5D, 0xC114}, {0x45, 0xC481}, {0x43, 0xC069}, {0x2D, 0xC3B5}, {0x3F, 0xBFC9}, {0x0C, 0xC318}, {0x42, 0xC025}, {0x49, 0xC5F0}};
+static const struct { uint8_t set; uint16_t table; } k_raw[] = {{0x6E, 0xCF9D}, {0x5C, 0xC09C}, {0x55, 0xC8C5}, {0x40, 0xBFEB}, {0x60, 0xCD27}, {0x64, 0xC132}, {0x58, 0xC9AD}, {0x5D, 0xC114}, {0x45, 0xC481}, {0x43, 0xC069}, {0x2D, 0xC3B5}, {0x3F, 0xBFC9}, {0x0C, 0xC318}, {0x42, 0xC025}, {0x41, 0xC00D}, {0x49, 0xC5F0}};
 /* what a kind brings along: loaded with it */
 static const uint8_t k_child[][2] = {{T_CANNON, T_SHOT}, {T_CANNON, T_BOMB}, {T_BIRD, T_EGG}, {T_BIRD, T_CHICK}, {T_SHIELD, T_BLAST}, {T_SPINNER, T_SPARK}, {T_HANGER, T_ICICLE},
                                       {T_BEAR, T_FLAKE}, {T_SLED, T_ROLLER}, {T_BRIDGE, T_SHARD},
@@ -357,6 +357,7 @@ static void raw_tiles(unsigned set, unsigned f)
 {
     unsigned i = 0;
     while (k_raw[i].set != set) if (++i == sizeof k_raw / sizeof k_raw[0]) return;
+    if (set == 0x41) f = 0;                              /* (its table ends at 6, all alike) */
     for (unsigned g = 0; g <= f; ++g)
         for (uint32_t a = 0x10000u + mm6x7_u16(0x10000u + k_raw[i].table + 2 * g); mm6x7_u8(a); a += 5) {
             const uint32_t n = mm6x7_u8(a) * 16u, from = mm6x7_ptr(a + 1), to = (mm6x7_u8(a + 4) & 0x7F) * 512u;
@@ -414,8 +415,8 @@ const uint8_t *mm6_en7x_weapon_chr(void)
         {11, -37, -16}, {11, -29, -16}, {11, -37, -8}, {11, -29, -8}, {11, -21, -8}, {11, -21, 0},
         {12, -37, -16}, {12, -29, -16}, {12, -21, -16}, {12, -37, -8}, {12, -29, -8},
     };
-    enum { BOLT = 28, ICE = 18, CLAW = sizeof claw / sizeof claw[0], COIL = 9, JUNK = 6, FIRE = 8, WRAP = 25 };
-    static uint8_t chr[(BOLT + ICE + CLAW + COIL + JUNK + FIRE + WRAP) * 16];
+    enum { BOLT = 28, ICE = 18, CLAW = sizeof claw / sizeof claw[0], COIL = 9, JUNK = 6, FIRE = 8, WRAP = 25, RINGS = 16 };
+    static uint8_t chr[(BOLT + ICE + CLAW + COIL + JUNK + FIRE + WRAP + RINGS) * 16];
     static int done;
     if (done) return chr;
     if (!mm6_crossover_has_mm7()) return NULL;
@@ -519,6 +520,21 @@ const uint8_t *mm6_en7x_weapon_chr(void)
             const unsigned v = c[MID - 64 + (y * a + 128 * b) / (2 * b)][MID - 64 + (x * a + 128 * b) / (2 * b)];
             unsigned q = !v ? 0 : rgb[3 * v + 1] > 150 ? 2 : rgb[3 * v] > 90 ? 3 : 1;
             if ((wrap[i].how == 1 && gleam) || (wrap[i].how == 2 && (!gleam || q != 2))) q = 0;
+            chr[t * 16 + p / 8] |= (uint8_t)((q & 1) << (7 - p % 8));
+            chr[t * 16 + 8 + p / 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
+        }
+    }
+    /* Noise Crush's, set $41: the upper halves of the rings 0, 1, 2, 9 and of the big ones 4, 6, 12 */
+    static const uint8_t k_ring[16] = {0, 2, 0, 0, 0, 3, 2, 0, 0, 0, 0, 3, 2, 2};
+    for (int i = 0; i < RINGS; ++i, ++t) {
+        static const uint8_t f[7] = {0, 1, 2, 9, 4, 6, 12};
+        const int big = i > 3 ? (i - 4) / 4 : -1, c0 = (i - 4) & 3;
+        const int x0 = big < 0 ? i - 4 : (big ? -6 : -8) + (c0 & 1) * 8, y0 = big < 0 ? -8 : c0 < 2 ? -16 : -8;
+        static uint8_t c[CANVAS][CANVAS];
+        memset(s_vram, 0, sizeof s_vram); memset(c, 0, sizeof c);
+        if (!draw_set(0x41, f[big < 0 ? i : 4 + big], 0, c)) return NULL;
+        for (int p = 0; p < 64; ++p) {
+            const unsigned q = k_ring[c[MID + y0 + p / 8][MID + x0 + p % 8] & 15];
             chr[t * 16 + p / 8] |= (uint8_t)((q & 1) << (7 - p % 8));
             chr[t * 16 + 8 + p / 8] |= (uint8_t)((q >> 1) << (7 - p % 8));
         }

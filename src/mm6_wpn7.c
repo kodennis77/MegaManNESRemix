@@ -40,7 +40,12 @@
  *      drifts on, 1.5 px a frame and ever slower (up held: a quarter of that), and rises, ever faster.
  *    - Down held: the mine alone. It falls to the floor and opens; from 160 frames on it blinks, at 180 it goes off.
  *    Differences: MM7's bubble closes round a small enemy and lifts it away; here it bursts and does 3, the mine 4. The bubble is three
- *    quarters of its size, and 24 px ahead (he is smaller). */
+ *    quarters of its size, and 24 px ahead (he is smaller).
+ * 76 Noise Crush, Shade Man's (weapon number 6, sprite set $41):
+ *    - New B press, 1 of 28 units; two at a time. A ring 30 px ahead of him, 6 above his middle, 4 px a frame. A wall throws it back once.
+ *    - If he catches it on its way back, his next shot is the big one: as fast, free, twice the damage.
+ *    Differences: MM7's Mega Man stands still for half a second as he catches it, and notes rise from him; here he glitters and small rings
+ *    rise. 24 px ahead (he is smaller), 2 to an enemy, the big one 4. */
 #include "mm6_weapons_ai.h"
 #include <math.h>
 
@@ -519,3 +524,60 @@ const WpnDef *mm6_wpn7_wrap(void) { return &k_danger_wrap; }
 
 static const WpnDef k_bolt = {bolt_fire, bolt_shot, 0, 0, 0, bolt_set};
 const WpnDef *mm6_wpn7_bolt(void) { return &k_bolt; }
+
+/* ---- Noise Crush. W_CHARGE: 0, or 1-32 he has caught one (it counts the glitter). phase: 0 out, 1 on its way back, 2 the big one */
+#define K_NOISE 76
+static const uint8_t k_noise_colour[2] = {0x3C, 0x1C};   /* (gen_weapon_data.py's) */
+static void noise_glow(int on)
+{
+    const uint8_t l = on ? 0x30 : k_noise_colour[0], d = on ? 0x2C : k_noise_colour[1];
+    if (wpn_foe() || (R(0x0372) == l && R(0x0373) == d)) return;
+    W(0x0372, l); W(0x0373, d); W(0x46, 1);
+}
+static int noise_fire(int k)
+{
+    int x, y;
+    const int c = R(W_CHARGE), right = wpn_player_right();
+    if (c) { W(W_CHARGE, c < 32 ? c + 1 : 1); noise_glow(c & 4); }
+    if (!(wpn_buttons_new() & 0x40) || (!c && wpn_energy(k) < 0) || !wpn_can_shoot() || wpn_count(k, -1) >= 2) return 0;
+    if (wpn_find(k, -1, 2) > 0 || wpn_find(k, -1, 3) > 0 || (c && wpn_count(k, -1))) return 0;     /* (the big one and the small ones have other tiles) */
+    wpn_player_pos(&x, &y);
+    const int s = wpn_spawn(k, 0, x + (right ? 24 : -24), y - 4, right, c ? 0xE4 : 0xE2, c ? wpn_hitbox(14, 30) : wpn_hitbox(10, 16), 1, 7);
+    if (s < 0) return 0;
+    wpn_set_speed(s, right ? 0x400 : -0x400, 0);
+    if (c) { W(O_PHASE + s, 2); W(W_CHARGE, 0); noise_glow(0); } else wpn_use(k, 1);
+    return 1;
+}
+static void noise_shot(Shot *o)
+{
+    const int big = o->phase == 2, d = o->vx > 0 ? 1 : -1;
+    int t;
+    o->nohit = 1;
+    if (o->phase == 3) { o->fate = 2; return; }          /* (its tiles stay a frame longer than it) */
+    o->x += o->vx;
+    if (o->timer < 254) ++o->timer; else o->timer -= 80;
+    o->anim = big ? (o->timer < 7 ? 4 : 5 + (o->timer / 2 & 1)) : o->timer < 2 ? 0 : o->timer < 5 ? 1 : 2 + (o->timer / 2 & 1);
+    const int x = wpx(o->x), y = wpx(o->y);
+    if (!wpn_on_screen_x(x, 8)) { if (big) { o->phase = 3; o->hidden = 1; } else o->fate = 2; return; }
+    if ((t = wpn_target_box(x, y, big ? 8 : 5, big ? 15 : 8, 0x15, 0)) >= 0) { (void)strike(t, o->shot); if (big) { o->phase = 3; o->hidden = 1; } else o->fate = 2; return; }
+    if (o->phase == 1) {
+        int px, py;
+        wpn_player_pos(&px, &py);
+        if (x - px < 12 && px - x < 12 && y - py < 20 && py - y < 20) { if (!R(W_CHARGE)) W(W_CHARGE, 1); SOUND(0x37); o->fate = 2; return; }
+    }
+    if (y >= 8 && y < 240 && wpn_solid(x + 5 * d, y)) {
+        if (o->phase) { if (big) { o->phase = 3; o->hidden = 1; } else o->fate = 2; return; }
+        o->phase = 1; o->vx = -o->vx; o->right = o->vx > 0; SOUND(0x25);
+    }
+}
+static void noise_draw(void)
+{
+    const int c = R(W_CHARGE);
+    int x, y;
+    if (!c || wpn_find(K_NOISE, -1, 2) > 0) return;
+    wpn_player_pos(&x, &y);
+    for (int i = 0; i < 2; ++i) wpn_draw_frame(K_NOISE, 0, 0, x + (i ? 9 : -8), y - 6 - ((c + 16 * i) & 31) * 3 / 4, 0);
+}
+static int noise_set(void) { return wpn_find(K_NOISE, -1, 2) > 0 || wpn_find(K_NOISE, -1, 3) > 0; }
+static const WpnDef k_noise = {noise_fire, noise_shot, 0, 0, noise_draw, noise_set};
+const WpnDef *mm6_wpn7_noise(void) { return &k_noise; }

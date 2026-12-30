@@ -588,6 +588,10 @@ def main():
             + [[(14, 1, 1, 0, -4, -4)], turned(15), turned(16), falling]
             + [[(t, 1, 1, 0, -12, -7), (t + 1, 1, 1, 0, -4, -7), (t, 1, 1, H, 4, -7), (t + 2, 1, 1, 0, -12, 1), (t + 3, 1, 1, 0, -4, 1), (t + 2, 1, 1, H, 4, 1)] for t in (17, 21)],
             [[12, 13] + list(range(12)), [12, 13] + list(range(14, 25))], [(q[0], 1, 1, q[3], q[4], q[5] - 3) for q in falling]),
+        # 76 Noise Crush, sprite set $41: 0-3 the ring (0, 1, 2, 9); then, tile set 1, 4-6 the big one (4, 6, 12). The upper halves, their lower ones are alike
+        ("N.CRUSH", (0x0F, 0x3C, 0x1C), 123, [[(t, 1, 1, 0, x, -8), (t, 1, 1, V, x, 0)] for t, x in enumerate((-4, -3, -2, -1))]
+            + [[(t + 2 * r + c, 1, 1, V * m, x + 8 * c, (8 - 8 * r if m else 8 * r - 16)) for m in (0, 1) for r in (0, 1) for c in (0, 1)] for t, x in ((4, -8), (8, -6), (12, -6))],
+            [list(range(4)), list(range(4, 16))], [(2, 1, 1, f, x, y) for x in (-9, -1) for f, y in ((0, -8), (V, 0))]),
     ]
     for n10, (name, pal, base, frs, tsets, icon) in enumerate(tens):
         first_kind, first_frame, first_set = len(kinds), len(frames), len(sets)
@@ -654,7 +658,7 @@ def main():
         " * Laser Trident, Plug Ball (tile offsets: mm6_en9x_weapon_chr);",
         " * MM10 weapons 58-65: Triple Blade, Water Shield, Chill Spike, Commando Bomb, Thunder Wool, Rebound Striker, Wheel Cutter,",
         " * Solar Blaze (as MM9's: mm6_en9x_weapon_chr from tile 117); 66-68, its DLC's: Mirror Buster, Screw Crusher, Ballade Cracker;",
-        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil, 73 Junk Shield, 74 Scorch Wheel, 75 Danger Wrap (mm6_en7x_weapon_chr) */",
+        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil, 73 Junk Shield, 74 Scorch Wheel, 75 Danger Wrap, 76 Noise Crush (mm6_en7x_weapon_chr) */",
         "#define WPN_COUNT %d" % len(infos),
         "/* Rush Marine's ridden sets: ROM offsets of MM6 sprite tiles WPN_RIDE_FIRST.. */",
         "#define WPN_RIDE_FIRST 0x%02X" % RIDE_FIRST,
