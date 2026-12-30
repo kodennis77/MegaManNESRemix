@@ -212,7 +212,7 @@ static void ai_bass71(Obj *o)
         b2w_lock_input(0);
         if (o->y < bass_floor(o) << 8) { o->y += o->vy; o->vy += 0x45; f = BF_JUMP; o->timer = 0; if (o->y >= bass_floor(o) << 8) o->y = bass_floor(o) << 8; en_hold(o, f); return; }
         f = BF_ARMS; o->flash = t & 2;
-        if (t >= 65) { o->flash = 0; next = BW_GO; SOUND(0x35); W(0x0642, 0); mm6_crossover_switch_group(o->stage, M7_SW_OUT); }
+        if (t >= 65) { o->flash = 0; next = BW_GO; SOUND(0x01); /* (the stage's song again: mm6_music.c) */ W(0x0642, 0); mm6_crossover_switch_group(o->stage, M7_SW_OUT); }
         break;
     default:
         f = t < 3 ? BF_BEAM + 2 : t < 6 ? BF_BEAM + 1 : BF_BEAM;
@@ -247,6 +247,12 @@ static int gutsg_draw(int type, int i, uint8_t c[CANVAS][CANVAS])
     const int t = kind_of(type);
     if (type != T_GUTSG) {
         if (!draw(t, k_kind[t].f[i], c)) return 0;
+        uint8_t own[48];
+        if (!mm6x7_colours(k_kind[t].pal, own)) return 0;
+        for (int v = 1; v < 16; ++v) {                   /* (rock: dark red, black in its cracks, light only at its brightest) */
+            const int l = own[3 * v] + own[3 * v + 1] + own[3 * v + 2];
+            s_far[v][l > 560 ? 0x27 : l > 190 ? 0x16 : 0x0F] = 0;
+        }
         if (type == T_BOULDER) half(c); else three_quarters(c, 0);
         return 1;
     }
@@ -283,6 +289,7 @@ static void ai_gutsg(Obj *o)
         if (R(0x56) || R(0x57) != W7_GUTS || R(0x46F) != W7_GUTS || !still7()) return;
         b2w_lock_input(1);
         if (++o->timer < 60) return;
+        SOUND(0x0C);
         o->phase = GM_FALL; o->timer = 0; o->vx = 0; o->vy = 0; o->aux = 0; o->hidden = 0;
         o->x = (W7_GUTS * 256 + GM_X) << 8; o->y = 24 << 8;
         o->slot = b4w_to_slot8(o->slot);
@@ -346,7 +353,7 @@ static void ai_gutsg(Obj *o)
         f = GF_OPEN + 1;
         o->x += o->vx; if (o->vx < -0x380 + 0x20) o->vx = -0x380; else o->vx -= 0x10;
         if (px7 < x && px7 > hold_x - 12 && py7 > GM_Y - 24 && !(R(0xA2) & 0x3F) && R(0x94) != 6 && R(O_HP) && !(R(O_HP) & 0x80)) { next = GM_HOLD; SOUND(0x27); break; }
-        if (x <= 84) next = GM_REST2;
+        if (x <= 54) next = GM_REST2;
         break;
     case GM_HOLD:
         f = GF_HOLD;
