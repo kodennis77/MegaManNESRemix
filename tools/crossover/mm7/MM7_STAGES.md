@@ -4,7 +4,7 @@ Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d94753
 **State: all eight Robot Masters' stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's, Burst Man's and Shade Man's. Each has its intro, music, terrain, colours,
 ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel, Danger Wrap, Noise Crush). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
-**The opening stage, the Robot Museum, Wily 1 and Wily 2 are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 3 and 4 (MM7 stages 12, 13).**
+**The opening stage, the Robot Museum and Wily 1 to 3 are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 4 (MM7 stage 13).**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring, junk, turbo)
@@ -111,6 +111,13 @@ leave it left of the middle of its first page: the picture has to stand at the p
 frames 39-82, colours $73; the walls that keep him in are not to be seen). Page 23: the turtle machine (type 76, sets $79 and $7D, the latter raw, colours $A9; its shell is room 32 of the back map in palette 5),
 background made anew every frame as the dinosaur, 107 tiles at most. The third restart is `.cp3` (`mm6_wily7.c`). Songs: 16, 22 (Bass), 19. A test player's copies (`dev-tools/mm7-bot`) must
 be stopped after each run: a thousand of them fill the memory.
+
+Wily 3 (`mm6_wily73.h`, `mm6_mask7.h`, MM7 stage 12, id 201): 36 pages, twelve parts. Two ways from page 16: right over 26 columns of spikes (17-20, Rush Jet), or the shaft down (23-27); they meet on page 33.
+**Split parts only at a vertical change, a gate or a door: inside a row that scrolls sideways the camera sticks. A cell that changes takes a block number in every part, so let cells that change look the same.**
+Longer ladders on pages 1 and 8 and a longer ledge on page 2: MM7 wants Rush Coil there. Liquids as Burst Man's (`mm6_liquid7.c`: orange 23-28, purple 28-31 once the crab machine of page 28 is beaten; it carries him up).
+Rocket platforms (`ai_scoot`): count from 4 to 0, then burst. The guard, a flying mask (type 87, room 60 of the back map, set $7A, colours $AA), is background made anew every frame, about 97 tiles of 112. MM7's hall runs on
+without an end; here the hall stands still and its floor is a belt to the left. Songs 17 and 19. **An object's timer is a byte: a round longer than 255 frames needs phases** (the crab machine never got to its flames).
+Known and left: while the picture moves from page 3 to 4 the hall's brown lines are green for a second.
 
 ## Steps
 
