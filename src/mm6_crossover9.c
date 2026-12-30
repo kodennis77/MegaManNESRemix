@@ -300,6 +300,13 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM7 + 11] = {0, 24, 21, 8, {9, 11}, {1, 3, 6, 8, 10, 11, 13, 15, 17, 19, 21}, {11, 7, 12},
            {{1, 13}, {2, 13}, {3, 13}, {3, 12}, {4, 12}, {4, 11}, {4, 10}, {5, 10}, {5, 9}, {5, 8}, {6, 8}, {7, 8}, {8, 8}, {8, 7}, {8, 6}, {9, 6}, {9, 5}, {9, 4},
             {9, 3}, {10, 3}, {10, 2}, {10, 1}, {11, 1}, {12, 1}}, 1ull << 1 | 1ull << 9 | 1ull << 10 | 1ull << 14, .cp3 = 22, .row3 = 12},
+    /* [MM7] Wily 3: up past the cannons, right over the spikes, up at x 4, right, up and over the platforms' spikes to the restart (page 16). There the way forks: up and
+     * over a long bed of spikes (17-22; it takes Rush Jet), or down through the liquid's shaft (23-27) to the crab machine (28) and up the purple one (29-32); both come
+     * to (12, 3), right to the boss doors (rows 8-11) and the mask's hall, which has no end in MM7 and is one room here. */
+    [MM7 + 12] = {0, 36, 33, 8, {16, 34}, {2, 4, 7, 9, 12, 14, 17, 21, 24, 28, 32}, {11, 11, 12},
+           {{1, 11}, {1, 10}, {1, 9}, {1, 8}, {2, 8}, {3, 8}, {4, 8}, {4, 7}, {4, 6}, {4, 5}, {5, 5}, {6, 5}, {6, 4}, {6, 3}, {7, 3}, {8, 3}, {9, 3},
+            {9, 2}, {9, 1}, {10, 1}, {11, 1}, {11, 2}, {12, 2}, {9, 4}, {9, 5}, {9, 6}, {9, 7}, {10, 7}, {11, 7}, {11, 6}, {11, 5}, {11, 4}, {11, 3}, {12, 3}, {13, 3}, {15, 3}},
+           1ull << 16 | 1ull << 27 | 1ull << 32, 4, {{16, 17}, {16, 23}, {22, 33}, {32, 33}}},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1682,6 +1689,14 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, int back, uint8_t t
             for (int c = 1; c < 16; ++c) s_far7[96 + c][k[s_sub7 > 1][c]] = 0;
             for (int c = 0; c < 5; ++c) s_far7[40 + c][violet[c]] = 0;
         }
+        if (l->stage == 12) {                            /* Wily 3: the dark violet wall and its slats, the pink of the machines' edges, green pipes and orange spikes */
+            static const uint8_t wall[16] = {0x0F, 0x0F, 0x0F, 0x0C, 0x0C, 0x0C, 0x0F, 0x00, 0x00, 0x00, 0x03, 0x03, 0x0F, 0x03, 0x03, 0x03},
+                                 pink[4] = {0x0F, 0x25, 0x25, 0x30}, pipe[7] = {0x1A, 0x1A, 0x29, 0x29, 0x16, 0x27, 0x27};
+            for (int c = 1; c < 16; ++c) s_far7[48 + c][wall[c]] = 0;
+            for (int c = 0; c < 4; ++c) s_far7[38 + c][pink[c]] = 0;
+            for (int c = 0; c < 7; ++c) s_far7[70 + c][pipe[c]] = 0;
+            s_far7[74][0x25] = s_far7[75][0x25] = 1200;     /* (the same spikes in the violet rooms) */
+        }
         if (!l->stage && mm6x7_block(84, px)) s_far7[px[0]][0x0C] = 0;   /* the opening stage's pits: dark, not the grey that is nearest */
     }
     int any = mm6x7_block(block, px);
@@ -1744,10 +1759,11 @@ static int seen7(uint8_t used[][TILES7], int p, int i)
     for (int k = 0, q; !used[p][i]; ++k) if ((q = next7(p, k)) < 0) return 0; else if (used[q][i]) return 1;
     return 1;
 }
-static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][16][4], uint8_t used[][TILES7], const uint8_t *front)
+static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][16][4], uint8_t used[][TILES7], const uint8_t *front, int cap)
 {
     static uint16_t seen[TILES7], in[TILES7], into[TILES7];
-    memset(seen, 0, sizeof seen);
+    static int32_t far[TILES7][TILES7];                  /* differ7 of two, + 1 (0: not known yet) */
+    memset(seen, 0, sizeof seen); memset(far, 0, sizeof far);
     for (int i = 0; i < n; ++i) into[i] = (uint16_t)i;
     for (int p = 0; p < pages; ++p) for (int i = 0; i < ROWS7 * 64; ++i) ++seen[cell[p][i >> 6][i >> 2 & 15][i & 3]];
     for (int p = 0; p < pages; ++p)
@@ -1755,11 +1771,12 @@ static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][
             int count = 0, from = 0, to = 0;
             long least = 0;
             for (int i = 1; i < n; ++i) if (seen7(used, p, i)) in[count++] = (uint16_t)i;
-            if (count < 256) break;
+            if (count < cap) break;
             for (int a = 1; a < count; ++a)
                 for (int b = 0; b < a; ++b) {
                     const int i = in[a], j = in[b], few = seen[i] < seen[j] ? i : j;
-                    const long d = (long)differ7(tile[i], tile[j]) * seen[few] * (front && front[few] ? 6 : 1);
+                    if (!far[i][j]) far[i][j] = (int32_t)differ7(tile[i], tile[j]) + 1;
+                    const long d = (long)(far[i][j] - 1) * seen[few] * (front && front[few] ? 6 : 1);
                     if (!from || d < least) { least = d; from = few; to = i + j - few; }
                 }
             into[from] = (uint16_t)to; seen[to] = (uint16_t)(seen[to] + seen[from]);
@@ -1874,7 +1891,7 @@ static int build_stage7(int s)
         }
         ++k;
     }
-    fewer7(r->pages, n, tile, cell, used, l->clean ? front : NULL);
+    fewer7(r->pages, n, tile, cell, used, l->clean ? front : NULL, l->stage == 12 ? 232 : 256);   /* (Wily 3's fork: numbers that suit both ways need some room) */
     static uint8_t id[M4_MAX_PAGES][TILES7];
     memset(id, 0, sizeof id); memset(s_chr7[s - MM7], 0, sizeof s_chr7[0]);
     if (r->nlink) {                                      /* a fork: a tile keeps its number as long as it is in use along any way */

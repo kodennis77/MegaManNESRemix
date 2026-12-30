@@ -601,13 +601,13 @@ static int cut(int s, uint8_t c[CANVAS][CANVAS], const uint8_t pal[2][3], int le
 {
     int best = 1 << 30, bx = 0, by = 0;
     if (s_nf == MAXF) return 0;
+    static int sum[CANVAS + 1][CANVAS + 1];              /* the pixels over and left of a point */
+    for (int y = 0; y < CANVAS; ++y) for (int x = 0, row = 0; x < CANVAS; ++x) sum[y + 1][x + 1] = sum[y][x + 1] + (row += c[y][x] != 0);
     for (int o = 0; o < 64; ++o) {                       /* the grid with the fewest cells */
         int n = 0;
         for (int y = o >> 3; y + 8 <= CANVAS; y += 8)
             for (int x = o & 7; x + 8 <= CANVAS; x += 8) {
-                int any = 0;
-                for (int i = 0; i < 64; ++i) any += c[y + i / 8][x + i % 8] != 0;
-                n += any >= least;
+                n += sum[y + 8][x + 8] - sum[y][x + 8] - sum[y + 8][x] + sum[y][x] >= least;
             }
         if (n < best) { best = n; bx = o & 7; by = o >> 3; }
     }
@@ -857,7 +857,7 @@ static int enemies(int s)
 }
 static int build(int s)
 {
-    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum", "wily71", "wily72"};
+    static const char *const names[NST] = {"cloud", "freeze", "slash", "spring", "junk", "turbo", "burst", "shade", "opening", "museum", "wily71", "wily72", "wily73"};
     const M4Layout *L = mm6x9_layout(MM6X_X9_MM7 + s);
     Mm2Stage *g = &s_st[s].def;
     memset(&s_st[s], 0, sizeof s_st[s]);

@@ -32,7 +32,7 @@ int mm6_wily7_stage(void) { const int k = MM6X_MM7X_FIRST + (S.pick < COUNT ? S.
 int mm6_wily7_open(void) { return mm6_wily7_stage() >= 0; }
 const char *mm6_wily7_name(int k)
 {
-    static const char *const name[COUNT] = {"OPENING", "MUSEUM", "WILY 1", "WILY 2"};
+    static const char *const name[COUNT] = {"OPENING", "MUSEUM", "WILY 1", "WILY 2", "WILY 3"};
     return k >= MM6X_MM7X_FIRST && k < MM6X_MM7X_FIRST + COUNT ? name[k - MM6X_MM7X_FIRST] : "";
 }
 void mm6_wily7_leave(void) { S.live = 0; S.down = S.frames = 0; }
