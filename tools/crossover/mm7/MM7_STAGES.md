@@ -82,7 +82,8 @@ weather robot does not turn over (nor the weather); the red walker does not come
 4. Done: Freeze Man's stage, all of it (our stage 1).
 5. Done: Slash Man's stage (our stage 2).
 6. Done: Spring Man's stage (our stage 3).
-7. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
+7. Done: Junk Man's stage (our stage 4).
+8. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
    k_mm7_cell, `mm6_weak.c` k_weak7, `mm6_enemies7x.c` (intro_at, k_master, k_pose, the name's frame), `mm6_intro7.c` k_name; and for the weapon in `gen_weapon_data.py`,
    `mm6_en7x_weapon_chr`, `mm6_wpn7.c`, `mm6_weapons.c/.h` (list, menu column, kind, savestate length), `mm6_wget.c`, `mm6_weak.c` pick_of.
 
@@ -114,6 +115,18 @@ Spring Man (type 88; `mm6_spring7.h`), measured: he jumps at the wall or over hi
 from the front he takes Mega Man, slams him into the ceiling (8 of 28) and throws him away. Slash Claw does 4 to him in MM7, Thunder Bolt and Wild Coil nothing (here 1), the rest 1. Left
 out: what Thunder Bolt does to his looks. His red has yellow lights by eye.
 Each Mega Man 7 stage has sprite banks of its own, two pairs (MM6X_MM7_ENEMIES in `mm6_enemies.c`). No room is left in the "keep" registry: new state goes into a struct that is kept already.
+
+Junk Man's stage (`mm6_junk7.h`). The lift room (page 5) is shut until its Mets are done, 10 of them here, 696 frames in MM7: its shutters are switch cells (block 3, `M7_SW_IN`, `M7_SW_OUT`; groups 1 and 11 because only
+those share an id between like cells, and the stage has 242 of 256). Barrels bear him and carry the crawlers. The cups rest 232 frames and fly 128, all at once, 720 frames a round. In the scrap he stands a row
+deeper than its top ($3B bears, $0D above it does not). Left out: MM7's other way from x 8 to x 13 (Freeze Cracker on the molten metal), what Thunder Bolt does to the generator.
+
+Junk Man (`mm6_junk7.h`), measured, 28 energy: calls boxes down, draws scrap to himself for 160 frames, throws the heap, leaps out of the scrap onto him, takes his shield, jumps, sends it off; twice, then two jumps and one with a box.
+Thunder Bolt does 4 to him in MM7, Wild Coil 1; the others gave no reading. Drawn at three quarters, the heap at two thirds.
+Junk Shield, weapon 73, MM7's weapon 3: three units of energy, three groups 120 degrees apart, 32 px out, 64 frames a round; a second press sends them off at 4 px a frame. Freeze Man is weak to it (4).
+MM7's weapons have a sprite bank pair of their own, 638/639 (`WPN_KINDS7_FIRST`): the fourth was full at 257.
+
+**Play a new stage with the bot** before giving it out: it found that the lift room could not be left. It searches with forked copies of the running game (a patched `cyc_host.c`, not in the repository), some
+50 tries a second, for a way through given places; the keys it finds are a normal `--input` route.
 
 Wild Coil, weapon 72: sprite set $5D, its tiles raw (table $81:C114), MM7's weapon 8. Weak to it: the bosses weak to MM1's Super Arm.
 
