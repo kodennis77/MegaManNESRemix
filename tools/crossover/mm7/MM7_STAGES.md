@@ -4,7 +4,7 @@ Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d94753
 **State: all eight Robot Masters' stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's, Burst Man's and Shade Man's. Each has its intro, music, terrain, colours,
 ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel, Danger Wrap, Noise Crush). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
-**The opening stage and the Robot Museum are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 1 to 4 (MM7 stages 10-13).**
+**The opening stage, the Robot Museum and Wily 1 are in the game too: the middle of that page opens a list of them (`mm6_select.c`, `mm6_wily7.c`). Next: Wily 2 to 4 (MM7 stages 11-13).**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring, junk, turbo)
@@ -92,6 +92,14 @@ picture 8, 16 .. px higher while its place stays at the top. The hole in the cei
 Mash (type $4D, set $6D, block $6C, colours 160), measured: 28 energy, touch 6, only his head can be hurt. Rests 4 frames, winds up 23, jumps at the player (57 frames up to 97 px, the next 48 frames and 69 px, and so on),
 lands 18, looks round 63. A hit sends the head flying for 239 frames; the body hops after him (47 frames, 1.5 px a frame) until it lies still, jumps to it (57), puts it on (18 + 77). 60 frames between two hits. A tile in his set's
 own colours that no NES colour comes near can be led to one: `s_far[v][colour] = 0` after `mm6x7_far`. Songs: 13, 19. Left out: the talk with Wily.
+
+Wily 1 (`mm6_wily71.h`, MM7 stage 10, id 199): 28 pages. Fourteen platforms on nine rails (`k_rail`, coordinates of the original's map; a platform turns over on the chain parts and cannot be stood on
+there). All follow one clock in the stage RAM, so they need no slot while he is elsewhere; each is in the object list at both ends of its rail, and its height there says which platform it is.
+Pages 19 and 20 are one shaft in the original; here they are two rooms, `on_up9` takes him up when he rises through the top, and falling takes him back. Attribute 0x32 is a ledge one can jump up
+through: MM6 has no such tile, so three unseen platforms stand in front of its pictures (`k_ledge`). Page 22 is Bass between two shutters (the talk is left out), page 27 Guts Man rebuilt by Wily
+(objects 78 and 82). His quakes lower the ceiling a row at a time, three at most, by writing the room's cells anew. Page 13's pillar is 80 pixels above the floor beside it and his jump is 68: it takes Rush Coil, in the original too.
+Songs 15, 22 and 19. A way through the shaft for a test: from the page 18 ladder wait for
+the platform at the bottom, jump over each chain, from the ledge take the platform that crosses the seam between the rooms.
 
 ## Steps
 

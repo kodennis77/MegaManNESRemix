@@ -1396,7 +1396,7 @@ static void shut_draw(void)
     }
 }
 /* [MM7] The centre of its page: its stages without a Robot Master, up to six, chosen from a list in the same box (S.menu 3) */
-static int menu_line(int m) { return MENU_ROW + (S.menu == 3 && mm6_wily7_count() > 3 ? 2 + m : 3 + 2 * m); }
+static int menu_line(int m) { return MENU_ROW + (S.menu == 3 && mm6_wily7_count() > 2 ? (mm6_wily7_count() > 5 ? 2 : 3) + m : 3 + 2 * m); }
 static void list7_draw(void)
 {
     const int c0 = MENU_COL + 1, c1 = MENU_COL + MENU_COLS - 2;

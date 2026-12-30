@@ -417,6 +417,7 @@ static void wily71_rooms(int k)
     uint8_t *m = en_stage_ram();
     const int page = R(0x46F), x = R(0x486), in = page == W7_BASS - 1 || (page == W7_BASS && x < 30 && !m[W7_IN]), on = mm6x_group_on(k, M7_SW_IN);
     if (page < W7_BASS) m[W7_IN] = 0; else if (!in) m[W7_IN] = 1;
+    if (!(R(0x3E5) & 0x7F) || (R(0x3E5) & 0x7F) > 0x40) m[W7_CEIL] = 0;           /* he died: the ceiling is up again */
     if (page <= W7_BASS && in && !on) mm6_crossover_switch_group(k, M7_SW_IN);
     if (page >= W7_BASS && !in && on) { SOUND(0x35); mm6_crossover_unswitch_group(k, M7_SW_IN); }
     if (page < W7_BASS && mm6x_group_on(k, M7_SW_OUT)) mm6_crossover_unswitch_group(k, M7_SW_OUT);
