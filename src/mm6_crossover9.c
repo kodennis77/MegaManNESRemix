@@ -1827,6 +1827,9 @@ static int build_stage7(int s)
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }
                     if (!l->stage && p == 8 && x == 15 && y < 10) { c->attr = M9_WALL; add_alt_at(s, p, x, y, M7_SW_OUT, room[ry][x]); }   /* the Mad Grinder's room: shut until it is beaten (nothing is to be seen of that) */
+                    if (l->stage == 11 && p == 10 && ((!x && y < 8) || (x == 15 && y < 12))) {   /* Wily 2: what keeps him in Bass's room (nothing is to be seen of it; MM7 holds the picture) */
+                        c->attr = M9_WALL; add_alt_at(s, p, x, y, x ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
+                    }
                     if (l->stage == 10 && room[ry][x] == 68) {   /* Wily 1: the shutters of Bass's room (page 22) */
                         if (p == 21 && x == 15) { c->attr = M9_AIR; room[ry][x] = 0; }
                         if (p == 22) add_alt_at(s, p, x, y, x ? M7_SW_OUT : M7_SW_IN, 0);

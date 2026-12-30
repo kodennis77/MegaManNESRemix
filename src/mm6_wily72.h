@@ -4,7 +4,7 @@
  * 52 + 48 n frames after it comes into view its first flame, then one every 211; one lamp is yellow for 32 frames before it, for the last 16 all are red and
  * blink. In MM7 a block comes into view as the picture climbs; here all of a room's do as he comes in. The flame is drawn into the background, with the
  * vents' picture from Turbo Man's stage (MM7 has the same one there); the lamps are sprites. */
-enum { W2_PAGE = 2, W2_CLOCK = 3 };                      /* stage RAM: the page the clock is of; 3-4 its frames */
+enum { W2_PAGE = 2, W2_CLOCK = 3, W2_IN = 5, W2_BASS = 10 };                      /* stage RAM: the page the clock is of; 3-4 its frames */
 enum { JETS = 24, JET_LONG = 64 };
 static struct { uint8_t page, x, y, sub; } s_jet[JETS];  /* the block's middle */
 static int s_njet;
@@ -94,6 +94,146 @@ static void ai_tower(Obj *o)
     if (!in) { o->x = (o->aux * 256 + 128) * 256; o->y = 40 << 8; return; }
     o->x = x * 256; o->y = y * 256; o->cls = (uint8_t)(0xD0 | o->kd->contact);
 }
+/* ---- Bass with Treble -------------------------------------------------------- *
+ * As measured: he hovers in under the ceiling, falls, the bar fills. A small hop, then low along the floor through the player, up the wall and back under
+ * the ceiling to the other side; he hovers, dives at the player (straight down if he is under him), strikes with the rocket fist, that comes back, rests,
+ * hops three times across the room, three shots a hop, and begins again. Ours: which way he turns, and that he always hops three times; his talk is left out.
+ * phase as named; aux: the hops; timer */
+enum { SB_WAIT, SB_HOVER0, SB_FALL0, SB_BAR, SB_HOP0, SB_DASH, SB_SWOOP, SB_HOVER, SB_DIVE, SB_FIST, SB_REST, SB_HOPS, SB_LAND, SB_BEATEN, SB_GO };
+enum { SF_STAND = 0, SF_LAND = 2, SF_FLY = 3, SF_AIR = 5, SF_FIRE = 7, SF_HOVER = 9, SF_JUMP = 12, SF_BEATEN = 16, SF_BEAM = 18, SB_FLOOR = 168, SB_TOP = 34 };
+static void superb_draw(int i, uint8_t c[CANVAS][CANVAS])
+{
+    if (i == SF_FLY) {                                   /* Treble's flame behind him, where his own picture leaves room */
+        static uint8_t d[CANVAS][CANVAS];
+        memset(d, 0, sizeof d);
+        if (draw_set(0x4A, 54, -4, d)) for (int y = 0; y < CANVAS; ++y) for (int x = CANVAS - 1; x >= 10; --x) if (!c[y][x]) c[y][x] = d[y][x - 10];
+    }
+    three_quarters(c, 24);
+}
+static void superb_room(int k)
+{
+    uint8_t *m = en_stage_ram();
+    const int page = R(0x46F), x = R(0x486), in = page == W2_BASS - 1 || (page == W2_BASS && x < 30 && R(0x4CB) < 144 && !m[W2_IN]), on = mm6x_group_on(k, M7_SW_IN);
+    if (page < W2_BASS) m[W2_IN] = 0; else if (!in) m[W2_IN] = 1;
+    if (page <= W2_BASS && in && !on) mm6_crossover_switch_group(k, M7_SW_IN);
+    if (page >= W2_BASS && !in && on) mm6_crossover_unswitch_group(k, M7_SW_IN);
+    if (page < W2_BASS && mm6x_group_on(k, M7_SW_OUT)) mm6_crossover_unswitch_group(k, M7_SW_OUT);
+    if (page > W2_BASS && !mm6x_group_on(k, M7_SW_OUT)) mm6_crossover_switch_group(k, M7_SW_OUT);
+}
+static int superb_jump(int vy) { return SF_JUMP + (vy < -0x300 ? 0 : vy < -0x80 ? 1 : vy < 0x300 ? 2 : 3); }
+static void ai_superb(Obj *o)
+{
+    if (b4w_moved_now(o)) { o->cls = 0; return; }
+    const int t = o->timer, x = px(o->x) & 255, dx = dist_x(o);
+    int f = SF_STAND, next = -1;
+    if (o->phase == SB_WAIT) {
+        o->cls = 0; o->hidden = 1; o->right = 0;
+        if (mm6x_group_on(o->stage, M7_SW_OUT)) { o->fate = 2; return; }
+        if (R(0x56) || R(0x57) != W2_BASS || R(0x46F) != W2_BASS || !still7() || !en_stage_ram()[W2_IN]) { o->timer = 0; return; }
+        b2w_lock_input(1);
+        if (++o->timer < 40) return;
+        SOUND(0x0C);
+        o->phase = SB_HOVER0; o->timer = 0; o->aux = 0; o->vx = 0; o->vy = 0; o->hidden = 0;
+        o->x = (W2_BASS * 256 + 176) << 8; o->y = 80 << 8;
+        o->slot = b4w_to_slot8(o->slot);
+        return;
+    }
+    if (o->hp > 0x7F) o->hp -= 0x100;                    /* (the bar's byte: $FF empty) */
+    if (o->phase <= SB_BAR) b2w_lock_input(1);
+    if (o->phase >= SB_HOP0 && o->phase <= SB_LAND) {
+        o->cls = (uint8_t)(0x10 | o->kd->contact);
+        const int hit = en_boss_hits(o);
+        if (hit) W(0x0640, 60);
+        if (hit == 2) { o->fate = 0; o->hp = -1; o->flash = 0; o->phase = SB_BEATEN; o->timer = 0; o->vx = 0; if (o->vy < 0) o->vy = 0; return; }
+    } else { o->cls = 0; W(O_INBOX + o->slot, 0); }
+    switch (o->phase) {
+    case SB_HOVER0:
+        f = SF_HOVER + (t / 3 % 3); if (t >= 70) next = SB_FALL0;
+        break;
+    case SB_FALL0:
+        o->y += o->vy; o->vy += 0x38; f = superb_jump(o->vy);
+        if (o->y >= SB_FLOOR << 8) { o->y = SB_FLOOR << 8; next = SB_BAR; }
+        break;
+    case SB_BAR:
+        f = t < 10 ? SF_LAND : SF_STAND + (t / 8 % 6 == 5);
+        if (t == 14) b4w_start_bar(o);
+        if (t >= 16 && b4w_fill_bar(o, t - 16) && t >= 76) { next = SB_HOP0; b2w_lock_input(0); }
+        break;
+    case SB_HOP0:
+        en_face_player(o);
+        o->y += o->vy; o->vy += 0x2C; f = superb_jump(2 * o->vy);
+        if (o->vy > 0 && o->y >= SB_FLOOR << 8) { o->y = SB_FLOOR << 8; next = SB_DASH; }
+        break;
+    case SB_DASH: {                                      /* to the wall behind the player, faster and faster to 4 px */
+        const int v = t < 8 ? 0x100 : t < 20 ? 0x100 + (t - 8) * 0x40 : 0x400;
+        f = SF_FLY + (t >> 1 & 1); if (!t) SOUND(0x27);
+        o->x += o->right ? v : -v;
+        if (o->right ? x >= 186 : x <= 70) next = SB_SWOOP;
+        break;
+    }
+    case SB_SWOOP: {                                     /* where he is every 6 frames, going left; the turn at the wall is out of the picture in MM7, by 8 px less here */
+        static const uint8_t way[11][2] = {{66, 168}, {44, 146}, {34, 116}, {32, 90}, {36, 68}, {50, 52}, {74, 40}, {104, 35}, {136, 34}, {166, 34}, {192, 34}};
+        const int i = t / 6, q = t % 6, at = (way[i][0] * (6 - q) + way[i + 1][0] * q) * 256 / 6;
+        if (!t) o->aux = o->right;
+        o->right = t < 22 ? o->aux : !o->aux;
+        o->x = (px(o->x) & ~255) * 256 + (o->aux ? 256 * 256 - at : at);
+        o->y = (way[i][1] * (6 - q) + way[i + 1][1] * q) * 256 / 6;
+        f = SF_FLY + (t >> 1 & 1);
+        if (t >= 59) next = SB_HOVER;
+        break;
+    }
+    case SB_HOVER: en_face_player(o); f = SF_HOVER + (t / 3 % 3); if (t >= 56) next = SB_DIVE; break;
+    case SB_DIVE:
+        f = superb_jump(o->vy); if (t < 8) f = SF_JUMP + 1;
+        o->x += o->vx; o->y += o->vy;
+        if (o->y >= SB_FLOOR << 8) { o->y = SB_FLOOR << 8; next = SB_FIST; }
+        break;
+    case SB_FIST:
+        if (t < 3) en_face_player(o);
+        f = t < 3 ? SF_LAND : t < 15 ? SF_FIRE : SF_FIRE + 1;
+        if (t == 3) { SOUND(0x3B); fire(o, T_PUNCH, -20, -4, -0x500, 0); }
+        if (t >= 18) next = SB_REST;
+        break;
+    case SB_REST: f = SF_STAND; en_face_player(o); if (t >= 28) { o->aux = 0; next = SB_HOPS; } break;
+    case SB_HOPS:
+        o->x += o->vx; o->y += o->vy; o->vy += 0x38;
+        if ((x < 34 && o->vx < 0) || (x > 222 && o->vx > 0)) o->vx = -o->vx;
+        f = t >= 8 && t < 40 ? SF_AIR + (t % 12 >= 4) : superb_jump(o->vy);
+        if (t < 40 && (t == 8 || t == 20 || t == 32)) { SOUND(0x25); fire(o, T_BASSHOT, -24, -4, -0x400, 0); }
+        if (o->vy > 0 && o->y >= SB_FLOOR << 8) { o->y = SB_FLOOR << 8; ++o->aux; next = SB_LAND; }
+        break;
+    case SB_LAND: f = SF_LAND; if (t >= 6) next = o->aux < 3 ? SB_HOPS : SB_HOP0; break;
+    case SB_BEATEN:
+        b2w_lock_input(0);
+        if (o->y < SB_FLOOR << 8) { o->y += o->vy; o->vy += 0x38; o->timer = 0; if (o->y > SB_FLOOR << 8) o->y = SB_FLOOR << 8; en_hold(o, SF_JUMP + 3); return; }
+        f = SF_BEATEN + (t / 8 & 1); o->flash = t & 2;
+        if (t >= 90) { o->flash = 0; next = SB_GO; SOUND(0x01); /* (the stage's song again: mm6_music.c) */ W(0x0642, 0); mm6_crossover_switch_group(o->stage, M7_SW_OUT); }
+        break;
+    default:
+        f = t < 3 ? SF_BEAM + 2 : t < 6 ? SF_BEAM + 1 : SF_BEAM;
+        if (t >= 6) o->y -= 8 << 8;
+        if (o->y < 12 << 8) { o->fate = 2; return; }
+    }
+    en_hold(o, f);
+    if (next < 0) { o->timer = t >= 239 ? 200 : t + 1; return; }
+    o->phase = next; o->timer = 0;
+    if (next == SB_FALL0) o->vy = 0;
+    if (next == SB_HOP0) { o->vy = -0x31C; SOUND(0x27); }
+    if (next == SB_DIVE) {
+        const int d = abs(dx) < 40 ? 0 : (abs(dx) > 140 ? 140 : abs(dx)) - 28;
+        o->vy = 0x340; o->vx = (dx < 0 ? -d : d) * 256 / 42;
+    }
+    if (next == SB_HOPS) { en_face_player(o); o->vx = o->right ? 0x180 : -0x180; o->vy = -0x760; SOUND(0x27); }
+}
+/* out by 48 px and back to his arm */
+static void ai_punch(Obj *o)
+{
+    o->cls = (uint8_t)(0xD0 | o->kd->contact);
+    en_hold(o, o->timer / 2 % 3);
+    if (o->timer == 6) o->vx = -o->vx;
+    if (++o->timer > 12) { o->fate = 2; return; }
+    en_move_free(o);
+}
 static int wily72_build(int s)
 {
     if (!flames_build()) return 0;
@@ -107,12 +247,13 @@ static int wily72_build(int s)
         if (first && !place(s, T_TOWER, 0, p, 128, 40)) return 0;
         s_jet[s_njet].page = (uint8_t)p; s_jet[s_njet].x = (uint8_t)x; s_jet[s_njet].y = (uint8_t)y; s_jet[s_njet++].sub = mm6x7_u8(a + 2);
     }
-    return s_njet > 0;
+    return s_njet > 0 && place(s, T_SUPERB, 0, W2_BASS, 192, 40);
 }
 static void wily72_tick(int k)
 {
     uint8_t *m = en_stage_ram();
     const int page = R(0x57);
+    superb_room(k);
     if (!still7()) return;
     if (m[W2_PAGE] != page || R(0x56)) { m[W2_PAGE] = (uint8_t)page; put7(W2_CLOCK, 0); }
     else if (word7(W2_CLOCK) < 211 * 200 + 196) put7(W2_CLOCK, word7(W2_CLOCK) + 1); else put7(W2_CLOCK, 196 + 1);
