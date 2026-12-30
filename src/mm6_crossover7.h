@@ -50,7 +50,7 @@ int mm6x7_portrait(int cell, uint8_t rgb[48][48][3]);   /* its stage select's pi
 void mm6x7_far(const uint8_t *rgb, int n, uint16_t (*dist)[64]);
 enum { MM7_AIR = 0x00, MM7_LADDER = 0x0E, MM7_LTOP = 0x0F, MM7_HALF = 0x3C /* solid in its upper half */, MM7_WALL = 0x3D, MM7_SPIKE = 0x3F,
        MM7_SCRAP = 0x3B /* what bears him in the scrap of Junk Man's stage; over it 0x0D, which he sinks into */, MM7_SIDE = 0x39, MM7_SPRING = 0x3A /* Spring Man's springs: in a wall; in a floor or a ceiling */,
-       MM7_ICE_IN = 0x35, MM7_ICE = 0x38 /* slippery: indoors, in the snow; he slides the same on both */ };
+       MM7_SHELF = 0x32 /* Wily 1's ledges: he can jump up through them */, MM7_ICE_IN = 0x35, MM7_ICE = 0x38 /* slippery: indoors, in the snow; he slides the same on both */ };
 enum { J7_LIFT = 5 };                                     /* that room's page */
 enum { SH_GATE = 13, SH_PUMPKIN = 14, SH_DARK = 30, SH_SHAFT = 33 };                     /* pages of Shade Man's stage (mm6_shade7.h) */
 enum { M7_SW_BRIDGE = 14, M7_SW_HOLE = 3, M7_SW_FLOOR = 12, M7_SW_IN = 1, M7_SW_OUT = 11 };            /* switch groups: Freeze Man's thin ice (mm6_enemies7x.c, ai_bridge), his room's floor when it is iced; the shutters of the lift room in Junk Man's stage (mm6_junk7.h; as MM10's EXIT and GOAL, whose like cells share an id) */

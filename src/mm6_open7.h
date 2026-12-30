@@ -159,8 +159,10 @@ enum { BS_WAIT, BS_BEAM, BS_LAND, BS_STAND, BS_JUMP, BS_ENOUGH, BS_GO };
 enum { BS_Y = OP_FLOOR - 24, BF_STAND = 0, BF_FIRE = 2, BF_JUMP = 4, BF_AIR = 8, BF_ARMS = 9, BF_BEAM = 13 };
 static int bass_next(void) { return 30 + clock7() * 37 % 58; }
 int mm6_en7x_bass_goes(void) { for (int s = FIRST_SLOT; s <= LAST_SLOT; ++s) if (en_slot_kind(s) == T_BASS) return R(O_PHASE + s) >= BS_ENOUGH; return 0; }
+static void ai_bass71(Obj *o);                           /* mm6_wily71.h */
 static void ai_bass(Obj *o)
 {
+    if (idx(o->stage) != 8) { ai_bass71(o); return; }
     const int t = o->timer;
     int f = BF_STAND + (t / 20 & 1), next = -1;
     if (o->phase >= BS_LAND && o->phase < BS_GO) en_face_player(o);

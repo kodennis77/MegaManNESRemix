@@ -1797,6 +1797,7 @@ static int build_stage7(int s)
                     int a = mm6x7_attr(room[ry][x]);
                     /* solid in its upper half: the underside of a wall leaves room to walk below it (MM6 has whole blocks only) */
                     if (a == MM7_HALF && ry && mm6x7_attr(room[ry - 1][x]) == MM7_WALL) a = MM7_AIR;
+                    if (a == MM7_SHELF) a = ry < 14 && mm6x7_attr(room[ry + 1][x]) == MM7_WALL ? MM7_WALL : MM7_AIR;   /* (the free ones: mm6_wily71.h) */
                     if (l->stage == 8) {
                         if (a == MM7_SPRING || a == MM7_SIDE) s_spring7[p][y] |= (a == MM7_SIDE ? 0x10001u : 1u) << x;
                         a = a == MM7_SPRING || a == MM7_SIDE ? MM7_WALL : a;
@@ -1814,6 +1815,10 @@ static int build_stage7(int s)
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }
                     if (!l->stage && p == 8 && x == 15 && y < 10) { c->attr = M9_WALL; add_alt_at(s, p, x, y, M7_SW_OUT, room[ry][x]); }   /* the Mad Grinder's room: shut until it is beaten (nothing is to be seen of that) */
+                    if (l->stage == 10 && room[ry][x] == 68) {   /* Wily 1: the shutters of Bass's room (page 22) */
+                        if (p == 21 && x == 15) { c->attr = M9_AIR; room[ry][x] = 0; }
+                        if (p == 22) add_alt_at(s, p, x, y, x ? M7_SW_OUT : M7_SW_IN, 0);
+                    }
                     if (l->stage == 6) {                 /* Shade Man's: the pumpkin's room, shut on the left, that opens on the right or in the floor; the lift's */
                         if ((p == SH_PUMPKIN || p == SH_SHAFT) && !x && room[ry][x] == 294) add_alt_at(s, p, x, y, M7_SW_IN, 0);
                         if ((p == SH_PUMPKIN - 1 || p == SH_SHAFT - 1) && x == 15 && (room[ry][x] == 294 || room[ry][x] == 0)) { c->attr = M9_AIR; room[ry][x] = 0; }
