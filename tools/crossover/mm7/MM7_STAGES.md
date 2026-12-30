@@ -79,7 +79,7 @@ The opening stage (`mm6_open7.h`; slot 8, id 197, MM7 stage 0, 12 pages: rooms (
 cleared, save version 33 file byte 393, boss down, clear, back to the page; no intro screen: the hook at 3C:80C5 must also stand in `game.toml`), and as the bank aliases $B0-$BF hold eight stages, theirs are a set of
 their own, `MM6X_SET_MM7X`. A stage that is not the first of its kind needs: `MM6X_MM7_STAGES`, a route, `k_look`, `k_colour`, names in `mm6_wily7.c`, `mm6_stats.c`, its song. QA: `MM6_WILY7_CLEAR=N` clears it after N frames.
 A new zone of `k_look` in the middle of a street: the new page comes in with the old zone's colours (they change when the camera's page does), so the rows of both zones must be alike in the same order, or the page
-must begin behind a gate. The pits' dark violet is nearest to a grey: `draw7` makes it $0C.
+must begin behind a gate. The street from page 3 to Bass has one set of rows for that reason (its own colours for the wrecks looked better standing still, and wrong for three seconds of walking). The pits' dark violet is nearest to a grey: `draw7` makes it $0C.
 The Mad Grinder (page 8), measured: 32 energy, a shot takes 2, only the head can be hurt, the drum turns shots away. Rolls in 1 px a frame; rests about 127 frames; throws its mane (24 frames after the start, 149 in all: an
 arc, over the floor faster and faster, back from the wall); rolls forward 120 px in 80 frames, throws again, rolls back, rests 63, leaps on its jets (17 to crouch, 20 up by 47 px, 9 there, 20 down, 48 rest). In MM7 it
 has two screens, here one, so it goes 90 px. Its body is room 28 of the back map with colour sets 113 and 114, the rest sprite set $4E: nine twentieths of it are 45 sprites. Three Mets first, as in MM7.

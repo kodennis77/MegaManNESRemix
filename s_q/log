@@ -1,0 +1,363 @@
+exit 2
+ver] cartridge PRG 512 KB -> 16904 KB (Mega Man 2 data in banks 64-95) (Mega Man 3 in banks 160-207) (Mega Man 4 in banks 262-325) (Mega Man 5 in banks 381-444) (Mega Man 1 in banks 500-515)
+[enemies3x] docneedle: 16 rooms, 63 objects, 12 kinds, 251 sprite tiles
+[enemies3x] docgemini: 14 rooms, 62 objects, 8 kinds, 74 sprite tiles
+[enemies3x] docspark: 15 rooms, 37 objects, 12 kinds, 153 sprite tiles
+[enemies3x] docshadow: 14 rooms, 54 objects, 11 kinds, 316 sprite tiles
+[enemies3x] break3: 1 rooms, 1 objects, 1 kinds, 72 sprite tiles
+[enemies3x] wily3-1: 9 rooms, 35 objects, 7 kinds, 206 sprite tiles
+[enemies3x] wily3-2: 5 rooms, 36 objects, 4 kinds, 86 sprite tiles
+[enemies3x] wily3-3: 9 rooms, 45 objects, 11 kinds, 256 sprite tiles
+[enemies3x] wily3-4: 26 rooms, 27 objects, 3 kinds, 34 sprite tiles
+[enemies3x] wily3-5 room 1: 101 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies3x] wily3-5: 2 rooms, 13 objects, 9 kinds, 106 sprite tiles
+[enemies3x] wily3-6 room 2: 105 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies3x] wily3-6: 3 rooms, 15 objects, 9 kinds, 110 sprite tiles
+[enemies3x] 87 kinds, 963 frames, 10858 sprites, 303 anims, 2052 tiles
+[enemies4x] cossack1: 8 rooms, 33 objects, 12 kinds, 284 sprite tiles, 29 sprites without a tile
+[enemies4x] cossack2: 9 rooms, 51 objects, 13 kinds, 204 sprite tiles, 0 sprites without a tile
+[enemies4x] cossack3 room 4: 103 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies4x] cossack3: 5 rooms, 39 objects, 9 kinds, 228 sprite tiles, 0 sprites without a tile
+[enemies4x] cossack4 room 10: 99 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies4x] cossack4: 12 rooms, 44 objects, 13 kinds, 337 sprite tiles, 0 sprites without a tile
+[enemies4x] wily4-1: 8 rooms, 36 objects, 8 kinds, 162 sprite tiles, 0 sprites without a tile
+[enemies4x] wily4-2: 12 rooms, 31 objects, 12 kinds, 352 sprite tiles, 0 sprites without a tile
+[enemies4x] wily4-3 room 10: 97 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies4x] wily4-3: 13 rooms, 36 objects, 8 kinds, 172 sprite tiles, 0 sprites without a tile
+[enemies4x] wily4-4 room 2: 104 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies4x] wily4-4: 4 rooms, 7 objects, 2 kinds, 130 sprite tiles, 0 sprites without a tile
+[enemies4x] 77 kinds, 942 frames, 8503 sprites, 209 anims, 2295 tiles
+[enemies1x] wily1-1: 8 rooms, 21 objects, 11 kinds, 81 sprite tiles
+[enemies1x] wily1-2 room 10: 124 sprite tiles (> 96): ids shared
+[enemies1x] wily1-2: 11 rooms, 45 objects, 15 kinds, 292 sprite tiles
+[enemies1x] wily1-3: 7 rooms, 22 objects, 12 kinds, 82 sprite tiles
+[enemies1x] wily1-4: 9 rooms, 20 objects, 15 kinds, 424 sprite tiles
+[enemies1x] 53 kinds, 539 frames, 3009 sprites, 165 anims, 1024 tiles
+[enemies5x] darkman1 room 0: 98 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] darkman1 room 4: 127 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] darkman1: 10 rooms, 49 objects, 11 kinds, 404 sprite tiles, 0 sprites without a tile
+[enemies5x] darkman2: 13 rooms, 58 objects, 12 kinds, 470 sprite tiles, 0 sprites without a tile
+[enemies5x] darkman3 room 13: 104 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] darkman3: 14 rooms, 64 objects, 16 kinds, 478 sprite tiles, 0 sprites without a tile
+[enemies5x] darkman4 room 3: 115 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] darkman4: 4 rooms, 2 objects, 2 kinds, 116 sprite tiles, 0 sprites without a tile
+[enemies5x] wily5-1: 16 rooms, 54 objects, 14 kinds, 327 sprite tiles, 0 sprites without a tile
+[enemies5x] wily5-2: 11 rooms, 45 objects, 9 kinds, 254 sprite tiles, 0 sprites without a tile
+[enemies5x] wily5-3: 3 rooms, 4 objects, 2 kinds, 70 sprite tiles, 0 sprites without a tile
+[enemies5x] wily5-4 room 0: 127 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] wily5-4 room 3: 127 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] wily5-4 room 5: 97 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] wily5-4 room 6: 122 sprite tiles (> 96): ids shared, re-uploaded when drawn
+[enemies5x] wily5-4: 7 rooms, 5 objects, 5 kinds, 272 sprite tiles, 0 sprites without a tile
+[enemies5x] 71 kinds, 881 frames, 9516 sprites, 280 anims, 3122 tiles
+[enemies9x] kinds 0/1024 frames 0/12288 sprites 0/131072 anims 0 tiles 0/4096 chr 0/20480
+ 34 33 31 33[enemies7x] Cloud lift: 88 tiles
+ 12 13 11 10 9 9 10[enemies7x] Purple jet: 56 tiles
+ 11 11 11 11 11 11 11 11[enemies7x] Top robot: 59 tiles
+ 14 14 14 14 14 14 14 14 14 14 14 14[enemies7x] Weather robot: 101 tiles
+ 16 18 18 20 20 19 19 20 19 19 20 20[enemies7x] Two-foot walker: 193 tiles
+ 25 24 22 25 24 22 25 24 22 27 25 25[enemies7x] Cannon robot: 122 tiles
+ 1[enemies7x] Cannon shot: 1 tiles
+ 2 2[enemies7x] Cannon bomb: 4 tiles
+ 14 14 14 14[enemies7x] Helmet robot: 46 tiles
+ 25 25 25 15 12 12 12[enemies7x] Egg bird: 55 tiles
+ 16[enemies7x] Egg: 5 tiles
+ 4 4 4[enemies7x] Chick: 12 tiles
+ 33 33 34 27 27 26 25 29 39[enemies7x] Shield soldier: 200 tiles
+ 4 4[enemies7x] Soldier shot: 8 tiles
+ 26 27 27[enemies7x] Red walker: 75 tiles
+ 39 40 42 42 41 43 39 39[enemies7x] Fan robot: 241 tiles
+ 47 44 47 52 47 47 49 47 47 38 41 38 41 42 41 44 43 47 49 47[enemies7x] Cloud Man: 560 tiles
+ 8 12 16 20 24 8 12 16 20 24[enemies7x] Lightning: 18 tiles
+ 15 10 13 11[enemies7x] Lightning ball: 47 tiles
+[enemies7x] cloud: 40 objects, 19 kinds, 1266 + 625 tiles
+ 16 18 18 20 20 19 19 20 19 19 20 20[enemies7x] Two-foot walker: 193 tiles
+ 43 43 44 44 43 44 47 44 45 43[enemies7x] Polar bear: 391 tiles
+ 1 4 6 9[enemies7x] Snowflake: 20 tiles
+ 26 29 23 23[enemies7x] Shield flyer: 96 tiles
+ 15 15 15 15 19 19 21 18 19 19 15 15 15 15 15 15 15 15 15 15 15[enemies7x] Icicle hanger: 157 tiles
+ 6 6 6 6[enemies7x] Icicle: 18 tiles
+ 1[enemies7x] Ice bridge: 1 tiles
+ 4 1 1[enemies7x] Ice: 5 tiles
+ 33 33 34 27 27 26 25 29 39[enemies7x] Shield soldier: 200 tiles
+ 4 4[enemies7x] Soldier shot: 8 tiles
+ 7 7 7 7 9 10 8[enemies7x] Crawler: 35 tiles
+ 12 12 10 12 10 10 12 12 12 14 12 14[enemies7x] Ceiling spinner: 100 tiles
+ 1[enemies7x] Spinner shot: 1 tiles
+ 30 29 29 28 28 28 26[enemies7x] Bomb sled: 56 tiles
+ 4 4 4 4 4 4 4 4 4 4 4[enemies7x] Rolling bomb: 29 tiles
+ 34 32 35 35 35 21 17 22 24 23 17 28 26 21 26 27 27 28 25 32 30 31 27 34 33 28 25 29 30 30 30 30 30 45 37 34 28 34 30[enemies7x] Freeze Man: 836 tiles
+ 3 4 4 4 4 4 4 4 2 4 8 8[enemies7x] Ice ball: 50 tiles
+ 4 5 7 7 7 7 7 7[enemies7x] Ceiling icicle: 32 tiles
+ 30[enemies7x] Block of ice: 30 tiles
+[enemies7x] freeze: 30 objects, 19 kinds, 1310 + 948 tiles
+ 9 10 8 12 12 12 12[enemies7x] Log: 45 tiles
+ 44 43 45 43 42 40 39 41 42 42 44[enemies7x] Stegosaurus: 276 tiles
+ 7 7 7 5[enemies7x] Its back plate: 26 tiles
+ 5 4 5 4 5[enemies7x] Its missile: 23 tiles
+ 12 13 11 10 9 9 10[enemies7x] Purple jet: 56 tiles
+ 7 7 7 7 9 10 8[enemies7x] Crawler: 35 tiles
+ 14 17 18 17 18 19 26 28 27 27 29 31 26 34 23 28 24 29 23[enemies7x] Long-necked dinosaur: 358 tiles
+ 14 14 14 14[enemies7x] Helmet robot: 47 tiles
+ 33 33 34 27 27 26 25 29 39[enemies7x] Shield soldier: 200 tiles
+ 4 4[enemies7x] Soldier shot: 8 tiles
+ 4[enemies7x] Big dinosaur: 4 tiles
+ 12 14 12 8 7 8 4 4 4[enemies7x] Its flame: 72 tiles
+ 4 4 4[enemies7x] Its chest's ball: 8 tiles
+ 15 12 16 18 25 15 15 15[enemies7x] Hopper: 80 tiles
+ 14[enemies7x] Bell: 14 tiles
+ 5 5 5 4[enemies7x] Bee: 14 tiles
+ 12 12 12 12 12 12 12 11 11 10 11 10 9 9 9[enemies7x] Raptor: 109 tiles
+ 1 6 6 6 4[enemies7x] Eggshell: 22 tiles
+ 24 25 27 20 21 19 24 29 27 23 26 42 31 31 27 37 36 24 24 21 28 28 28 28 28 28 28 28 24[enemies7x] Slash Man: 498 tiles
+ 11 12 12[enemies7x] Claw wave: 23 tiles
+ 4 6 11 7 10 7 4 6 12 1 1 4[enemies7x] Egg of goo: 71 tiles
+[enemies7x] slash: 34 objects, 21 kinds, 1397 + 592 tiles
+ 13 13 15 18 13 13 15 13[enemies7x] Spring eyes: 87 tiles
+ 17 18 17 18 18 18[enemies7x] Purple cannon: 71 tiles
+ 4[enemies7x] Baseball: 4 tiles
+ 16 18 18 20 20 19 19 20 19 19 20 20[enemies7x] Two-foot walker: 193 tiles
+ 19 20 21 20 20 20 18 21 20 19 13 13 14 19 20 18 20 20 20 20 20 19 13 21 20 26 29 29 26 23 21 19 17 18 15 13 13 17 18 16[enemies7x] Spring worm: 387 tiles
+ 7 7 7 7 9 10 8[enemies7x] Crawler: 35 tiles
+ 25 24 22 25 24 22 25 24 22 27 25 25[enemies7x] Cannon robot: 121 tiles
+ 1[enemies7x] Cannon shot: 1 tiles
+ 2 2[enemies7x] Cannon bomb: 4 tiles
+ 33 33 34 27 27 26 25 29 39[enemies7x] Shield soldier: 199 tiles
+ 4 4[enemies7x] Soldier shot: 8 tiles
+ 12 12 12 18 16 16[enemies7x] Spring pad: 59 tiles
+ 16 16 16 16 24 16 16 16 16 16 16[enemies7x] Arrow box: 52 tiles
+ 4 4 7 16 26 28 28 18 4 4 7 16 26 28 28 18[enemies7x] Its head: 147 tiles
+ 36 42 40 33 33 31 25 52 39 27 29 44 35 31 35 40 43 42 38 26 28 30 33 33 35 33 33 33 25 33 33 33 44 46 44 40 44 46 44 31 42 35 32 33 36 36[enemies7x] Spring Man: 985 tiles
+ 6 1[enemies7x] Fist on a spring: 7 tiles
+ 5 6 7 1 8 8[enemies7x] Wild coil: 35 tiles
+[enemies7x] spring: 39 objects, 17 kinds, 1368 + 1027 tiles
+ 25 24 22 25 24 22 25 24 22 27 25 25[enemies7x] Cannon robot: 121 tiles
+ 1[enemies7x] Cannon shot: 1 tiles
+ 2 2[enemies7x] Cannon bomb: 4 tiles
+ 9 9 9 9 7 6 6 9 9 9[enemies7x] Met: 73 tiles
+ 1[enemies7x] Met shot: 1 tiles
+ 17 17 16 17 17 17 16 16 16 17 17 18 19 18 17 22 25 22 21 21 17 18 19 19 21 18 18 18 19 21[enemies7x] Cockroach: 430 tiles
+ 33[enemies7x] Welder robot: 30 tiles
+ 12 13[enemies7x] Scrap snake: 23 tiles
+ 4[enemies7x] Its body: 4 tiles
+ 17 18 17 18 18 18[enemies7x] Purple cannon: 71 tiles
+ 4[enemies7x] Baseball: 4 tiles
+ 12 12 10 12 10 10 12 12 12 14 12 14[enemies7x] Ceiling spinner: 99 tiles
+ 1[enemies7x] Spinner shot: 1 tiles
+ 1[enemies7x] Mets' door: 0 tiles
+ 13 12 11 12[enemies7x] Propeller Met: 29 tiles
+ 36[enemies7x] Barrel: 36 tiles
+ 7 7 7 7 9 10 8[enemies7x] Crawler: 35 tiles
+ 16[enemies7x] Magnet: 16 tiles
+ 15 12 12 12 12 12 12 15 12 12 12 12 12 12[enemies7x] Flying cup: 46 tiles
+ 16[enemies7x] Robot in a heap: 16 tiles
+ 1[enemies7x] Its hand: 1 tiles
+ 36 37 38 35 35 39 36 40 41 41 43 41 41 41 43 41 41 42 36 36 34 28 22 32 34 21 27 31 31 36 37 37 34 33 33 31 31 31 31 31 31 36 37 35 36 39 35[enemies7x] Junk Man: 823 tiles
+ 4 4 4 4 1 1 1 1 9[enemies7x] Scrap: 29 tiles
+ 4 9 16 31[enemies7x] Heap of scrap: 60 tiles
+[enemies7x] junk: 37 objects, 24 kinds, 1041 + 912 tiles
+ 38 41 41 38 41 41 38[enemies7x] Truck: 110 tiles
+ 1[enemies7x] Its spikes: 1 tiles
+ 18 18 18 18 18 17 15 15 14 14 18 14[enemies7x] Engine robot: 163 tiles
+ 33 33 34 27 27 26 25 29 39[enemies7x] Shield soldier: 200 tiles
+ 4 4[enemies7x] Soldier shot: 8 tiles
+ 13 13 16 16 17[enemies7x] Traffic cone: 54 tiles
+ 1[enemies7x] Met shot: 1 tiles
+ 16 15 16 15 15[enemies7x] Hanging tyre: 72 tiles
+ 32 32 33 31 32 22 23 20 22 12 14 12 12 4 4 4 4 4 4[enemies7x] Barrel totem: 165 tiles
+ 10 11 11 10 9 8[enemies7x] Its barrel: 39 tiles
+ 14 14 14 14[enemies7x] Helmet robot: 47 tiles
+ 18 18 15[enemies7x] Road train: 32 tiles
+ 9 7 8 7 9 7[enemies7x] Its missile: 28 tiles
+ 6[enemies7x] Flame: 6 tiles
+ 6[enemies7x] Shaft's flame: 0 tiles
+ 28 28 29 29 29 22 28 25 23 20 28 26 25 29 24 23 20 16 24 26 30 38 28 31 32 32 16 22 28 28 29 29 22 29 26 29 26 29 26 28 28 25 28 25 28[enemies7x] Turbo Man: 609 tiles
+ 4 4 6 6 6 5 3 3[enemies7x] Flame of his wheel: 37 tiles
+[enemies7x] turbo: 39 objects, 17 kinds, 926 + 646 tiles
+ 26 27 27[enemies7x] Red walker: 79 tiles
+ 20 18 17 17 17 17 17 18 16 16 16 16 16 16 18 16 16 16 16 16 16[enemies7x] Countdown: 182 tiles
+ 12 12 10 12 10 10 12 12 12 14 12 14[enemies7x] Ceiling spinner: 101 tiles
+ 1[enemies7x] Spinner shot: 1 tiles
+ 7 7 7 7 9 10 8[enemies7x] Crawler: 35 tiles
+ 25 24 22 25 24 22 25 24 22 27 25 25[enemies7x] Cannon robot: 120 tiles
+ 1[enemies7x] Cannon shot: 1 tiles
+ 2 2[enemies7x] Cannon bomb: 4 tiles
+ 9 9 8 9 9 9 9 9[enemies7x] Mine in a bubble: 44 tiles
+ 1 1[enemies7x] Its pieces: 2 tiles
+ 14 14 13 14 13[enemies7x] Fish: 59 tiles
+ 9 12 10 6 8 9 9 9 6 13 13[enemies7x] Diving Met: 82 tiles
+ 1[enemies7x] Met shot: 0 tiles
+ 15 12 16 18 25 15 15 15[enemies7x] Hopper: 81 tiles
+ 16 18 18 20 20 19 19 20 19 19 20 20[enemies7x] Two-foot walker: 189 tiles
+ 41 43 43 44 40 40 40 40 43 41 38 39 41 43[enemies7x] Crab machine: 454 tiles
+ 1 1 4 4 8 6[enemies7x] Its bubble: 22 tiles
+ 4 9 8[enemies7x] Its flame: 21 tiles
+ 2[enemies7x] The liquid's surface: 2 tiles
+ 22 21 23 27 26 27 21 19 21 20 19 21 21 23 21 21 21 27 21 21 21 21 19 20 21 26 22 22 25 21 27 27 23 22 22 22 25 21 25 21 25 22[enemies7x] Burst Man: 482 tiles
+ 7 6 6 6[enemies7x] Soap bubble: 19 tiles
+ 3 7 8 13 13 12[enemies7x] Bubble from the floor: 51 tiles
+ 7 6 6 1 3 9 12 18 17 19 4 4[enemies7x] Mine that takes him along: 100 tiles
+ 2[enemies7x] The ceiling's spikes: 2 tiles
+[enemies7x] burst: 61 objects, 24 kinds, 1479 + 654 tiles
+ 17 14 17 15 15 16 13 14 15 17 17[enemies7x] Crow: 127 tiles
+ 12 14 13 14 13 14 12 12 17 13 12 15 14 12 12 12 3 7 10 12 16 20 20 20 20 20 20[enemies7x] Zombie: 328 tiles
+ 20 20 20 3 7 10 12 16[enemies7x] Its coffin: 12 tiles
+ 1[enemies7x] Earth: 1 tiles
+ 10 11 9 9 9 9 9 9 11 11 14 18 23 23 18 13 13 17 13 16 16 11[enemies7x] Suit of armour: 250 tiles
+ 4 4 4 4 4 4 4 4[enemies7x] Its helmet's crest: 32 tiles
+ 4 6 5 4 6 5 6 7 9 10 6 7 9 10 9 10[enemies7x] Bat: 77 tiles
+ 33 33 33 38 45 45 49 55 57 55 57 55[enemies7x] Pumpkin: 278 tiles
+ 2[enemies7x] Its seed: 2 tiles
+ 33 33 34 27 27 26 25 29 39[enemies7x] Shield soldier: 197 tiles
+ 4 4[enemies7x] Soldier shot: 8 tiles
+ 25 18 18 19 21 17 20 22[enemies7x] Lancer: 155 tiles
+ 8 8 8 8 6 8[enemies7x] Candle: 25 tiles
+ 18 19 18 16 16 15 21 20 22[enemies7x] Wolf: 150 tiles
+ 26 29 23 23[enemies7x] Shield flyer: 96 tiles
+ 12[enemies7x] Lift: 4 tiles
+ 30 30 21 25 21 21 21 21 36 31 30 29 26 23 22 23 25 19 17 30 33 28 30 31 29 29 29 29 26 26 27 29 26 23 26 36 30 30 21 25 21 21 21 21 21 21 21 30[enemies7x] Shade Man: 749 tiles
+ 1 1 4 4 4 4 3 2 3 3 1 1 1 1[enemies7x] Ray that turns to stone: 33 tiles
+ 1[enemies7x] Mega Man in stone: 1 tiles
+ 7 6 6[enemies7x] Noise Crush: 19 tiles
+ 12 14 13[enemies7x] Noise Crush, the big one: 39 tiles
+[enemies7x] shade: 47 objects, 21 kinds, 1742 + 841 tiles
+ 26 27 27[enemies7x] Red walker: 80 tiles
+ 9 9 9 9 7 6 6 9 9 9[enemies7x] Met: 73 tiles
+ 1[enemies7x] Met shot: 1 tiles
+ 45 45 46 46 45 45 47 47 45 45 44 45[enemies7x] Mad Grinder: 172 tiles
+ 28[enemies7x] Its drum: 24 tiles
+ 8 9 9 9[enemies7x] Its mane: 35 tiles
+ 2 1 2 1 1[enemies7x] A piece of it: 7 tiles
+ 14 15 17 16 16 15 15 14 18 15 15 15 15 6 9 9[enemies7x] Bass: 176 tiles
+ 2[enemies7x] His shot: 2 tiles
+[enemies7x] opening: 6 objects, 9 kinds, 392 + 178 tiles
+[enemies] wily1: MM2 screens $18-$2A, 7 rooms, 23 placements, 20 kinds, 5 shared tiles; left out:
+[enemies] wily2: MM2 screens $16-$27, 8 rooms, 36 placements, 14 kinds, 1 shared tiles; left out:
+[enemies] wily3: MM2 screens $18-$27, 10 rooms, 16 placements, 12 kinds, 1 shared tiles; left out:
+[enemies] wily4: MM2 screens $16-$26, 13 rooms, 30 placements, 11 kinds, 1 shared tiles; left out:
+[enemies] wily5: MM2 screens $18-$1C, 5 rooms, 1 placements, 6 kinds, 2 shared tiles; left out:
+[enemies] wily6: MM2 screens $16-$1F, 5 rooms, 20 placements, 13 kinds, 1 shared tiles; left out:
+[crossover] stages converted:
+  heat    24 pages,  50 16x16, 133 32x32,  9 scroll objects, 66 enemies/items
+  air     22 pages,  77 16x16, 119 32x32,  7 scroll objects, 28 enemies/items
+  wood    24 pages,  39 16x16, 108 32x32, 17 scroll objects, 42 enemies/items
+  bubble  22 pages,  55 16x16, 105 32x32, 11 scroll objects, 40 enemies/items
+  quick   24 pages,  41 16x16, 138 32x32, 20 scroll objects, 30 enemies/items
+  flash   20 pages,  42 16x16, 156 32x32, 12 scroll objects, 27 enemies/items
+  metal   22 pages,  52 16x16, 171 32x32,  7 scroll objects, 25 enemies/items
+  crash   20 pages,  88 16x16, 202 32x32, 20 scroll objects, 37 enemies/items
+  needle  19 pages, 129 16x16, 230 32x32, 12 scroll objects, 30 enemies/items
+  magnet  21 pages, 112 16x16, 242 32x32, 16 scroll objects, 35 enemies/items
+  gemini  30 pages,  97 16x16, 196 32x32, 15 scroll objects, 58 enemies/items
+  hard    24 pages,  97 16x16, 232 32x32, 17 scroll objects, 39 enemies/items
+  top     22 pages, 104 16x16, 223 32x32, 17 scroll objects, 45 enemies/items
+  snake   26 pages,  77 16x16, 226 32x32, 19 scroll objects, 74 enemies/items
+  spark   24 pages,  96 16x16, 222 32x32, 18 scroll objects, 40 enemies/items
+  shadow  23 pages, 112 16x16, 219 32x32, 12 scroll objects, 45 enemies/items
+  bright  31 pages, 130 16x16, 246 32x32, 16 scroll objects, 51 enemies/items, configs 43/96 bytes
+  toad    26 pages, 125 16x16, 230 32x32, 14 scroll objects, 43 enemies/items, configs 28/96 bytes
+  drill   23 pages,  86 16x16, 247 32x32, 16 scroll objects, 55 enemies/items, configs 4/96 bytes
+  pharaoh 29 pages,  85 16x16, 123 32x32, 12 scroll objects, 43 enemies/items, configs 11/96 bytes
+  ring    26 pages, 131 16x16, 255 32x32, 18 scroll objects, 71 enemies/items, configs 56/96 bytes
+  dust    24 pages, 125 16x16, 240 32x32, 14 scroll objects, 37 enemies/items, configs 4/96 bytes
+  dive    30 pages, 185 16x16, 243 32x32, 23 scroll objects, 62 enemies/items, configs 41/96 bytes
+  skull   27 pages, 121 16x16, 234 32x32, 14 scroll objects, 59 enemies/items, configs 27/96 bytes
+  gravity 22 pages, 217 16x16, 249 32x32, 19 scroll objects, 56 enemies/items, configs 7/96 bytes
+  wave    32 pages, 189 16x16, 236 32x32, 20 scroll objects, 25 enemies/items, configs 7/96 bytes
+  stone   32 pages, 118 16x16, 253 32x32, 22 scroll objects, 82 enemies/items, configs 30/96 bytes
+  gyro    28 pages, 123 16x16, 245 32x32, 21 scroll objects, 52 enemies/items, configs 14/96 bytes
+  star    23 pages, 171 16x16, 255 32x32, 17 scroll objects, 59 enemies/items, configs 7/96 bytes
+  charge  29 pages, 234 16x16, 255 32x32, 13 scroll objects, 53 enemies/items, configs 7/96 bytes
+  napalm  29 pages, 145 16x16, 255 32x32, 21 scroll objects, 50 enemies/items, configs 14/96 bytes
+  crystal 29 pages, 181 16x16, 254 32x32, 24 scroll objects, 56 enemies/items, configs 7/96 bytes
+  cut     24 pages,  35 16x16, 128 32x32, 19 scroll objects, 48 enemies/items, configs 8/96 bytes
+  ice     24 pages,  40 16x16,  86 32x32, 11 scroll objects, 39 enemies/items, configs 8/96 bytes
+  bomb    24 pages,  45 16x16, 119 32x32, 12 scroll objects, 42 enemies/items, configs 11/96 bytes
+  fire    20 pages,  39 16x16,  80 32x32, 14 scroll objects, 54 enemies/items, configs 8/96 bytes
+  elec    24 pages,  38 16x16, 128 32x32, 24 scroll objects, 59 enemies/items, configs 7/96 bytes
+  guts    19 pages,  36 16x16,  71 32x32, 10 scroll objects, 29 enemies/items, configs 8/96 bytes
+  wily1   19 pages,  49 16x16, 102 32x32,  9 scroll objects, 23 enemies/items, configs 4/96 bytes
+  wily2   18 pages,  38 16x16, 114 32x32, 10 scroll objects, 36 enemies/items, configs 7/96 bytes
+  wily3   16 pages,  38 16x16,  96 32x32, 12 scroll objects, 12 enemies/items, configs 11/96 bytes
+  wily4   17 pages,  37 16x16, 131 32x32, 15 scroll objects, 28 enemies/items, configs 4/96 bytes
+  wily5    5 pages,  43 16x16,  54 32x32,  5 scroll objects,  1 enemies/items, configs 4/96 bytes
+  wily6   10 pages,  15 16x16,  25 32x32,  6 scroll objects, 20 enemies/items, configs 11/96 bytes
+  docneedle 31 pages, 103 16x16, 210 32x32, 21 scroll objects, 55 enemies/items, configs 11/96 bytes
+  docgemini 31 pages,  92 16x16, 247 32x32, 20 scroll objects, 40 enemies/items, configs 28/96 bytes
+  docspark 26 pages, 101 16x16, 251 32x32, 19 scroll objects, 26 enemies/items, configs 18/96 bytes
+  docshadow 26 pages, 128 16x16, 236 32x32, 18 scroll objects, 41 enemies/items, configs 28/96 bytes
+  break3   1 pages,  38 16x16,  33 32x32,  1 scroll objects,  1 enemies/items, configs 4/96 bytes
+  wily3-1 17 pages, 107 16x16, 160 32x32, 12 scroll objects, 21 enemies/items, configs 14/96 bytes
+  wily3-2 11 pages,  37 16x16,  68 32x32,  6 scroll objects, 30 enemies/items, configs 4/96 bytes
+  wily3-3 13 pages,  55 16x16, 118 32x32, 11 scroll objects, 39 enemies/items, configs 4/96 bytes
+  wily3-4 26 pages, 107 16x16, 210 32x32, 26 scroll objects, 20 enemies/items, configs 31/96 bytes
+  wily3-5  2 pages,  27 16x16,  18 32x32,  2 scroll objects, 13 enemies/items, configs 14/96 bytes
+  wily3-6  3 pages,  75 16x16,  38 32x32,  3 scroll objects, 15 enemies/items, configs 11/96 bytes
+  cossack1 19 pages, 170 16x16, 241 32x32, 11 scroll objects, 33 enemies/items, configs 11/96 bytes
+  cossack2 17 pages,  59 16x16, 168 32x32, 13 scroll objects, 51 enemies/items, configs 11/96 bytes
+  cossack3 17 pages, 123 16x16, 216 32x32,  7 scroll objects, 39 enemies/items, configs 8/96 bytes
+  cossack4 22 pages, 153 16x16, 224 32x32, 19 scroll objects, 44 enemies/items, configs 53/96 bytes
+  wily4-1 21 pages,  98 16x16, 209 32x32, 14 scroll objects, 36 enemies/items, configs 8/96 bytes
+  wily4-2 22 pages, 116 16x16, 245 32x32, 17 scroll objects, 31 enemies/items, configs 8/96 bytes
+  wily4-3 15 pages,  64 16x16, 115 32x32, 15 scroll objects, 36 enemies/items, configs 28/96 bytes
+  wily4-4  8 pages, 120 16x16,  97 32x32,  6 scroll objects,  7 enemies/items, configs 19/96 bytes
+  wily1-1 16 pages,  26 16x16,  74 32x32, 11 scroll objects, 21 enemies/items, configs 4/96 bytes
+  wily1-2 18 pages,  29 16x16,  91 32x32, 14 scroll objects, 45 enemies/items, configs 4/96 bytes
+  wily1-3 24 pages,  20 16x16,  49 32x32,  7 scroll objects, 22 enemies/items, configs 11/96 bytes
+  wily1-4 16 pages,  37 16x16,  60 32x32, 11 scroll objects, 20 enemies/items, configs 12/96 bytes
+  hub      8 pages,  17 16x16,  78 32x32,  8 scroll objects,  0 enemies/items, configs 4/96 bytes
+  darkman1 23 pages, 129 16x16, 231 32x32, 14 scroll objects, 49 enemies/items, configs 8/96 bytes
+  darkman2 24 pages, 129 16x16, 255 32x32, 18 scroll objects, 58 enemies/items, configs 8/96 bytes
+  darkman3 30 pages, 115 16x16, 253 32x32, 19 scroll objects, 64 enemies/items, configs 8/96 bytes
+  darkman4  4 pages,  24 16x16,  43 32x32,  4 scroll objects,  2 enemies/items, configs 4/96 bytes
+  wily5-1 28 pages, 120 16x16, 256 32x32, 21 scroll objects, 54 enemies/items, configs 15/96 bytes
+  wily5-2 25 pages, 137 16x16, 239 32x32, 16 scroll objects, 45 enemies/items, configs 11/96 bytes
+  wily5-3  5 pages,  56 16x16,  61 32x32,  4 scroll objects,  4 enemies/items, configs 8/96 bytes
+  wily5-4 11 pages,  81 16x16,  94 32x32, 10 scroll objects,  5 enemies/items, configs 12/96 bytes
+  cloud   31 pages, 158 16x16, 114 32x32, 17 scroll objects, 40 enemies/items, configs 4/96 bytes
+  freeze  29 pages, 200 16x16, 185 32x32, 17 scroll objects, 30 enemies/items, configs 4/96 bytes
+  slash   31 pages, 159 16x16,  97 32x32, 17 scroll objects, 34 enemies/items, configs 11/96 bytes
+  spring  28 pages, 221 16x16, 220 32x32, 21 scroll objects, 39 enemies/items, configs 11/96 bytes
+  junk    27 pages, 242 16x16, 199 32x32, 17 scroll objects, 37 enemies/items, configs 21/96 bytes
+  turbo   33 pages, 221 16x16, 149 32x32, 20 scroll objects, 39 enemies/items, configs 4/96 bytes
+  burst   31 pages, 241 16x16, 186 32x32, 22 scroll objects, 61 enemies/items, configs 7/96 bytes
+  shade   42 pages, 177 16x16, 109 32x32, 34 scroll objects, 47 enemies/items, configs 45/96 bytes
+  opening 12 pages, 159 16x16,  96 32x32,  6 scroll objects,  6 enemies/items, configs 11/96 bytes
+  scroll configs: 6 new, bank $39 tail 42/96 bytes; lists 1632 bytes
+[select] portrait pages MM1:ok MM2:ok MM3:ok MM4:ok MM5:ok MM7:ok
+ppu: implementation=NATIVE (build-fixed)
+[path] report startup
+[path] providers picture=NATIVE (engine default) audio=apu-operation (engine default) synthesis=legacy clock=native-intervals (engine default) wait=native-wait (engine default)
+[path] image mapper=4 region=ntsc cpu=recompiled+interpreter cartridge=data-overlay cheats=0
+[path] fallbacks none
+cannot read s_q/r
+[path] report exit
+[path] providers picture=NATIVE (engine default) audio=apu-operation (engine default) synthesis=legacy clock=native-intervals (engine default) wait=native-wait (engine default)
+[path] image mapper=4 region=ntsc cpu=recompiled+interpreter cartridge=data-overlay cheats=0
+[path] cpu cycles=0 recompiled=0.0% interpreted=0.0% (rom 0.00% in 0 dispatch misses, ram 0.00% in 0 instructions, $6000+ 0.00%, $2000-$5FFF 0.00%)
+[path] clock frames=0 native_interval=0.0% full_clock=0.0% dma=0.0% full-clock reasons: none
+[path] wait native=0.0% of cycles, 0 loop entries of 0 candidates (0 declined)
+[path] fallbacks none
+HR_frames frames=0 nmi=0 irq=0
+HR_guest instructions=0 main=0 nmi=0 irq=0 cycles_main=0 cycles_nmi=0 cycles_irq=0
+HR_full cycles=0 ctx_main=0 ctx_nmi=0 ctx_irq=0 dma=0 dma_oam=0
+HR_oam_dma native_cycles=0 native_spans=0 full_cycles=0 full_start=0 full_dmc=0 full_source=0 full_held_io=0 full_board_snoop=0 full_window=0 full_not_built=0
+HR_board mapper=4 name=MMC3 intervals=deadline decline=none region=ntsc extra_lines=0
+HR_full_site none=0 ram_r=0 ram_w=0 rom_fold=0 fetch_rom=0 code_ram=0 io_r=0 io_w=0 watch_w=0 fetch_interp=0
+HR_full_reason disabled=0 int_pending=0 observer=0 tick_not_1=0 board=0 irq_line=0 board_deadline=0 nmi_edge=0 nmi_input=0 apu_oamdma=0 apu_dmc=0 apu_frameirq=0 apu_other=0 ppu_blank=0 ppu_general=0 ppu_unknown=0 ppu_idle_end=0 ppu_mmc3_a12=0 ppu_line_249=0 ppu_limit_nonzero=0 region=0
+HR_io_read 2002=0 2007=0 ppu_other=0 4015=0 4016_7=0 apu_io_other=0 4020_5fff=0 6000_7fff=0 rom_8000=0 ram=0
+HR_io_write w2000=0 w2001=0 w2002=0 w2003=0 w2004=0 w2005=0 w2006=0 w2007=0 w4014=0 wapu_regs=0 w4016=0 w4018_5fff=0 w6000_7fff=0 w8000=0 w8001=0 wa000=0 wa001=0 wc000=0 wc001=0 we000=0 we001=0
+HR_interval cycles=0 ctx_main=0 ctx_nmi=0 ctx_irq=0 end_limit=0 end_io_read=0 end_io_write=0 end_cs_other=0 end_other=0
+HR_interval_len_log2 b0=0 b1=0 b2=0 b3=0 b4=0 b5=0 b6=0 b7=0 b8=0 b9=0 b10=0 b11=0 b12=0 b13=0 b14=0 b15=0 b16=0
+HR_reason_x_ppu (rows: primary reason; cols: ppu blank general unknown idle_end mmc3_a12 line_249 limit_nonzero)
+HR_ppu_frame calls=0 dots=0 rows=0
+HR_ppu_fullclock_dots unknown=0 blank=0 general=0 render=0 idle=0 render_ge253=0 tail_calls=0 tail_dots=0
+HR_ppu_interval_dots calls=0 idle_bulk=0 raster_span=0 raster_tiles=0 sprite_span=0 short=0 sprite_dots_ctr=0
+HR_ppu_native on=1 fallback=none fallback_powerons=0 syncs=0 spans=0 services=0 reads=0 writes=0 cart_syncs=0 lands=0 frames_drawn=0 frames_undrawn=0 lines_drawn=0 a12_offers=0 irq_predictions=0 interval_cycles=0 oam_read_approx=0 hdpack_frames_unserved=0 pipe_approx=0 a12_prg_edges=0 hdpack_switches=0
+HR_apu apu_cycle_calls=1 interval_cycles=0 constant_skipped_cycles=0 constant_spans=0 audio_on_cycles=0 irq_inhibit=0 five_step=0 dmc_playing=0
+HR_apu_operation built=1 eligible=1 active=1 decline=none board=4
+HR_unobserved audio_output_cycles=0 spans=0 now=0 picture=produced
+HR_wait built=1 active=1 cycles=0 iterations=0 spans=0
+HR_wait_jump attempts=0 entries=0
+HR_wait_poll attempts=0 entries=0
+HR_wait_copy attempts=0 entries=0

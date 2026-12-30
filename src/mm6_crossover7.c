@@ -292,10 +292,10 @@ static const Mm7Look k_look[] = {
      .far = {{0, 1, 2, 10}, {1, 2, 4, 10}, {2, 3, 5, 10}, {3, 4, 4, 10}, {10, 11, 8, 9}, {11, 12, 10, 9}, {12, 13, 8, 9}, {13, 14, 10, 9}, {14, 15, 7, 9}, {19, 22, 6, 3}, {34, 36, 15, 10}},
      .clean = 1, .dim = {42, 0, 0, 0, 0, 42}, .tint = 0x03},
     /* the opening stage: the city's edge, the green house, the ruins, the wrecks before the skyline */
-    {0, {{0, 0}, {3, 1}, {9, 2}}, {0x21, 0x21, 0x21},   /* (he walks from the first into the second: the rows are alike, or page 3 would come in in wrong colours) */
+    {0, {{0, 0}, {3, 1}, {9, 2}}, {0x21, 0x21, 0x21},   /* (one long street: the rows are alike in all three, or a page would come in in wrong colours) */
      {{{0x00, 0x10, 0x3C}, {0x01, 0x10, 0x31}, {0x07, 0x0C, 0x27}, {0x0A, 0x19, 0x38}},
       {{0x00, 0x10, 0x3C}, {0x00, 0x0C, 0x1C}, {0x00, 0x27, 0x38}, {0x0A, 0x3C, 0x28}},
-      {{0x0C, 0x10, 0x3C}, {0x01, 0x1B, 0x1C}, {0x00, 0x27, 0x3C}, {0x0C, 0x17, 0x1C}}}, {0, 1, 2},
+      {{0x00, 0x10, 0x3C}, {0x00, 0x0C, 0x1C}, {0x00, 0x27, 0x38}, {0x0A, 0x3C, 0x28}}}, {0, 1, 2},
      .far = {{0, 1, 8, 4}, {1, 2, 10, 4}, {2, 3, 12, 4}, {9, 10, 20, 4}, {10, 11, 22, 4}, {11, 12, 2, 4}}, .clean = 1},
 };
 const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
