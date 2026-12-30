@@ -274,6 +274,14 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     [MM7 + 6] = {0, 31, 28, 4, {15, 29}, {4, 6, 7, 8, 9, 10, 14, 16, 18, 22, 28}, {8, 5, 8},
            {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {4, 2}, {4, 3}, {4, 4}, {5, 4}, {6, 4}, {6, 5}, {6, 6}, {7, 6}, {8, 6}, {9, 6}, {9, 5}, {9, 4}, {10, 4}, {11, 4},
             {11, 3}, {11, 2}, {12, 2}, {13, 2}, {13, 3}, {13, 4}, {14, 4}, {15, 4}, {16, 4}, {17, 4}, {17, 3}, {18, 3}, {19, 3}}, 1u << 12, .door_b = 8},
+    /* [MM7] Shade Man: right over the graves, down at x 4, right past the suits of armour, up at x 6 (MM7 scrolls freely there), right to the pumpkin (page 14).
+     * There the way forks: right, up through the red halls to the roof and down again (pages 15-25), or through the floor, right through the dark hall and up
+     * the lift's shaft (26-36); both come to (15, 5), right to the boss doors (rows 5-8, then 9-12). Left out: (11, 5)-(12, 5), where Proto Man is, (13, 3) and (13, 2). */
+    [MM7 + 7] = {0, 42, 39, 5, {13, 40}, {2, 4, 6, 8, 10, 13, 17, 20, 23, 27, 37}, {10, 13, 11},
+           {{1, 5}, {2, 5}, {3, 5}, {4, 5}, {4, 6}, {4, 7}, {5, 7}, {6, 7}, {6, 6}, {6, 5}, {6, 4}, {7, 4}, {8, 4}, {9, 4}, {10, 4}, {11, 4}, {12, 4},
+            {12, 3}, {12, 2}, {12, 1}, {13, 1}, {14, 1}, {14, 2}, {14, 3}, {15, 3}, {15, 4}, {10, 5}, {10, 6}, {11, 6}, {11, 7}, {11, 8}, {12, 8}, {13, 8},
+            {14, 8}, {14, 7}, {14, 6}, {14, 5}, {15, 5}, {16, 5}, {17, 5}, {18, 5}, {19, 5}}, 1ull << 13 | 1ull << 14 | 1ull << 32 | 1ull << 36,
+           4, {{14, 15}, {14, 26}, {25, 37}, {36, 37}}, .door_b = 9},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1632,6 +1640,7 @@ void mm6x7_far(const uint8_t *rgb, int count, uint16_t (*dist)[64])
 static uint8_t s_front7[4];                              /* draw7: this tile shows the front layer (Mm7Look.clean) */
 static uint8_t s_dim7[128];                              /* the back layer's colours in two (Mm7Look.dim): MM7_DIM or none */
 enum { MM7_DIM = 0x80 };
+static int s_dimof7;                                     /* ... and the brightness s_dim7 is of */
 static int s_sub7;                                       /* the palette s_far7 is of */
 /* the block's four tiles (before the block `back`, if that is not negative) in the zone's nearest palette, which it returns */
 static int draw7(const Mm7Look *l, int zone, unsigned block, int back, uint8_t tile[4][16])
@@ -1640,7 +1649,8 @@ static int draw7(const Mm7Look *l, int zone, unsigned block, int back, uint8_t t
     int at = 0;
     long bd = -1;
     memset(tile, 0, 4 * 16);
-    if (s_sub7 != l->sub[zone]) {
+    if (s_sub7 != l->sub[zone] || s_dimof7 != l->dim[zone]) {
+        s_dimof7 = l->dim[zone];
         uint8_t rgb[129 * 3];
         const unsigned v = mm6_select_nes_rgb(0x0C);
         memcpy(rgb, mm6x7_rgb(s_sub7 = l->sub[zone]), 128 * 3);
@@ -1696,6 +1706,19 @@ static int differ7(const uint8_t *a, const uint8_t *b)
 }
 /* Two pages may need more tiles than there are numbers: then those that differ least, for how often they are used, become one */
 enum { ROWS7 = 16 + 2 };                                 /* a page's cells, and the other pictures of those that change */
+/* The pages that can be in view beside page p: the next one, or where a fork's ways lead */
+static const Route *s_route7;
+static int next7(int p, int i)
+{
+    int k = 0;
+    for (int n = 0; n < s_route7->nlink; ++n) if (s_route7->link[n][0] == p && k++ == i) return s_route7->link[n][1];
+    return k || i || p + 1 >= s_route7->pages ? -1 : p + 1;
+}
+static int seen7(uint8_t used[][TILES7], int p, int i)
+{
+    for (int k = 0, q; !used[p][i]; ++k) if ((q = next7(p, k)) < 0) return 0; else if (used[q][i]) return 1;
+    return 1;
+}
 static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][16][4], uint8_t used[][TILES7], const uint8_t *front)
 {
     static uint16_t seen[TILES7], in[TILES7], into[TILES7];
@@ -1706,7 +1729,7 @@ static void fewer7(int pages, int n, uint8_t tile[][16], uint16_t cell[][ROWS7][
         for (;;) {
             int count = 0, from = 0, to = 0;
             long least = 0;
-            for (int i = 1; i < n; ++i) if (used[p][i] || (p + 1 < pages && used[p + 1][i])) in[count++] = (uint16_t)i;
+            for (int i = 1; i < n; ++i) if (seen7(used, p, i)) in[count++] = (uint16_t)i;
             if (count < 256) break;
             for (int a = 1; a < count; ++a)
                 for (int b = 0; b < a; ++b) {
@@ -1740,7 +1763,7 @@ static int build_stage7(int s)
     const Route *r = &k_route[s];
     const Mm7Look *l = mm6x7_look(s - MM7);
     if (!l || !mm6x7_open(l->stage) || !build_layout(s)) return nofit(s, __LINE__);
-    s_sub7 = -1;
+    s_sub7 = -1; s_route7 = r;
     if (l->stage == 8) memset(s_spring7, 0, sizeof s_spring7);
     int n = 1, most = 0;
     memset(tile[0], 0, 16); memset(used, 0, sizeof used); memset(cell, 0, sizeof cell); memset(front, 0, sizeof front);
@@ -1776,6 +1799,13 @@ static int build_stage7(int s)
                     if (l->stage == 4 && ((p == 3 && x == 15 && y < 12) || (p == 27 && x == 2 && y < 8))) {   /* what keeps him in the yard, on the trailer (mm6_turbo7.h) */
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }
+                    if (l->stage == 6) {                 /* Shade Man's: the pumpkin's room, shut on the left, that opens on the right or in the floor; the lift's */
+                        if ((p == SH_PUMPKIN || p == SH_SHAFT) && !x && room[ry][x] == 294) add_alt_at(s, p, x, y, M7_SW_IN, 0);
+                        if ((p == SH_PUMPKIN - 1 || p == SH_SHAFT - 1) && x == 15 && (room[ry][x] == 294 || room[ry][x] == 0)) { c->attr = M9_AIR; room[ry][x] = 0; }
+                        if (p == SH_PUMPKIN && x == 15 && y >= 9 && y < 13) add_alt_at(s, p, x, y, M7_SW_OUT, 0);
+                        if (p == SH_PUMPKIN && x >= 2 && x < 5 && y > 12) add_alt_at(s, p, x, y, M7_SW_HOLE, 0);
+                        if (p == 26 && x > 13 && y > 1 && y < 8) c->attr = M9_WALL;
+                    }
                     c->pal = (uint8_t)draw7(l, zone, room[ry][x], behind ? far[ry][x] : -1, t);
                 }
                 for (int q = 0; q < 4; ++q) {
@@ -1806,6 +1836,29 @@ static int build_stage7(int s)
     fewer7(r->pages, n, tile, cell, used, l->clean ? front : NULL);
     static uint8_t id[M4_MAX_PAGES][TILES7];
     memset(id, 0, sizeof id); memset(s_chr7[s - MM7], 0, sizeof s_chr7[0]);
+    if (r->nlink) {                                      /* a fork: a tile keeps its number as long as it is in use along any way */
+        static uint8_t taken[M4_MAX_PAGES][256];
+        memset(taken, 0, sizeof taken);
+        for (int p = 0; p < r->pages; ++p) {
+            int count = 1;
+            for (int i = 1; i < n; ++i) count += seen7(used, p, i);
+            if (count > most) most = count;
+            for (int i = 1; i < n; ++i) {
+                uint64_t in = 0, was = ~0ull;
+                int at = 1;
+                if (id[p][i] || !seen7(used, p, i)) continue;
+                for (in = 1ull << p; in != was;) {       /* the pages it is in use on, from here without a gap */
+                    was = in;
+                    for (int q = 0; q < r->pages; ++q)
+                        for (int k = 0, o; (o = next7(q, k)) >= 0; ++k)
+                            if ((in >> q ^ in >> o) & 1 && seen7(used, q, i) && seen7(used, o, i)) in |= 1ull << q | 1ull << o;
+                }
+                for (int q = 0; at < 256 && q < r->pages; ++q) if (in >> q & 1 && taken[q][at]) { ++at; q = -1; }
+                if (at == 256) return nofit(s, __LINE__);
+                for (int q = 0; q < r->pages; ++q) if (in >> q & 1) { id[q][i] = (uint8_t)at; taken[q][at] = 1; memcpy(s_chr7[s - MM7][q] + at * 16, tile[i], 16); }
+            }
+        }
+    } else
     for (int p = 0; p < r->pages; ++p) {
         uint8_t taken[256] = {1};
         int count = 1, at = 1;
@@ -1824,6 +1877,7 @@ static int build_stage7(int s)
         const int zone = mm6x7_zone(l, p);
         for (int i = 0; i < 256 * 4; ++i) s_cell[s][p][i >> 6][i >> 2 & 15].tile[i & 3] = id[p][cell[p][i >> 6][i >> 2 & 15][i & 3]];
         for (int i = 0; i < 16; ++i) s_pal[s][p][i] = !(i & 3) ? l->back[zone] : l->wall[0] && !(l->wall_not >> zone & 1) && i >> 2 == 1 ? l->wall[(i & 3) - 1] : l->pal[zone][i >> 2][(i & 3) - 1];
+        for (int i = 1; l->tint && i < 16; ++i) if (i & 3 && s_pal[s][p][i] == 0x01) s_pal[s][p][i] = l->tint;
         memset(s_src[s][p], 0xFF, 16);
         s_free[s][p] = 0; s_own[s][p] = 15;
     }
@@ -1847,6 +1901,7 @@ static void page_chr7(int s, int page)
     const uint8_t *ram = cyc_chr_ram(&len), *want = s_chr7[s - MM7][page];
     if (!ram || len < 0x1000 || !memcmp(ram, want, 0x1000)) return;
     if (R(0xF9) && page && !memcmp(ram, want - 0x1000, 0x1000)) return;   /* the picture rolls up or down to it: the page before is still in view */
+    for (int n = 0; R(0xF9) && n < k_route[s].nlink; ++n) if (k_route[s].link[n][1] == page && !memcmp(ram, s_chr7[s - MM7][k_route[s].link[n][0]], 0x1000)) return;
     int p = 0;
     while (p < s_lay[s].pages && memcmp(ram, s_chr7[s - MM7][p], 0x1000)) ++p;
     if (p == s_lay[s].pages) return;

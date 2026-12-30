@@ -240,7 +240,7 @@ int mm6_crossover_set_mm9_mode(int mode);        /* 0 = not there; between stage
  * pairs of its up to twelve parts, then lists (1 KB per stage), stage BG CHR (4 KB each), four a stage for the objects' sprites. mm6_crossover9.c makes
  * the pages (its stages 113 up: mm6x_t9_stage), mm6_crossover7.c reads the ROM. */
 #define MM6X_MM7_FIRST   189
-#define MM6X_MM7_STAGES  7
+#define MM6X_MM7_STAGES  8
 #define MM6X_MM7_TSA     1854u
 #define MM6X_MM7_PAIRS   24u    /* banks a stage: the pairs of M4_MAX_PARTS parts */
 #define MM6X_MM7_LISTS   (MM6X_MM7_TSA + MM6X_MM7_PAIRS * MM6X_MM7_STAGES)

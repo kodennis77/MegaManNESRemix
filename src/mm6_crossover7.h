@@ -9,7 +9,7 @@ int mm6_crossover_set_mm7_rom(const char *path);
 int mm6_crossover_has_mm7(void);
 
 /* One of our stages, MM6X_MM7_FIRST + i */
-enum { MM7_ZONES = 10 };                                 /* parts of a stage with colours of their own */
+enum { MM7_ZONES = 12 };                                 /* parts of a stage with colours of their own */
 typedef struct {
     uint8_t stage;                                      /* MM7's number of it */
     struct { uint8_t page, zone; } run[MM7_ZONES];      /* zone from page on, in page order (after the last: page 0) */
@@ -19,9 +19,10 @@ typedef struct {
     uint8_t wall[3];                                    /* the second palette as it is shown, if not as it is matched (a dim wall behind) */
     uint16_t wall_not, wall_air;                         /* bit z: not in zone z; only where nothing is solid */
     struct { uint8_t page, pack; uint16_t tile; } more;  /* from this page on, this packed block's tiles at that number */
-    struct { uint8_t page, end, hx, hy; } far[7];       /* what is seen behind these pages: a room's size of the back map, its place in half rooms */
+    struct { uint8_t page, end, hx, hy; } far[12];       /* what is seen behind these pages: a room's size of the back map, its place in half rooms */
     uint8_t clean;                                      /* that is seen only where a tile of the front is empty, and gives its tiles up first */
     uint8_t dim[MM7_ZONES];                             /* and it is two colours in this zone: $0C from this brightness up, the shared one below */
+    uint8_t tint;                                       /* $01 is shown as this (dark violet, which is nearest to the blue) */
 } Mm7Look;
 const Mm7Look *mm6x7_look(int i);
 int mm6x7_zone(const Mm7Look *l, int page);
@@ -50,6 +51,7 @@ enum { MM7_AIR = 0x00, MM7_LADDER = 0x0E, MM7_LTOP = 0x0F, MM7_HALF = 0x3C /* so
        MM7_SCRAP = 0x3B /* what bears him in the scrap of Junk Man's stage; over it 0x0D, which he sinks into */, MM7_SIDE = 0x39, MM7_SPRING = 0x3A /* Spring Man's springs: in a wall; in a floor or a ceiling */,
        MM7_ICE_IN = 0x35, MM7_ICE = 0x38 /* slippery: indoors, in the snow; he slides the same on both */ };
 enum { J7_LIFT = 5 };                                     /* that room's page */
-enum { M7_SW_BRIDGE = 14, M7_SW_FLOOR = 12, M7_SW_IN = 1, M7_SW_OUT = 11 };            /* switch groups: Freeze Man's thin ice (mm6_enemies7x.c, ai_bridge), his room's floor when it is iced; the shutters of the lift room in Junk Man's stage (mm6_junk7.h; as MM10's EXIT and GOAL, whose like cells share an id) */
+enum { SH_GATE = 13, SH_PUMPKIN = 14, SH_DARK = 30, SH_SHAFT = 33 };                     /* pages of Shade Man's stage (mm6_shade7.h) */
+enum { M7_SW_BRIDGE = 14, M7_SW_HOLE = 3, M7_SW_FLOOR = 12, M7_SW_IN = 1, M7_SW_OUT = 11 };            /* switch groups: Freeze Man's thin ice (mm6_enemies7x.c, ai_bridge), his room's floor when it is iced; the shutters of the lift room in Junk Man's stage (mm6_junk7.h; as MM10's EXIT and GOAL, whose like cells share an id) */
 int mm6x7_spring(int page, int x16, int y16);           /* mm6_crossover9.c, Spring Man's stage: 1 a spring in the floor or the ceiling, 2 in a wall */
 #endif
