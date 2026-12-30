@@ -340,10 +340,10 @@ static int mm10_song_for(uint8_t id, int k)
 static int mm7_song_for(uint8_t id, int k)
 {
     if (k < 0 || !mm6_music7_ready() || !mm6x_is_mm7(k)) return -1;
-    static const uint8_t stage[MM6X_MM7_STAGES] = {M7_CLOUDMAN, M7_FREEZEMAN, M7_SLASHMAN, M7_SPRINGMAN, M7_JUNKMAN, M7_TURBOMAN, M7_BURSTMAN, M7_SHADEMAN, M7_OPENING};
+    static const uint8_t stage[MM6X_MM7_STAGES] = {M7_CLOUDMAN, M7_FREEZEMAN, M7_SLASHMAN, M7_SPRINGMAN, M7_JUNKMAN, M7_TURBOMAN, M7_BURSTMAN, M7_SHADEMAN, M7_OPENING, M7_MUSEUM};
     if (id <= 0x07) return stage[k - MM6X_MM7_FIRST];
     switch (id) {
-    case 0x0C: return mm6x_is_mm7x(k) ? (mm6_en7x_bass_goes() ? M7_BASSGOES : M7_BASS) : M7_BOSS;
+    case 0x0C: return k == MM6X_MM7X_FIRST ? (mm6_en7x_bass_goes() ? M7_BASSGOES : M7_BASS) : k == MM6X_MM7X_FIRST + 1 ? M7_MASH : M7_BOSS;
     case 0x10: return M7_GAMESTART;
     case 0x13: return M7_STAGECLEAR;
     case 0x16: return M7_GETWEAPON;

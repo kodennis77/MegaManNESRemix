@@ -32,6 +32,7 @@
 #include "mm6_wget.h"
 #include "mm6_wily2.h"
 #include "mm6_wily5h.h"
+#include "mm6_wily7.h"
 #include "cyc_core.h"
 #include "cyc_mod.h"
 #include "cyc_ring.h"
@@ -101,7 +102,7 @@ static void stage_name(int s, char *out, size_t cap)
     else if (mm6x_is_wily9(s)) snprintf(out, cap, "MM9 WILY %d", s - MM6X_WILY9_FIRST + 1);
     else if (mm6x_is_spec9(s)) snprintf(out, cap, "MM9 FAKE MAN");
     else if (mm6x_is_wily10(s)) snprintf(out, cap, "MM10 WILY %d", s - MM6X_WILY10_FIRST + 1);
-    else if (mm6x_is_mm7x(s)) snprintf(out, cap, "MM7 OPENING");
+    else if (mm6x_is_mm7x(s)) snprintf(out, cap, "MM7 %s", mm6_wily7_name(s));
     else if (mm6x_is_spec10(s)) snprintf(out, cap, "MM10 %s", k_spec10[s - MM6X_SPEC10_FIRST]);
     else {                                                                  /* a Robot Master's: "wood", "docneedle" */
         const char *t = mm6_crossover_stage_name(s);

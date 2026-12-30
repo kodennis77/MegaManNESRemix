@@ -240,7 +240,7 @@ static int s_have_mm6_tiles;
 static struct {
     uint8_t magic[4], page, saved, pending;
     uint8_t nametable[0x400], palette[32], objects[8];   /* MM6's own page, as built natively */
-    uint8_t menu, menu_at;                               /* [MM9] the version menu is open (2: what opens Fake Man's stage); its line (the mode) */
+    uint8_t menu, menu_at;                               /* [MM9] the version menu is open (2: what opens Fake Man's stage; 3: [MM7] the list of its other stages); its line (the mode) */
     uint8_t icon;                                        /* (not used: older states, when SELECT turned the centre's icon) */
 } S;
 
@@ -1074,7 +1074,7 @@ static int beaten(int page, int cell)
     if (qa && k < 64 && !mm6x_is_mm9(k) && (strtoull(qa, NULL, 16) >> k & 1)) return 1;
     if (mm6x_is_wily10(k)) return 0;
     if (mm6x_is_spec10(k)) return mm6_bosses_special10() >> (k - MM6X_SPEC10_FIRST) & 1;
-    if (mm6x_is_mm7x(k)) return mm6_wily7_beaten() >> (k - MM6X_MM7X_FIRST) & 1;
+    if (mm6x_is_mm7x(k)) return mm6_wily7_beaten() + 1 >= 1 << mm6_wily7_count();   /* (all of them) */
     if (mm6x_is_mm7(k)) return mm6_weapons_mm7() >> (k - MM6X_MM7_FIRST) & 1;
     if (mm6x_is_mm10(k)) return mm6_weapons_mm10() >> (k - MM6X_MM10_FIRST) & 1;   /* [MM10] a beaten boss's bit (mm6_bosses.c sets it, weapon or not) */
     if (mm6x_is_spec9(k)) return mm6_bosses_special9();
@@ -1211,9 +1211,9 @@ static void draw_page(int page)
             } else if (page == PAGE_MM10 && mm6_wily10_unlocked()) { /* [MM10] its castle */
                 nt_text(17, 11, 20, 16, "DR.WILY");
                 nt_text(18, 11, 20, 16, mm6_wily10_cleared() ? "CLEAR" : "CASTLE");
-            } else if (page == PAGE_MM7 && mm6_wily7_open()) {       /* [MM7] its opening stage */
-                nt_text(17, 11, 20, 16, mm6_wily7_text(0));
-                nt_text(18, 11, 20, 16, mm6_wily7_text(1));
+            } else if (page == PAGE_MM7 && mm6_wily7_open()) {       /* [MM7] the opening stage, the museum: a list */
+                nt_text(17, 11, 20, 16, "OTHER");
+                nt_text(18, 11, 20, 16, "STAGES");
             } else if (page == PAGE_SPEC) {                          /* [HUB] the room: progress */
                 char t[16];
                 if (mm6_hub_unlocked()) snprintf(t, sizeof t, "%d OF %d", mm6_hub_won_count(), mm6_hub_total());
@@ -1395,6 +1395,24 @@ static void shut_draw(void)
         nt_text(MENU_ROW + 4 + m, c0, c1, 16, t);
     }
 }
+/* [MM7] The centre of its page: its stages without a Robot Master, up to six, chosen from a list in the same box (S.menu 3) */
+static int menu_line(int m) { return MENU_ROW + (S.menu == 3 && mm6_wily7_count() > 3 ? 2 + m : 3 + 2 * m); }
+static void list7_draw(void)
+{
+    const int c0 = MENU_COL + 1, c1 = MENU_COL + MENU_COLS - 2;
+    uint8_t black[MENU_COLS];
+    memset(black, mm6_sellook_black(), sizeof black);
+    for (int c = 3; c < 6; ++c) for (int k = 0; k < 4; ++k) set_block_palette(c, k, 0);
+    for (int r = 0; r < MENU_ROWS; ++r) {
+        nt_write(MENU_ROW + r, MENU_COL, black, MENU_COLS);
+        if (r && r < MENU_ROWS - 1) nt_text(MENU_ROW + r, c0, c1, 16, r == 1 ? "OTHER STAGES" : "");
+    }
+    for (int m = 0; m < mm6_wily7_count(); ++m) {
+        char t[32];
+        snprintf(t, sizeof t, "%-9s  %-7s", mm6_wily7_name(MM6X_MM7X_FIRST + m), mm6_wily7_beaten() >> m & 1 ? "CLEAR" : "");
+        nt_text(menu_line(m), c0, c1, 17, t);
+    }
+}
 static void menu_close(void)
 {
     S.menu = 0;
@@ -1409,14 +1427,20 @@ static void menu_sprites(void)                           /* nothing of the page 
         if (y > 8 * MENU_ROW - 9 && y < 8 * (MENU_ROW + MENU_ROWS)) cyc_mod_poke((uint16_t)(0x200 + 4 * i), 0xF8);
     }
     int next = 0;
-    if (mm6_sellook_up()) { mm6_sellook_menu(8 * MENU_ROW, 8 * (MENU_ROW + MENU_ROWS), S.menu == 2 ? -1 : 8 * (MENU_ROW + 3 + 2 * S.menu_at)); return; }   /* [SL] */
+    if (mm6_sellook_up()) { mm6_sellook_menu(8 * MENU_ROW, 8 * (MENU_ROW + MENU_ROWS), S.menu == 2 ? -1 : 8 * menu_line(S.menu_at)); return; }   /* [SL] */
     if (S.menu == 2) return;
-    oam_put(&next, 8 * (MENU_ROW + 3 + 2 * S.menu_at), ARROW_TILE + 1, 0x02, 48 + (cyc_mod_peek(0xF3) >> 4 & 1));
+    oam_put(&next, 8 * menu_line(S.menu_at), ARROW_TILE + 1, 0x02, 48 + (cyc_mod_peek(0xF3) >> 4 & 1));
 }
 /* a frame of the open menu; 1 = the stage is chosen */
 static int menu_frame(uint8_t press)
 {
     if (S.menu == 2) { if (press & 0xD0) { menu_close(); cyc_mod_poke(0xDC, 0x32); } return 0; }
+    if (S.menu == 3) {
+        const int n = mm6_wily7_count();
+        if (press & 0xD0) { menu_close(); if (press & 0x40) { cyc_mod_poke(0xDC, 0x32); return 0; } mm6_wily7_pick(S.menu_at); return 1; }
+        if (press & 0x0C) { S.menu_at = (uint8_t)((S.menu_at + (press & 0x04 ? 1 : n - 1)) % n); cyc_mod_poke(0xDC, 0x32); }
+        return 0;
+    }
     if (press & 0x90) {
         menu_close();
         return mm6_crossover_set_mm9_mode(S.menu_at);
@@ -1562,6 +1586,14 @@ static int select_input(void)
         s_turning = turn_begin();                    /* [TURN] */
         S.menu = 1; S.menu_at = (uint8_t)mm6_crossover_mm9_mode();
         menu_draw(row * 3 + col);
+        cyc_mod_poke(0x42, 0); cyc_mod_poke(0xDC, 0x32);
+        inject_sprites(); menu_sprites();
+        return 0;
+    }
+    if ((press & 0x90) && !step && !chosen && !handed && S.page == PAGE_MM7 && row * 3 + col == 4 && mm6_wily7_open()) {   /* [MM7] which of them? */
+        s_turning = turn_begin();                    /* [TURN] */
+        S.menu = 3; S.menu_at = (uint8_t)mm6_wily7_next();
+        list7_draw();
         cyc_mod_poke(0x42, 0); cyc_mod_poke(0xDC, 0x32);
         inject_sprites(); menu_sprites();
         return 0;

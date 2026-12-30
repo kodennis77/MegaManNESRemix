@@ -15,7 +15,7 @@
 #define W_(a, v) cyc_mod_poke((uint16_t)(a), (uint8_t)(v))
 #define SS_VERSION 1
 static struct {
-    uint8_t version, beaten, live;                       /* live: one of them is loaded and playing; 2 cleared */
+    uint8_t version, beaten, live, pick;                      /* live: one of them is loaded and playing; 2 cleared */
     uint16_t down, frames;                               /* down: frames left until the clear (0 none) */
 } S;
 static int s_on;
@@ -23,9 +23,17 @@ static int cur(void) { return mm6_crossover_current(); }
 
 uint8_t mm6_wily7_beaten(void) { return S.beaten; }
 void mm6_wily7_set_beaten(uint8_t mask) { S.beaten = mask; }
-int mm6_wily7_stage(void) { return s_on && mm6_crossover_stage_ready(MM6X_MM7X_FIRST) ? MM6X_MM7X_FIRST : -1; }
+enum { COUNT = MM6X_MM7_FIRST + MM6X_MM7_STAGES - MM6X_MM7X_FIRST };
+int mm6_wily7_count(void) { return COUNT; }
+int mm6_wily7_next(void) { for (int i = 0; i < COUNT; ++i) if (!(S.beaten >> i & 1)) return i; return S.pick < COUNT ? S.pick : 0; }
+void mm6_wily7_pick(int i) { S.pick = (uint8_t)(i < 0 || i >= COUNT ? 0 : i); }
+int mm6_wily7_stage(void) { const int k = MM6X_MM7X_FIRST + (S.pick < COUNT ? S.pick : 0); return s_on && mm6_crossover_stage_ready(k) ? k : -1; }
 int mm6_wily7_open(void) { return mm6_wily7_stage() >= 0; }
-const char *mm6_wily7_text(int line) { return !line ? "OPENING" : S.beaten & 1 ? "CLEAR" : "STAGE"; }
+const char *mm6_wily7_name(int k)
+{
+    static const char *const name[COUNT] = {"OPENING", "MUSEUM"};
+    return k >= MM6X_MM7X_FIRST && k < MM6X_MM7X_FIRST + COUNT ? name[k - MM6X_MM7X_FIRST] : "";
+}
 void mm6_wily7_leave(void) { S.live = 0; S.down = S.frames = 0; }
 void mm6_wily7_boss_down(int k, int hold)
 {
