@@ -1,7 +1,7 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: six stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's and Turbo Man's. Each has its intro, music, terrain, colours,
+**State: seven stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's and Burst Man's. Each has its intro, music, terrain, colours,
 ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
 
@@ -84,7 +84,8 @@ weather robot does not turn over (nor the weather); the red walker does not come
 6. Done: Spring Man's stage (our stage 3).
 7. Done: Junk Man's stage (our stage 4).
 8. Done: Turbo Man's stage (our stage 5).
-9. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
+9. Done: Burst Man's stage (our stage 6).
+10. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
    k_mm7_cell, `mm6_weak.c` k_weak7, `mm6_enemies7x.c` (intro_at, k_master, k_pose, the name's frame), `mm6_intro7.c` k_name; and for the weapon in `gen_weapon_data.py`,
    `mm6_en7x_weapon_chr`, `mm6_wpn7.c`, `mm6_weapons.c/.h` (list, menu column, kind, savestate length), `mm6_wget.c`, `mm6_weak.c` pick_of.
 
@@ -135,6 +136,15 @@ Turbo Man, measured, 28 energy: calls four flames, jumps, sends them (2, then 1 
 Thunder Bolt and Scorch Wheel do nothing to him (here 1), the others 1; he is weak to Noise Crush, which comes with Shade Man. Here water, ice and magnets do 4 (ours).
 Scorch Wheel, weapon 74, MM7's weapon 4, sprite set $3F (table $81:BFC9): two units of energy, four balls 16 px round him for 16 frames, then 4 px a frame along the floor; ends at the first thing it meets. Slash Man 4, Freeze Man 3.
 
+Burst Man's stage (`mm6_burst7.h`, `mm6_liquid7.c`). The liquids: orange on pages 6-13, purple on 13 (once the crab machine is beaten; it rises), 14, and as a tide on 15-17 and 23-27. The original mixes their colour with
+the picture; ours is the picture's own colours exchanged below the surface before the sprites are drawn (`mm6_view.c`, overlay 128), so `--screenshot` does not have it: use `--present-out`. It is not painted over menus, the
+weapon screen or a black picture (`shown`). What bears Mega Man on the purple one is an unseen one-way platform under his feet (T_RAFT). The crab machine is not in the stage's list of objects; `burst_build` places it.
+Left out: the letter plates and the two side rooms. The ladder of page 18 is only just in reach in the original too, from the very edge of the post; `mm6_player7.c` lets him catch a ladder's lower end 8 px earlier.
+
+Burst Man, measured, 28 energy: three soap bubbles, four bubbles that rise under Mega Man and carry him to the spikes, a jump (27 px, 94 high), three mines that home in, close round him and lift him at 2 px a frame unless he
+struggles (10 presses here). In MM7 Freeze Cracker and Scorch Wheel do 4, his own weapon nothing, the others 1.
+Danger Wrap, weapon 75, MM7's weapon 7, sprite set $42 (table $81:C025): two units of energy, a bubble with a mine that drifts up, with Down a mine that goes off after 180 frames. Cloud Man's weakness (4 here, not measured).
+
 **Play a new stage with the bot** before giving it out: it found that the lift room could not be left. It searches with forked copies of the running game (a patched `cyc_host.c`, not in the repository), some
 50 tries a second, for a way through given places; the keys it finds are a normal `--input` route.
 
@@ -153,7 +163,7 @@ He is 47 sprites: with the energy bars and Mega Man more than the console's 64, 
 Thunder Bolt, weapon 69 (`src/mm6_wpn7.c`, numbers there; tiles `mm6_en7x_weapon_chr`, the order in `tools/crossover/weapons/gen_weapon_data.py`): sprite set $5C, its
 tiles raw for each frame as a Robot Master's (table $81:C09C). In MM7 the weapon in use is $0BC7 (2 Thunder Bolt), its energy $0B87. It is won with the
 stage's bit in `mm6_weapons_mm7` (save version 32), and has the menu's column MM7. Weak to it: the bosses that are weak to MM1's Thunder Beam (`mm6_weak.c`).
-Cloud Man's own weakness in MM7 is Danger Wrap; until that is in, bombs, drills and fire from the other games do 4 to him, our choice.
+Cloud Man's own weakness in MM7 is Danger Wrap; bombs, drills and fire from the other games do 4 to him too, our choice.
 QA: `MM6_WPN_MM7=1 MM6_WPN_EQUIP=69`.
 
 Freeze Cracker, weapon 70: sprite set $40, its tiles raw (table $81:BFEB), MM7's weapon 1, energy $0B85. Weak to it: the bosses weak to MM1's Ice Slasher. A sprite bank
