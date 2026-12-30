@@ -1720,6 +1720,8 @@ static int build_stage7(int s)
                     if (mm6x7_front(room[ry][x])) c->attr |= M9_FRONT;
                     if (l->stage == 1 && room[ry][x] >= 8 && room[ry][x] <= 10) add_alt_at(s, p, x, y, M7_SW_BRIDGE, 11);   /* (the cave's wall) */
                     if (l->stage == 1 && p == r->pages - 1 && y == 13 && x && x < 15) add_alt_at(s, p, x, y, M7_SW_FLOOR, x & 1 ? 14 : 16);
+                    if (l->stage == 3 && room[ry][x] == 3 && p >= J7_LIFT - 1 && p <= J7_LIFT + 1)
+                        add_alt_at(s, p, x, y, p < J7_LIFT || (p == J7_LIFT && !x) ? M7_SW_IN : M7_SW_OUT, 0);
                     c->pal = (uint8_t)draw7(l, zone, room[ry][x], t);
                 }
                 for (int q = 0; q < 4; ++q) {

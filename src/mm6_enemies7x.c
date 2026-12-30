@@ -682,6 +682,7 @@ const uint8_t *mm6_en7x_vtile(int k, int attr, int tile)
  * stage RAM: 0-1 the frames since the stage was entered, modulo CLOCK (every lift's period divides it); 2-3 where the jets of a group turn */
 enum { CLOCK = 1440 };
 static void rex_draw(int k);
+static void junk_shutters(int k);
 static int clock7(void) { const uint8_t *m = en_stage_ram(); return m[0] | m[1] << 8; }
 void mm6_en7x_tick(int k)
 {
@@ -690,6 +691,7 @@ void mm6_en7x_tick(int k)
     en_stage_ram()[0] = (uint8_t)t; en_stage_ram()[1] = (uint8_t)(t >> 8);
     if (idx(k) == 2) rex_draw(k);
     if (idx(k) == 3) mm6_player7_springs();
+    if (idx(k) == 4) junk_shutters(k);
 }
 int mm6_en7x_margin(uint8_t type) { return type == T_LIFT ? 96 : type == T_REX ? 200 : type == T_JET ? 160 : type == T_CUP || type == T_LINK || type == T_SCRAP ? 64 : type == T_CHICK ? 32 : type == T_RIDE ? 128 : type == T_STEGO || type == T_MISSILE || type == T_BEE ? 64 : 0; }
 

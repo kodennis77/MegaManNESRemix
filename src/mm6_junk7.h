@@ -28,16 +28,27 @@ static void ai_met(Obj *o)
     while (i < 19 && t >= k[i][1]) t -= k[i++][1];
     en_hold(o, k[i][0]);
 }
-/* The lift room: a Met on a propeller each 60 frames, at a place of its own; three at once, ten in all (the numbers are ours; MM7 shuts the
- * room for 700 frames instead) */
+/* The lift room: a Met on a propeller each 60 frames, at a place of its own; three at once, ten in all (the numbers are ours). After them the way out
+ * opens (MM7: after 696 frames) */
 static void ai_mets(Obj *o)
 {
     static const uint8_t at[10] = {197, 204, 65, 117, 138, 132, 60, 170, 96, 190};
     o->hidden = 1; o->cls = 0;
-    if (dist_x(o) < -100 || dist_x(o) > 100) return;
-    if (++o->timer < 60) return;
+    if (R(0x57) != J7_LIFT || R(0x56) || R(0x46F) != J7_LIFT) return;
+    if (!o->phase) { o->phase = 1; mm6_crossover_unswitch_group(o->stage, M7_SW_OUT); }
+    if (o->phase > 1 || ++o->timer < 60) return;
     o->timer = 0;
-    if (o->aux < 10 && en_count(o->stage, T_PROP) < 3) { en_spawn(o->stage, T_PROP, (px(o->x) & ~255) + at[o->aux], 2, 0); ++o->aux; }
+    if (o->aux < 10) { if (en_count(o->stage, T_PROP) < 3) { en_spawn(o->stage, T_PROP, (px(o->x) & ~255) + at[o->aux], 2, 0); ++o->aux; } return; }
+    if (++o->aux < 12) return;
+    SOUND(0x35); mm6_crossover_switch_group(o->stage, M7_SW_OUT); o->phase = 2;
+}
+/* Its shutters, each frame: the one to the left opens as he comes near and shuts behind him, the one to the right shuts behind him */
+static void junk_shutters(int k)
+{
+    const int page = R(0x46F), x = R(0x486), in = page == J7_LIFT - 1 ? x >= 176 && R(0x4CB) > 120 : page == J7_LIFT && (x < 24 || R(0x56)), on = mm6x_group_on(k, M7_SW_IN);
+    if (page > J7_LIFT || R(0x4B4)) return;
+    if (in && !on) { SOUND(0x35); mm6_crossover_switch_group(k, M7_SW_IN); }
+    if (!in && on) mm6_crossover_unswitch_group(k, M7_SW_IN);
 }
 /* Down 52 frames, still for 48, where it fires at him, and on down */
 static void ai_prop(Obj *o)
