@@ -135,8 +135,16 @@ static const struct { uint8_t stage, gx, gy, x, y, w, h, right; uint16_t fill; }
     /* Shade Man: the rooms on the right of the red halls are left out (the camera must stand still for the ladders) */
     {6, 12, 3, 15, 6, 1, 6, 16, 59}, {6, 12, 2, 15, 4, 1, 4, 16, 59},
 };
+/* Shade Man, the big hall's climb: the original goes on up by a jump out of the picture; here the ladder leads on into the room above, whose floor is level now */
+static const struct { uint8_t stage, gx, gy, x, y, w; uint16_t t[8]; } k_put[] = {
+    {6, 6, 6, 2, 0, 8, {72, 49, 50, 59, 121, 258, 65, 66}}, {6, 6, 6, 2, 1, 8, {72, 49, 50, 59, 116, 59, 58, 59}}, {6, 6, 6, 2, 2, 4, {72, 49, 50, 59}},
+    {6, 6, 5, 2, 14, 8, {243, 42, 244, 221, 219, 220, 220, 221}}, {6, 6, 5, 2, 15, 8, {72, 49, 50, 59, 116, 59, 58, 59}},
+};
 static void edit(int gx, int gy, uint16_t block[16][16])
 {
+    for (unsigned i = 0; i < sizeof k_put / sizeof k_put[0]; ++i)
+        if (k_put[i].stage == S.stage && k_put[i].gx == gx && k_put[i].gy == gy)
+            for (int x = 0; x < k_put[i].w; ++x) block[k_put[i].y][k_put[i].x + x] = k_put[i].t[x];
     for (unsigned i = 0; i < sizeof k_edit / sizeof k_edit[0]; ++i) {
         if (k_edit[i].stage != S.stage || k_edit[i].gx != gx || k_edit[i].gy != gy) continue;
         for (int y = k_edit[i].y; y < k_edit[i].y + k_edit[i].h; ++y)
