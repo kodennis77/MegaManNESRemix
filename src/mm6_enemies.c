@@ -2629,6 +2629,7 @@ static int on_platform(uint16_t addr)
         if (abs(x - px(en_get_x(r.y))) >= hw + s_hbw[R(O_HITBOX)] || in <= 0) return 1;
         pen = (uint8_t)in;
     }
+    if (mm6x_is_mm7(st9) && R(O_HITBOX + r.y) < 0x69 && s_hbw[R(O_HITBOX + r.y)] == 127) { int x, y; en_player_pos(&x, &y); (void)y; if (abs(x - px(en_get_x(r.y))) >= 64 + s_hbw[R(O_HITBOX)]) return 1; }   /* [MM7] Shade Man's lift: 128 px of them */
     W(0xEB, 0xFF);                                            /* take the vertical case */
     W(0xEE, (uint8_t)-(pen > 8 ? 8 : pen));
     return 0;

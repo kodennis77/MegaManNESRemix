@@ -24,6 +24,7 @@
 #include "mm6_net.h"
 #include "mod_function_hooks.h"
 #include "mm6_enemies9x.h"
+#include "mm6_enemies7x.h"
 #include "mm6_bass.h"
 #include "mm6_crossover.h"
 #include "mm6_crossover9.h"

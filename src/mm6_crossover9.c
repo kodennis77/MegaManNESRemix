@@ -34,6 +34,7 @@
 #include "mm6_music10.h"   /* [MM10] */
 #include "mm6_crossover.h"
 #include "mm6_enemies9x.h"
+#include "mm6_enemies7x.h"
 #include "mm6_music9.h"
 #include "mm6_scene9.h"
 #include "mm6_shop.h"
@@ -2132,6 +2133,7 @@ void mm6x9_frame(int k)
     uint8_t now[16];
     cycles_step(s, page);
     page_colours(s, page, now);
+    for (int i = 0, d = s >= MM7 ? mm6_en7x_dark(k, page) : 0; d && i < 16; ++i) now[i] = (now[i] & 0x3F) - 16 * d < 0 || (now[i] & 15) > 12 ? 0x0F : (uint8_t)((now[i] & 0x3F) - 16 * d);
     const unsigned left = s_free[s][page] | (page == s_lent_page ? s_lent : 0u);   /* (rows lent to an object, [MM10] the fort: for a frame) */
     s_lent_page = -1;
     for (int i = 0; i < 16; ++i)

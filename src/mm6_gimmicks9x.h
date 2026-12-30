@@ -717,6 +717,7 @@ static int on_up9(uint16_t a)
         s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4);
         return 0;
     }
+    if (!cyc_mod_isolated() && !R(O_YPAGE) && R(O_Y) < 10 && R(0x94) != 4 && pl_alive() && mm6_en7x_lift_up()) { s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4); return 0; }   /* [MM7] Shade Man's lift */
     if (!cyc_mod_isolated() && lift10_up(s)) { s_up94 = (uint8_t)(R(0x94) + 1); W(0x94, 4); return 0; }
     if (cyc_mod_isolated() || s != 5 || R(0x94) == 4 || R(O_YPAGE) || R(O_Y) >= 8 || !pl_alive()) return 0;
     for (int i = 8; i <= 0x15; ++i) {
