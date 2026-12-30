@@ -1,12 +1,12 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: four stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's and Spring Man's. Each has its intro, music, terrain, colours,
-ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil). Not done: a play of
+**State: six stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's and Turbo Man's. Each has its intro, music, terrain, colours,
+ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
 
 ```
-MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring)
+MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring, junk, turbo)
 ```
 
 ```
@@ -83,7 +83,8 @@ weather robot does not turn over (nor the weather); the red walker does not come
 5. Done: Slash Man's stage (our stage 2).
 6. Done: Spring Man's stage (our stage 3).
 7. Done: Junk Man's stage (our stage 4).
-8. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
+8. Done: Turbo Man's stage (our stage 5).
+9. The next stage. Besides the route, the look (`k_colour`, zones) and the objects, a stage needs a row in: `mm6_music7.h/.c` (k_song), `mm6_music.c` mm7_song_for, `mm6_select.c`
    k_mm7_cell, `mm6_weak.c` k_weak7, `mm6_enemies7x.c` (intro_at, k_master, k_pose, the name's frame), `mm6_intro7.c` k_name; and for the weapon in `gen_weapon_data.py`,
    `mm6_en7x_weapon_chr`, `mm6_wpn7.c`, `mm6_weapons.c/.h` (list, menu column, kind, savestate length), `mm6_wget.c`, `mm6_weak.c` pick_of.
 
@@ -124,6 +125,15 @@ Junk Man (`mm6_junk7.h`), measured, 28 energy: calls boxes down, draws scrap to 
 Thunder Bolt does 4 to him in MM7, Wild Coil 1; the others gave no reading. Drawn at three quarters, the heap at two thirds.
 Junk Shield, weapon 73, MM7's weapon 3: three units of energy, three groups 120 degrees apart, 32 px out, 64 frames a round; a second press sends them off at 4 px a frame. Freeze Man is weak to it (4).
 MM7's weapons have a sprite bank pair of their own, 638/639 (`WPN_KINDS7_FIRST`): the fourth was full at 257.
+
+Turbo Man's stage (`mm6_turbo7.h`). The truck (T_TRUCK, three fifths of its size: 38-41 sprites) races along to page 3; the post there is switch cells (`M7_SW_OUT`) and opens when it is beaten, as the road train's cab does
+(`M7_SW_IN`, page 27) when its eye is. The flames of the vents (pages 14-16) and of the shaft (18-21) are pictures put into the background each frame (`mm6x9_bt_*`); after pokes `page_chr7` no longer knows the page's tiles, so
+`mm6x7_page_tiles` has to put them back, also on the way out of such pages. The shaft's clock starts anew in each room for who is late. The road train is the back layer (`mm6x7_behind`), its hills behind it.
+Falling into a room below with the picture still scrolling: `mm6_en9x_pit_cam` holds him till the camera is there; MM6 alone takes him for fallen.
+
+Turbo Man, measured, 28 energy: calls four flames, jumps, sends them (2, then 1 a hit; where they land they burn on), looks about, draws him in at 2.5 px a frame for 158 frames, folds into a car (4), races across and back. In MM7
+Thunder Bolt and Scorch Wheel do nothing to him (here 1), the others 1; he is weak to Noise Crush, which comes with Shade Man. Here water, ice and magnets do 4 (ours).
+Scorch Wheel, weapon 74, MM7's weapon 4, sprite set $3F (table $81:BFC9): two units of energy, four balls 16 px round him for 16 frames, then 4 px a frame along the floor; ends at the first thing it meets. Slash Man 4, Freeze Man 3.
 
 **Play a new stage with the bot** before giving it out: it found that the lift room could not be left. It searches with forked copies of the running game (a patched `cyc_host.c`, not in the repository), some
 50 tries a second, for a way through given places; the keys it finds are a normal `--input` route.
