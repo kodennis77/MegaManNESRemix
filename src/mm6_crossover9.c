@@ -283,6 +283,10 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
             {12, 3}, {12, 2}, {12, 1}, {13, 1}, {14, 1}, {14, 2}, {14, 3}, {15, 3}, {15, 4}, {10, 5}, {10, 6}, {11, 6}, {11, 7}, {11, 8}, {12, 8}, {13, 8},
             {14, 8}, {14, 7}, {14, 6}, {14, 5}, {15, 5}, {16, 5}, {17, 5}, {18, 5}, {19, 5}}, 1ull << 13 | 1ull << 14 | 1ull << 32 | 1ull << 36,
            4, {{14, 15}, {14, 26}, {25, 37}, {36, 37}}, .door_b = 9},
+    /* [MM7] The opening stage: right through the ruined city from where he leaves the truck in MM7 (x 7; before that is only the drive), past the Mad Grinder
+     * (page 8, a room of its own) and over the pits to Bass (page 11, another). No boss doors: mm6_wily7.h. */
+    [MM7 + 8] = {0, 12, -1, -1, {4, 8}, {2, 4, 6, 8, 10}, {10, 8, 10},
+           {{7, 2}, {8, 2}, {9, 2}, {10, 2}, {11, 2}, {12, 2}, {13, 2}, {14, 2}, {15, 2}, {16, 2}, {17, 2}, {18, 2}}, 1ull << 7 | 1ull << 8 | 1ull << 10},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1800,6 +1804,7 @@ static int build_stage7(int s)
                     if (l->stage == 4 && ((p == 3 && x == 15 && y < 12) || (p == 27 && x == 2 && y < 8))) {   /* what keeps him in the yard, on the trailer (mm6_turbo7.h) */
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }
+                    if (!l->stage && p == 8 && x == 15 && y < 10) { c->attr = M9_WALL; add_alt_at(s, p, x, y, M7_SW_OUT, room[ry][x]); }   /* the Mad Grinder's room: shut until it is beaten (nothing is to be seen of that) */
                     if (l->stage == 6) {                 /* Shade Man's: the pumpkin's room, shut on the left, that opens on the right or in the floor; the lift's */
                         if ((p == SH_PUMPKIN || p == SH_SHAFT) && !x && room[ry][x] == 294) add_alt_at(s, p, x, y, M7_SW_IN, 0);
                         if ((p == SH_PUMPKIN - 1 || p == SH_SHAFT - 1) && x == 15 && (room[ry][x] == 294 || room[ry][x] == 0)) { c->attr = M9_AIR; room[ry][x] = 0; }

@@ -95,6 +95,7 @@ unsigned mm6x7_u16(uint32_t a) { return s_rom ? u16(a) : 0; }
 uint32_t mm6x7_ptr(uint32_t a) { return s_rom ? ptr(a) : 0; }
 unsigned mm6x7_unpack(unsigned index, uint8_t *out, unsigned cap) { return s_rom ? unpack(index, out, cap) : 0; }
 int mm6x7_colours(unsigned set, uint8_t rgb[16 * 3]) { return s_rom && colours(set & 0xFF, 128 + 16 * (set >> 8), 16, rgb); }   /* (sprites: 128 up) */
+int mm6x7_more_colours(unsigned set, uint8_t rgb[128 * 3]) { return s_rom && add_colours(set, 0, 128, rgb); }
 /* The stage select's portraits: one packed block, 16 tiles a row; a picture is 6 x 6 tiles, its last two columns from a place of their own */
 int mm6x7_portrait(int cell, uint8_t rgb[48][48][3])
 {
@@ -132,6 +133,8 @@ static const struct { uint8_t stage, gx, gy, x, y, w, h, right; uint16_t fill; }
     /* Slash Man: the ladder of the left half goes to the right one (the camera must stand still there); the right ladder leads to a room we leave out */
     {5, 14, 5, 6, 0, 3, 3, 2, 0}, {5, 14, 4, 6, 10, 3, 6, 2, 0}, {5, 15, 4, 11, 11, 3, 5, 16, 0}, {5, 15, 4, 12, 10, 1, 1, 16, 0x12B},
     {5, 17, 3, 0, 0, 14, 3, 16, 0},                      /* the clouds where the big dinosaur is: it needs their colours */
+    /* the opening stage: the darker strip of the sky */
+    {0, 12, 2, 0, 0, 16, 2, 0, 0}, {0, 13, 2, 0, 0, 16, 2, 0, 0}, {0, 14, 2, 0, 0, 16, 2, 0, 0}, {0, 15, 2, 0, 0, 16, 2, 0, 0}, {0, 16, 2, 0, 0, 16, 2, 0, 0},
     /* Shade Man: the rooms on the right of the red halls are left out (the camera must stand still for the ladders) */
     {6, 12, 3, 15, 6, 1, 6, 16, 59}, {6, 12, 2, 15, 4, 1, 4, 16, 59},
 };
@@ -288,6 +291,12 @@ static const Mm7Look k_look[] = {
       {{0x00, 0x10, 0x37}, {0x00, 0x25, 0x38}, {0x05, 0x0C, 0x37}, {0x00, 0x18, 0x36}}}, {0, 1, 1, 1, 1, 1, 1, 2, 1, 5, 5, 5},
      .far = {{0, 1, 2, 10}, {1, 2, 4, 10}, {2, 3, 5, 10}, {3, 4, 4, 10}, {10, 11, 8, 9}, {11, 12, 10, 9}, {12, 13, 8, 9}, {13, 14, 10, 9}, {14, 15, 7, 9}, {19, 22, 6, 3}, {34, 36, 15, 10}},
      .clean = 1, .dim = {42, 0, 0, 0, 0, 42}, .tint = 0x03},
+    /* the opening stage: the city's edge, the green house, the ruins, the wrecks before the skyline */
+    {0, {{0, 0}, {3, 1}, {9, 2}}, {0x21, 0x21, 0x21},   /* (he walks from the first into the second: the rows are alike, or page 3 would come in in wrong colours) */
+     {{{0x00, 0x10, 0x3C}, {0x01, 0x10, 0x31}, {0x07, 0x0C, 0x27}, {0x0A, 0x19, 0x38}},
+      {{0x00, 0x10, 0x3C}, {0x00, 0x0C, 0x1C}, {0x00, 0x27, 0x38}, {0x0A, 0x3C, 0x28}},
+      {{0x1C, 0x10, 0x3C}, {0x01, 0x1B, 0x1C}, {0x00, 0x27, 0x3C}, {0x0C, 0x17, 0x1C}}}, {0, 1, 2},
+     .far = {{0, 1, 8, 4}, {1, 2, 10, 4}, {2, 3, 12, 4}, {9, 10, 20, 4}, {10, 11, 22, 4}, {11, 12, 2, 4}}, .clean = 1},
 };
 const Mm7Look *mm6x7_look(int i) { return i >= 0 && i < (int)(sizeof k_look / sizeof k_look[0]) ? &k_look[i] : NULL; }
 int mm6x7_behind(const Mm7Look *l, int page, uint16_t block[16][16])

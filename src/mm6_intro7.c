@@ -48,6 +48,7 @@ static const uint8_t *border(void)                       /* 256 x 8 dots: the up
 }
 int mm6_intro7_ready(int stage)
 {
+    if (stage >= MM6X_MM7X_FIRST - MM6X_MM7_FIRST) return 0;   /* (no Robot Master to show) */
     uint8_t px[16][96];
     return stage >= 0 && stage < MM6X_MM7_STAGES && mm6_en7x_ready(MM6X_MM7_FIRST + stage) && name_dots(stage, px) && border();
 }

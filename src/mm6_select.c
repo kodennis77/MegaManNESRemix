@@ -32,6 +32,7 @@
 #include "mm6_wily1.h"
 #include "mm6_wily9.h"   /* [MM9] */
 #include "mm6_wily10.h"  /* [MM10] */
+#include "mm6_wily7.h"   /* [MM7] */
 #include "mm6_spec10.h"
 #include "mm6_end9.h"   /* [E9] */
 #include "mm6_megal.h"
@@ -199,6 +200,7 @@ static int cell_stage(int page, int cell)
     if (cell < 0 || cell > 8) return -1;
     if (page == PAGE_END) return !end_there(cell) ? -1 : k_end_game[cell] == 9 ? MM6X_END9_FIRST : k_end_game[cell] == 10 ? MM6X_END10_FIRST : -1;   /* (the first stage is chosen on entry) */
     if (page == PAGE_MEGA) return -1;
+    if (page == PAGE_MM7 && cell == 4) return mm6_wily7_stage();   /* its other stages */
     if (page == PAGE_MM7) return k_mm7_cell[cell].stage < 0 ? -1 : MM6X_MM7_FIRST + k_mm7_cell[cell].stage;
     if (page == PAGE_SPEC) return cell < MM6X_SPEC10_STAGES ? MM6X_SPEC10_FIRST + cell : cell == FAKE_CELL && fake_there() ? MM6X_SPEC9 : -1;
     if (page == PAGE_MM9 && cell == 4) return mm6_wily9_cell_stage(cell);   /* its castle */
@@ -1072,6 +1074,7 @@ static int beaten(int page, int cell)
     if (qa && k < 64 && !mm6x_is_mm9(k) && (strtoull(qa, NULL, 16) >> k & 1)) return 1;
     if (mm6x_is_wily10(k)) return 0;
     if (mm6x_is_spec10(k)) return mm6_bosses_special10() >> (k - MM6X_SPEC10_FIRST) & 1;
+    if (mm6x_is_mm7x(k)) return mm6_wily7_beaten() >> (k - MM6X_MM7X_FIRST) & 1;
     if (mm6x_is_mm7(k)) return mm6_weapons_mm7() >> (k - MM6X_MM7_FIRST) & 1;
     if (mm6x_is_mm10(k)) return mm6_weapons_mm10() >> (k - MM6X_MM10_FIRST) & 1;   /* [MM10] a beaten boss's bit (mm6_bosses.c sets it, weapon or not) */
     if (mm6x_is_spec9(k)) return mm6_bosses_special9();
@@ -1208,6 +1211,9 @@ static void draw_page(int page)
             } else if (page == PAGE_MM10 && mm6_wily10_unlocked()) { /* [MM10] its castle */
                 nt_text(17, 11, 20, 16, "DR.WILY");
                 nt_text(18, 11, 20, 16, mm6_wily10_cleared() ? "CLEAR" : "CASTLE");
+            } else if (page == PAGE_MM7 && mm6_wily7_open()) {       /* [MM7] its opening stage */
+                nt_text(17, 11, 20, 16, mm6_wily7_text(0));
+                nt_text(18, 11, 20, 16, mm6_wily7_text(1));
             } else if (page == PAGE_SPEC) {                          /* [HUB] the room: progress */
                 char t[16];
                 if (mm6_hub_unlocked()) snprintf(t, sizeof t, "%d OF %d", mm6_hub_won_count(), mm6_hub_total());
@@ -1431,7 +1437,7 @@ static int playable(int page, int cell)
     if (page == PAGE_MEGA) return mm6_megal_open();
     if (page == PAGE_SPEC && cell == 4) return mm6_hub_unlocked();   /* [HUB] */
     if (cell == 4) return page == PAGE_MM6 || (page == PAGE_MM2 && mm6_wily2_unlocked()) || (page == 3 && mm6_wily3_tier() >= 2) ||
-                          (page == 4 && mm6_wily4_unlocked()) || (page == 1 && mm6_wily1_unlocked()) || (page == 5 && mm6_wily5_unlocked()) || (page == PAGE_MM9 && mm6_wily9_unlocked()) || (page == PAGE_MM10 && mm6_wily10_unlocked());   /* [S4] [S1] [S5] [MM9] [MM10] */
+                          (page == 4 && mm6_wily4_unlocked()) || (page == 1 && mm6_wily1_unlocked()) || (page == 5 && mm6_wily5_unlocked()) || (page == PAGE_MM9 && mm6_wily9_unlocked()) || (page == PAGE_MM10 && mm6_wily10_unlocked()) || (page == PAGE_MM7 && mm6_wily7_open());   /* [S4] [S1] [S5] [MM9] [MM10] */
     if (page == PAGE_MM6) return 1;
     return mm6_crossover_stage_ready(cell_stage(page, cell));
 }
@@ -1504,7 +1510,7 @@ static int centre_open(int page)
 {
     return (page == PAGE_MM2 && mm6_wily2_unlocked()) || (page == 3 && mm6_wily3_tier() >= 2) || (page == 4 && mm6_wily4_unlocked()) ||
            (page == 1 && mm6_wily1_unlocked()) || (page == 5 && mm6_wily5_unlocked()) || (page == PAGE_SPEC && mm6_hub_unlocked()) ||
-           (page == PAGE_MM9 && mm6_wily9_unlocked()) || (page == PAGE_MM10 && mm6_wily10_unlocked()) || (page == PAGE_END && end_open(4)) || (page == PAGE_MEGA && mm6_megal_open());
+           (page == PAGE_MM9 && mm6_wily9_unlocked()) || (page == PAGE_MM10 && mm6_wily10_unlocked()) || (page == PAGE_MM7 && mm6_wily7_open()) || (page == PAGE_END && end_open(4)) || (page == PAGE_MEGA && mm6_megal_open());
 }
 static void turn_commit(void)
 {

@@ -240,7 +240,8 @@ int mm6_crossover_set_mm9_mode(int mode);        /* 0 = not there; between stage
  * pairs of its up to twelve parts, then lists (1 KB per stage), stage BG CHR (4 KB each), four a stage for the objects' sprites. mm6_crossover9.c makes
  * the pages (its stages 113 up: mm6x_t9_stage), mm6_crossover7.c reads the ROM. */
 #define MM6X_MM7_FIRST   189
-#define MM6X_MM7_STAGES  8
+#define MM6X_MM7_STAGES  9
+#define MM6X_MM7X_FIRST  (MM6X_MM7_FIRST + 8)       /* those without a Robot Master (mm6_wily7.h): its opening stage */
 #define MM6X_MM7_TSA     1854u
 #define MM6X_MM7_PAIRS   24u    /* banks a stage: the pairs of M4_MAX_PARTS parts */
 #define MM6X_MM7_LISTS   (MM6X_MM7_TSA + MM6X_MM7_PAIRS * MM6X_MM7_STAGES)
@@ -321,6 +322,7 @@ static inline int mm6x_x9_stage(int k) { return mm6x_is_mm9(k) ? k - MM6X_MM9_FI
 /* [MM7] ... and the stage index of mm6_crossover9.c with MM7's after them: the terrain alone, no module of MM9's objects knows these */
 #define MM6X_X9_MM7 (MM6X_X9_MM10 + MM6X_MM10_STAGES)
 static inline int mm6x_is_mm7(int k) { return k >= MM6X_MM7_FIRST && k < MM6X_MM7_FIRST + MM6X_MM7_STAGES; }
+static inline int mm6x_is_mm7x(int k) { return k >= MM6X_MM7X_FIRST && mm6x_is_mm7(k); }
 static inline int mm6x_t9_stage(int k) { return mm6x_is_mm7(k) ? MM6X_X9_MM7 + k - MM6X_MM7_FIRST : mm6x_x9_stage(k); }
 static inline int mm6x_is_x9(int k) { return mm6x_x9_stage(k) >= 0; }
 static inline int mm6x_is_t9(int k) { return mm6x_t9_stage(k) >= 0; }
@@ -375,22 +377,23 @@ static inline int mm6x_game_count(int g) { return g == 1 ? MM6X_MM1_STAGES : 8; 
 #define MM6X_SET_MM10 (MM6X_SET_END9 + MM6X_END9_STAGES)   /* [MM10] (131-138), after Endless Attack's sets */
 #define MM6X_SET_WILY10 (MM6X_SET_MM10 + 1)   /* [MM10] Wily 1-5 (139-143) */
 #define MM6X_SET_SPEC10 (MM6X_SET_MM10 + 2)   /* [MM10] the special stages (144-146) */
-#define MM6X_SET_MM7 (MM6X_SET_MM10 + 3 + MM6X_END10_STAGES)   /* [MM7] */
+#define MM6X_SET_MM7 (MM6X_SET_MM10 + 3 + MM6X_END10_STAGES)   /* [MM7] its Robot Masters (189-196) */
+#define MM6X_SET_MM7X (MM6X_SET_MM7 + 1)      /* [MM7] its other stages (197 up): $B0-$BF has room for eight */
 #define MM6X_SET_END10 (MM6X_SET_MM10 + 3)    /* [E10] Endless Attack stage e (147 + e) is set this + e */
 static inline int mm6x_alias_set(int k)
 {
-    return mm6x_is_mm7(k) ? MM6X_SET_MM7 : mm6x_is_end10(k) ? MM6X_SET_END10 + k - MM6X_END10_FIRST : mm6x_is_spec10(k) ? MM6X_SET_SPEC10 : mm6x_is_wily10(k) ? MM6X_SET_WILY10 : mm6x_is_mm10(k) ? MM6X_SET_MM10 : mm6x_is_end9(k) ? MM6X_SET_END9 + k - MM6X_END9_FIRST : mm6x_is_spec9(k) ? MM6X_SET_SPEC9 : mm6x_is_wily9(k) ? MM6X_SET_WILY9 : mm6x_is_mm9(k) ? MM6X_SET_MM9 : mm6x_is_wily2(k) ? MM6X_SET_WILY2 : mm6x_is_wily3(k) ? MM6X_SET_WILY3 : mm6x_is_mm3x(k) ? MM6X_SET_DOC3 :
+    return mm6x_is_mm7x(k) ? MM6X_SET_MM7X : mm6x_is_mm7(k) ? MM6X_SET_MM7 : mm6x_is_end10(k) ? MM6X_SET_END10 + k - MM6X_END10_FIRST : mm6x_is_spec10(k) ? MM6X_SET_SPEC10 : mm6x_is_wily10(k) ? MM6X_SET_WILY10 : mm6x_is_mm10(k) ? MM6X_SET_MM10 : mm6x_is_end9(k) ? MM6X_SET_END9 + k - MM6X_END9_FIRST : mm6x_is_spec9(k) ? MM6X_SET_SPEC9 : mm6x_is_wily9(k) ? MM6X_SET_WILY9 : mm6x_is_mm9(k) ? MM6X_SET_MM9 : mm6x_is_wily2(k) ? MM6X_SET_WILY2 : mm6x_is_wily3(k) ? MM6X_SET_WILY3 : mm6x_is_mm3x(k) ? MM6X_SET_DOC3 :
            mm6x_is_mm4x(k) ? MM6X_SET_MM4X : mm6x_is_wily1(k) ? MM6X_SET_WILY1 : mm6x_is_hub(k) ? MM6X_SET_HUB : mm6x_is_mm5x(k) ? MM6X_SET_MM5X : k >= 32 && k < 38 ? 1 : k >= 16 && k < 32 ? 2 + k / 8 : 0;
 }
 static inline int mm6x_set_first(int set)
 {
-    return set == MM6X_SET_MM7 ? MM6X_MM7_FIRST : set >= MM6X_SET_END10 ? MM6X_END10_FIRST + set - MM6X_SET_END10 : set == MM6X_SET_SPEC10 ? MM6X_SPEC10_FIRST : set == MM6X_SET_WILY10 ? MM6X_WILY10_FIRST : set == MM6X_SET_MM10 ? MM6X_MM10_FIRST : set >= MM6X_SET_END9 ? MM6X_END9_FIRST + set - MM6X_SET_END9 : set == MM6X_SET_SPEC9 ? MM6X_SPEC9 : set == MM6X_SET_WILY9 ? MM6X_WILY9_FIRST : set == MM6X_SET_MM9 ? MM6X_MM9_FIRST : set == MM6X_SET_WILY2 ? MM6X_WILY2_FIRST : set == MM6X_SET_DOC3 ? MM6X_DOC3_FIRST : set == MM6X_SET_WILY3 ? MM6X_WILY3_FIRST :
+    return set == MM6X_SET_MM7X ? MM6X_MM7X_FIRST : set == MM6X_SET_MM7 ? MM6X_MM7_FIRST : set >= MM6X_SET_END10 ? MM6X_END10_FIRST + set - MM6X_SET_END10 : set == MM6X_SET_SPEC10 ? MM6X_SPEC10_FIRST : set == MM6X_SET_WILY10 ? MM6X_WILY10_FIRST : set == MM6X_SET_MM10 ? MM6X_MM10_FIRST : set >= MM6X_SET_END9 ? MM6X_END9_FIRST + set - MM6X_SET_END9 : set == MM6X_SET_SPEC9 ? MM6X_SPEC9 : set == MM6X_SET_WILY9 ? MM6X_WILY9_FIRST : set == MM6X_SET_MM9 ? MM6X_MM9_FIRST : set == MM6X_SET_WILY2 ? MM6X_WILY2_FIRST : set == MM6X_SET_DOC3 ? MM6X_DOC3_FIRST : set == MM6X_SET_WILY3 ? MM6X_WILY3_FIRST :
            set == MM6X_SET_MM4X ? MM6X_MM4X_FIRST : set == MM6X_SET_WILY1 ? MM6X_WILY1_FIRST : set == MM6X_SET_HUB ? MM6X_HUB :
            set == MM6X_SET_MM5X ? MM6X_MM5X_FIRST : mm6x_game_first(set);
 }
 static inline int mm6x_set_count(int set)
 {
-    return set == MM6X_SET_MM7 ? MM6X_MM7_STAGES : set >= MM6X_SET_END10 ? 1 : set == MM6X_SET_SPEC10 ? MM6X_SPEC10_STAGES : set == MM6X_SET_WILY10 ? MM6X_WILY10_STAGES : set == MM6X_SET_MM10 ? MM6X_MM10_RMS : set >= MM6X_SET_END9 || set == MM6X_SET_SPEC9 ? 1 : set == MM6X_SET_WILY9 ? MM6X_WILY9_STAGES : set == MM6X_SET_MM9 ? MM6X_MM9_RMS : set == MM6X_SET_WILY2 ? MM6X_WILY2_STAGES : set == MM6X_SET_DOC3 ? MM6X_DOC3_STAGES + 1 : set == MM6X_SET_WILY3 ? MM6X_WILY3_STAGES :
+    return set == MM6X_SET_MM7X ? MM6X_MM7_FIRST + MM6X_MM7_STAGES - MM6X_MM7X_FIRST : set == MM6X_SET_MM7 ? MM6X_MM7X_FIRST - MM6X_MM7_FIRST : set >= MM6X_SET_END10 ? 1 : set == MM6X_SET_SPEC10 ? MM6X_SPEC10_STAGES : set == MM6X_SET_WILY10 ? MM6X_WILY10_STAGES : set == MM6X_SET_MM10 ? MM6X_MM10_RMS : set >= MM6X_SET_END9 || set == MM6X_SET_SPEC9 ? 1 : set == MM6X_SET_WILY9 ? MM6X_WILY9_STAGES : set == MM6X_SET_MM9 ? MM6X_MM9_RMS : set == MM6X_SET_WILY2 ? MM6X_WILY2_STAGES : set == MM6X_SET_DOC3 ? MM6X_DOC3_STAGES + 1 : set == MM6X_SET_WILY3 ? MM6X_WILY3_STAGES :
            set == MM6X_SET_MM4X ? MM6X_MM4X_STAGES : set == MM6X_SET_WILY1 ? MM6X_WILY1_STAGES : set == MM6X_SET_HUB ? 1 :
            set == MM6X_SET_MM5X ? MM6X_MM5X_STAGES : mm6x_game_count(set);
 }

@@ -31,6 +31,7 @@ int mm6x7_behind(const Mm7Look *l, int page, uint16_t block[16][16]);   /* the r
 /* A stage's data, by MM7's stage number; everything returns 0 when it is outside the ROM or the map */
 int mm6x7_open(int stage);                              /* unpacks its tiles and palette for the calls below */
 int mm6x7_more(unsigned pack, unsigned tile);           /* tiles loaded on the way */
+int mm6x7_more_colours(unsigned set, uint8_t rgb[128 * 3]); /* a set's background colours over those there */
 int mm6x7_back(int gx, int gy, uint16_t block[16][16]); /* the back map's room at (gx, gy) */
 int mm6x7_room(int gx, int gy, uint16_t block[16][16]); /* the front map's room at (gx, gy) */
 int mm6x7_room_at(unsigned n, uint16_t block[16][16]);   /* a room by its number, as MM7 has it (the back map's too) */

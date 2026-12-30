@@ -55,7 +55,8 @@ void b2w_lock_register(void);           /* [M] mm6_boss2w.c: the fortress bosses
 #include "mm6_wily4.h"
 #include "mm6_wily1.h"
 #include "mm6_wily9.h"
-#include "mm6_wily10.h"   /* [MM10] */
+#include "mm6_wily10.h"
+#include "mm6_wily7.h"   /* [MM10] */
 #include "mm6_spec10.h"
 #include "mm6_end9.h"   /* [MM9] */
 #include "mm6_end10.h"
@@ -121,7 +122,7 @@ static const char *const k_names[MM6X_STAGES] = {"heat","air","wood","bubble","q
                                                  "wily10-1","wily10-2","wily10-3","wily10-4","wily10-5",
                                                  "special10-1","special10-2","special10-3",
                                                  "end10-0","end10-1","end10-2","end10-3","end10-4","end10-5","end10-6","end10-7","end10-8","end10-9","end10-10","end10-11","end10-12","end10-13","end10-14","end10-15","end10-16","end10-17","end10-18","end10-19","end10-20","end10-21","end10-22","end10-23","end10-24","end10-25","end10-26","end10-27","end10-28","end10-29","end10-30","end10-31","end10-32","end10-33","end10-b0","end10-b1","end10-b2","end10-b3","end10-b4","end10-b5","end10-b6","end10-b7",
-                                                 "cloud","freeze","slash","spring","junk","turbo","burst","shade"};   /* [MM10] */   /* [E9] Endless Attack: segments, boss arenas */
+                                                 "cloud","freeze","slash","spring","junk","turbo","burst","shade","opening"};   /* [MM10] */   /* [E9] Endless Attack: segments, boss arenas */
 const char *mm6_crossover_stage_name(int k) { return k >= 0 && k < MM6X_STAGES ? k_names[k] : ""; }
 /* the ROM stage k is converted from */
 static int have_game(int k)
@@ -255,6 +256,7 @@ void mm6_crossover_frame(uint32_t frame)
     mm6_wily9_frame();                                  /* [MM9] its castle: clears, QA */
     mm6_spec10_frame();
     mm6_wily10_frame();                                 /* [MM10] likewise */
+    mm6_wily7_frame();                                  /* [MM7] */
     mm6_megal_frame();                                  /* [MG] */
     mm6_endnes_frame();                                 /* [EN] MM1-6's */
     mm6_end10_frame();                                  /* [E10] MM10's */
@@ -1306,7 +1308,7 @@ static int convert_stage(int stage, Stage *out)
             const M4Obj *o = &L4->obj[i];
             Cfg *c = &out->cfg[i];
             pg[i] = o->page; xs[i] = o->x;
-            c->flags = o->flags; c->door = o->door == 3 && (mm6x_is_mm4x(stage) || mm6x_is_wily1(stage) || mm6x_is_mm5x(stage) || mm6x_is_wily9(stage) || mm6x_is_wily10(stage) || mm6x_is_end10(stage) || stage == MM6X_SPEC10_FIRST) ? 0 : o->door; c->n = o->n;   /* [S4] castle: no MM6 boss room */
+            c->flags = o->flags; c->door = o->door == 3 && (mm6x_is_mm4x(stage) || mm6x_is_wily1(stage) || mm6x_is_mm5x(stage) || mm6x_is_wily9(stage) || mm6x_is_wily10(stage) || mm6x_is_end10(stage) || stage == MM6X_SPEC10_FIRST || mm6x_is_mm7x(stage)) ? 0 : o->door; c->n = o->n;   /* [S4] castle: no MM6 boss room */
             memcpy(c->kind, o->kind, 6); memcpy(c->dest, o->dest, 6);
         }
         out->objects = L4->nobj;
@@ -2186,7 +2188,7 @@ static int install_all(void)
         /* weapon get: MM6's buster stand-in, then weapon k + 1 (mm6_weapons.c) with its name
          * in the weapon-get font (A = $0B, '.' = $25, space 0) */
         uint8_t name[8] = {0};
-        const char *wn = mm6x_is_wily2(k) || mm6x_is_mm3x(k) || mm6x_is_mm4x(k) || mm6x_is_wily1(k) || mm6x_is_mm5x(k) || mm6x_is_wily9(k) || mm6x_is_end9(k) || (mm6x_is_mm10(k) && !mm6_bosses_weapon(k)) ? NULL : mm6_weapons_name(mm6_bosses_weapon(k));   /* [MM10] Triple Blade so far */   /* [S4] */   /* MM4: weapons 23-30, MM5: 33-40 */
+        const char *wn = mm6x_is_wily2(k) || mm6x_is_mm3x(k) || mm6x_is_mm4x(k) || mm6x_is_wily1(k) || mm6x_is_mm5x(k) || mm6x_is_wily9(k) || mm6x_is_end9(k) || mm6x_is_mm7x(k) || (mm6x_is_mm10(k) && !mm6_bosses_weapon(k)) ? NULL : mm6_weapons_name(mm6_bosses_weapon(k));   /* [MM10] Triple Blade so far */   /* [S4] */   /* MM4: weapons 23-30, MM5: 33-40 */
         for (int c = 0; c < 8 && wn && wn[c]; ++c)
             name[c] = wn[c] >= 'A' && wn[c] <= 'Z' ? (uint8_t)(0x0B + wn[c] - 'A') : wn[c] == '.' ? 0x25 : 0;
         v[24] = 0x00; memcpy(v + 25, name, 8);
@@ -2208,6 +2210,7 @@ static int install_all(void)
         }
         if (mm6x_is_mm7(k)) {                           /* [MM7] MM6's boss room, its Robot Master as MM9's */
             v[33] = mm6x9_beam_y(mm6x_t9_stage(k), 0, mm9_floor);
+            if (mm6x_is_mm7x(k)) { v[19] = 0x00; continue; }
             const int boss7 = mm6_enemies_boss_type(k);
             int hx7, hy7;
             if (boss7 < 0) continue;
@@ -2351,6 +2354,7 @@ static void enable_modules(void)
     mm6_wily9_enable(s_installed >= 0 && mm6_crossover_stage_ready(MM6X_WILY9_FIRST));   /* [MM9] */
     mm6_spec10_enable(s_installed >= 0 && (mm6_crossover_stage_ready(MM6X_SPEC10_FIRST) || mm6_crossover_stage_ready(MM6X_SPEC10_FIRST + 1) || mm6_crossover_stage_ready(MM6X_SPEC10_FIRST + 2)));   /* [MM10] */
     mm6_wily10_enable(s_installed >= 0 && mm6_crossover_stage_ready(MM6X_WILY10_FIRST));   /* [MM10] */
+    mm6_wily7_enable(s_installed >= 0 && mm6_crossover_stage_ready(MM6X_MM7X_FIRST));   /* [MM7] */
     mm6_megal_enable(s_installed >= 0);                 /* [MG] */
     mm6_endnes_enable(s_installed >= 0);                /* [EN] */
     mm6_end10_enable(s_installed >= 0 && mm6_crossover_stage_ready(MM6X_END10_FIRST));   /* [E10] */
@@ -2502,6 +2506,7 @@ void mm6_crossover_register(void)
     mm6_wily9_register();                               /* [MM9] */
     mm6_spec10_register();
     mm6_wily10_register();                              /* [MM10] */
+    mm6_wily7_register();                               /* [MM7] */
     mm6_megal_register();                               /* [MG] */
     mm6_endnes_register();                              /* [EN] */
     mm6_endsup_register();                              /* [ES] */
