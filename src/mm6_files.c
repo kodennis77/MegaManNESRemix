@@ -7,7 +7,9 @@
  *   2. the file or folder picked in the launcher's Games card (user, 2026-12-26), kept in config.ini [Game] as MegaMan1 ...
  *      MegaMan10. A pick that is gone or has changed is kept there, and the next step looks for the game;
  *   3. a folder: --mm-rom-dir, --mm9-dir, --mm10-dir; not named: roms, mm9 and mm10 beside the program.
- *      Mega Man 7 is looked for among the .nes files, as .sfc or .smc.
+ *      Mega Man 7 is looked for among the .nes files, as .sfc or .smc;
+ *   4. what is still missing: without --mm-rom-dir the program's own folder and the one around it, then the folders of the games
+ *      that were found (KODOS, 2026-12-30: the six were picked by hand, and Mega Man 7 beside them was not seen).
  * Every file is known by its contents, never by its name, so two files that are taken for the same game hold the same data.
  * While an NES game is missing the launcher opens and does not start the game; without the launcher a message says what is missing.
  * A headless run takes what the command line names and nothing else, except that Mega Man 6 itself is looked up in the folders. The
@@ -136,6 +138,55 @@ static int find_mm7(const char *dir)
     return ok;
 }
 
+/* 4.: every game that is still missing, from one more folder. A file the command line names is not replaced. */
+static void look_in(const char *dir)
+{
+    int want = 0;
+    for (int row = 0; row < NES; ++row) want |= !s_row[row].ok && !s_row[row].refused;
+    if (want) {
+        static Mm6RomPaths found;
+        mm6_select_scan_dir(dir, found);
+        for (int row = 0; row < NES; ++row) if (!s_row[row].ok && !s_row[row].refused && found[row + 1][0]) use_rom(row, found[row + 1]);
+    }
+    if (!s_row[SNES7].ok && !s_row[SNES7].refused) (void)find_mm7(dir);
+}
+static void look_beside(const char *file)               /* in the folder of a game that is there */
+{
+    char dir[sizeof s_row[0].path];
+    snprintf(dir, sizeof dir, "%s", file);
+    char *cut = strrchr(dir, '/');
+#ifdef _WIN32
+    char *back = strrchr(dir, '\\');
+    if (back && (!cut || back > cut)) cut = back;
+#endif
+    if (!cut) snprintf(dir, sizeof dir, ".");
+    else cut[1] = 0;                                    /* (with its slash: "C:\" is not "C:") */
+    look_in(dir);
+}
+static void look_around(void)
+{
+    if (!cyc_session_option_value(k_dir[DIR_ROMS].option)) {
+        char dir[1100];
+#ifdef _WIN32
+        char exe[900], here[900];
+        const DWORD n = GetModuleFileNameA(NULL, exe, sizeof exe), h = GetCurrentDirectoryA(sizeof here, here);
+        char *cut = n && n < sizeof exe ? strrchr(exe, '\\') : NULL;
+        if (cut) *cut = 0;
+        const int inside = !cut || (h && h < sizeof here && !lstrcmpiA(exe, here));   /* relative, as in beside_program */
+        snprintf(dir, sizeof dir, "%s", inside ? "." : exe);
+        look_in(dir);
+        snprintf(dir, sizeof dir, "%s%s", inside ? "" : exe, inside ? ".." : "\\..");
+        look_in(dir);
+#else
+        beside_program(dir, sizeof dir, ".");
+        look_in(dir);
+        beside_program(dir, sizeof dir, "..");
+        look_in(dir);
+#endif
+    }
+    for (int row = 0; row < NES && !s_row[SNES7].ok; ++row) if (s_row[row].ok) look_beside(s_row[row].path);
+}
+
 /* ---- the search ----------------------------------------------------------- */
 const char *mm6_files_find(void *ctx, const char *given)
 {
@@ -165,6 +216,7 @@ const char *mm6_files_find(void *ctx, const char *given)
     const char *mm7 = cyc_session_option_value(k_row[SNES7].option);
     if (mm7) s_row[SNES7].refused = !use_rom(SNES7, mm7);
     else if (!s_row[SNES7].pick[0] || !use_rom(SNES7, s_row[SNES7].pick)) (void)find_mm7(s_dir[DIR_ROMS]);
+    look_around();
     for (int row = WII9; row <= WII10; ++row)
         if (!s_row[row].pick[0] || !use_folder(row, s_row[row].pick)) {
             const char *dir = s_dir[row == WII9 ? DIR_MM9 : DIR_MM10];
@@ -319,10 +371,11 @@ static int row_choose(void *ctx, int row, const char *path, char *error, size_t 
     }
     snprintf(s_row[row].pick, sizeof s_row[row].pick, "%s", path);
     s_row[row].refused = 0;
+    if (row < NES) look_beside(path);                   /* one pick brings the others of its folder */
     return 0;
 }
 static const char *rows_locked(void *ctx) { (void)ctx; return s_running ? "To change the games, quit and start again." : NULL; }
 static const char *const k_nes[] = {"*.nes", "*.NES", "*.sfc", "*.SFC", "*.smc", "*.SMC"};
 const RecompLauncherCGameFiles mm6_files_list = {.heading = "GAMES", .count = ROWS, .patterns = k_nes, .pattern_count = 6, .filter_description = "NES or SNES game",
-    .get = row_get, .choose = row_choose, .locked = rows_locked, .hint = "Pick each game, or put them in the folders roms, mm9 and mm10. Mega Man 7, 9 and 10 are optional."};
+    .get = row_get, .choose = row_choose, .locked = rows_locked, .hint = "Pick one game, and the others in its folder are found too. Mega Man 7, 9 and 10 are optional."};
 #endif
