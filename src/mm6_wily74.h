@@ -24,7 +24,7 @@ static int wily74_build(int s)
             }
         }
     }
-    return 1;
+    return skull_build(s);
 }
 static int lift_px(int x, int y, int pos, int shut)      /* x 0-79 from the outer edge of the pipe on; shut: this side's doors, bit = floor */
 {
@@ -61,4 +61,5 @@ static void hall_draw(int k)
 static void wily74_tick(int k)
 {
     hall_draw(k);
+    skull_draw(k);
 }

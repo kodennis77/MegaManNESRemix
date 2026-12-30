@@ -70,7 +70,7 @@ static void go(uint16_t addr)                            /* the hook's RTS goes 
  * MM7: at the bottom of the first shaft a teleporter leads to a lift between two pipes. It stops at four floors, each with a door to the left and
  * one to the right; in each a Robot Master waits, in a room as his own. The rooms here are his stage's (as mm6_wily5h.c does for Mega Man 5).
  * Who is beaten there leaves a closed door. After the eighth MM7 puts him into the shaft below. A death leads back to the lift. */
-enum { W4 = MM6X_MM7X_FIRST + 5, W4_POD = 2, W4_SHAFT = 3, W4_LIFT = 8, POD_X = 200, POD_Y = 164, LIFT_X = 128, LIFT_Y = 116, DOOR_L = 39, DOOR_R = 216 };
+enum { W4 = MM6X_MM7X_FIRST + 5, W4_POD = 2, W4_SHAFT = 3, W4_LIFT = 8, POD_X = 200, POD_Y = 148, LIFT_X = 128, LIFT_Y = 116, DOOR_L = 39, DOOR_R = 216 };
 static const uint8_t k_door[4][2] = {{1, 2}, {4, 0}, {5, 3}, {7, 6}};      /* the Robot Masters' stage slots, left and right, from the top floor down */
 static const uint16_t k_floor[4] = {0, 112, 256, 368};
 static int trace(void) { static int t = -1; if (t < 0) t = getenv("MM6_WILY7_TRACE") != NULL; return t; }
