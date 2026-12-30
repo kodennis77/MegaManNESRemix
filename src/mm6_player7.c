@@ -11,6 +11,7 @@
 #include "mm6_crossover.h"
 #include "mm6_crossover7.h"
 #include "mm6_crossover9.h"
+#include "mm6_liquid7.h"
 #include "cyc_mod.h"
 #include "mod_function_hooks.h"
 #include "mod_savestate.h"
@@ -108,6 +109,13 @@ static int on_move(uint16_t addr)
     }
     if (s_spring.held) v = 0;
     W(0xED, v >> 8); W(0xEB, v);
+    if (R(0x94) <= 3 || R(0x94) == 7) {                  /* Burst Man's liquids */
+        int lift;
+        const int was = (int16_t)(R(0x5C8) << 8 | R(0x5B1)), vy = mm6_liquid7_move(was, R(0x94) != 7, &lift);
+        if (lift) { set_vy(vy); s_thrown = R(0x5B1); }
+        else if (mm6_crossover_current() != MM6X_MM7_FIRST + 3) s_thrown = 0;
+        if (!lift && vy != was) { W(0x5C8, vy >> 8); W(0x5B1, vy); }
+    }
     if (R(0x5C8) >= 6 && R(0x5C8) < 0x80 && (R(0x5C8) > 6 || R(0x5B1) > 0x0C)) { W(0x5C8, 6); W(0x5B1, 0x0C); }
     return 0;
 }

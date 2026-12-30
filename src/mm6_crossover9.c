@@ -28,6 +28,7 @@
  * the rows of the page the camera is on, and leaves a row the page does not use as it is: the page left behind is
  * still in view while a room change scrolls. */
 #include "mm6_crossover9.h"
+#include "mm6_liquid7.h"
 #include "mm6_crossover7.h"   /* [MM7] */
 #include "mm6_net.h"
 #include "mm6_music10.h"   /* [MM10] */
@@ -272,7 +273,7 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
      * at x 11, right, down at x 13, right between the spikes, up at x 17, right to the boss doors (rows 4-7, then 8-11). Left out: the rooms with letter plates. */
     [MM7 + 6] = {0, 31, 28, 4, {15, 29}, {4, 6, 7, 8, 9, 10, 14, 16, 18, 22, 28}, {8, 5, 8},
            {{1, 1}, {2, 1}, {3, 1}, {4, 1}, {4, 2}, {4, 3}, {4, 4}, {5, 4}, {6, 4}, {6, 5}, {6, 6}, {7, 6}, {8, 6}, {9, 6}, {9, 5}, {9, 4}, {10, 4}, {11, 4},
-            {11, 3}, {11, 2}, {12, 2}, {13, 2}, {13, 3}, {13, 4}, {14, 4}, {15, 4}, {16, 4}, {17, 4}, {17, 3}, {18, 3}, {19, 3}}, .door_b = 8},
+            {11, 3}, {11, 2}, {12, 2}, {13, 2}, {13, 3}, {13, 4}, {14, 4}, {15, 4}, {16, 4}, {17, 4}, {17, 3}, {18, 3}, {19, 3}}, 1u << 12, .door_b = 8},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -392,6 +393,12 @@ static const Mm9End k_end10[MM6X_END10_STAGES] = {
 };
 const Mm9End *mm6x10_end(int e) { return e >= 0 && e < MM6X_END10_STAGES ? &k_end10[e] : NULL; }
 /* page p's way on is down (its next page is the room below), and the room before it is on its left */
+int mm6x9_at(int s, int p, int *x, int *y)
+{
+    if (s < 0 || s >= NST || p < 0 || p >= k_route[s].pages) return 0;
+    *x = k_route[s].at[p].x; *y = k_route[s].at[p].y;
+    return 1;
+}
 int mm6x9_down(int s, int p)
 {
     if (s < 0 || s >= NST || p < 1 || p + 1 >= k_route[s].pages) return 0;
@@ -1763,6 +1770,9 @@ static int build_stage7(int s)
                     if (l->stage == 1 && p == r->pages - 1 && y == 13 && x && x < 15) add_alt_at(s, p, x, y, M7_SW_FLOOR, x & 1 ? 14 : 16);
                     if (l->stage == 3 && room[ry][x] == 3 && p >= J7_LIFT - 1 && p <= J7_LIFT + 1)
                         add_alt_at(s, p, x, y, p < J7_LIFT || (p == J7_LIFT && !x) ? M7_SW_IN : M7_SW_OUT, 0);
+                    if (l->stage == 7 && p == LQ_CRAB && room[ry][x] == 2) add_alt_at(s, p, x, y, M7_SW_IN, 0);          /* the crab machine's room: its shutter, */
+                    if (l->stage == 7 && p == LQ_CRAB - 1 && room[ry][x] == 2) { c->attr = M9_AIR; room[ry][x] = 0; }
+                    if (l->stage == 7 && p == LQ_CRAB && !y && x && x < 15) add_alt_at(s, p, x, y, M7_SW_OUT, 0);         /* and its ceiling's spikes, gone when it is beaten */
                     if (l->stage == 4 && ((p == 3 && x == 15 && y < 12) || (p == 27 && x == 2 && y < 8))) {   /* what keeps him in the yard, on the trailer (mm6_turbo7.h) */
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }

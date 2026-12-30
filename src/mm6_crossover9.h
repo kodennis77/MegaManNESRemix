@@ -34,6 +34,7 @@ enum { M9_AIR = 0, M9_WALL = 1, M9_LADDER = 2, M9_LTOP = 3, M9_FRONT = 0x200, M9
        M9_ICE = 0x1001, M9_WATER = 0x8000 /* a flag */ };
 void mm6x7_page_tiles(int s, int page);                  /* [MM7] a page's own background tiles again */
 int mm6x9_cell(int s, int page, int x16, int y16, uint8_t tiles[4], uint8_t *pal);
+int mm6x9_at(int s, int p, int *x, int *y); /* and back */
 int mm6x9_page_of(int s, int gx, int gy);  /* the MM6 page of a room of the grid, -1 not on the route */
 int mm6x9_door_row(int s);
 int mm6x9_door_row_b(int s);   /* [MM7] door B's, the same but in Burst Man's stage */                 /* the first of boss door A's 4 rows */

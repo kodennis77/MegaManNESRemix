@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-enum { MAX_VARS = 64, MAX_SIZE = 1024 };
+enum { MAX_VARS = 96, MAX_SIZE = 1024 };
 static struct { const char *id; uint8_t *var, *first; uint16_t size; } s_var[MAX_VARS];
 static int s_n;
 

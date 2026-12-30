@@ -291,6 +291,7 @@ int mm6_end9_paint(uint32_t *out,int width,int origin);        /* mm6_end9.c: [E
 int mm6_wget_bass_paint(uint32_t *out,int width,int origin);  /* mm6_wget_bass.c: [BASS] his picture on a weapon-get screen; NULL: on screen? */
 int mm6_megal_paint(uint32_t *out,int width,int origin);      /* mm6_megal.c: [MG] the card between a run's stages; NULL: on screen? */
 int mm6_remix_paint(uint32_t *out,int width,int origin);      /* mm6_remix.c: [INTRO] the remix's intro; NULL: on screen? */
+int mm6_liquid7_paint(uint32_t *out,int width,int origin,const uint32_t *only);   /* mm6_liquid7.c: [MM7] Burst Man's laboratory; NULL: any in the picture? */
 static int s_overlay;                                          /* bit 0 the skip icon, bit 1 the MM9 select page, bit 2 MM9's scenes, bit 3 Endless's count */
 static int render_view(uint32_t *out,int W,int H,int native_x0,const uint32_t *native,void *ctx);
 /* The compositor: the view's picture, then the skip icon on top (painting the native picture itself
@@ -311,7 +312,8 @@ static int render(uint32_t *out,int W,int H,int native_x0,const uint32_t *native
     int won=(s_overlay&16) && H==240 && mm6_wget_bass_paint(NULL,0,0);
     int intro=(s_overlay&32) && H==240 && mm6_remix_paint(NULL,0,0);
     int megal=(s_overlay&64) && H==240 && mm6_megal_paint(NULL,0,0);
-    if((!mm6_skip_visible() && !portraits && !scene && !count && !won && !intro && !megal && !menu && !wide && !theme && !options) || H!=240)return r;
+    int liquid=(s_overlay&128) && !r && H==240 && native && cyc_mod_peek(0x3a0)==4 && mm6_liquid7_paint(NULL,0,0,NULL) && cyc_render_background(s_bg);
+    if((!mm6_skip_visible() && !liquid && !portraits && !scene && !count && !won && !intro && !megal && !menu && !wide && !theme && !options) || H!=240)return r;
     int origin;
     if(r)origin=cyc_render_native_origin(W);
     else{
@@ -320,6 +322,7 @@ static int render(uint32_t *out,int W,int H,int native_x0,const uint32_t *native
         for(int y=0;y<H;y++)memcpy(out+y*W+native_x0,native+y*256,256*sizeof *out);
         origin=native_x0;cyc_render_set_native_origin(origin);
     }
+    if(liquid)mm6_liquid7_paint(out,W,origin,s_bg);
     if(portraits)mm6_select_paint(out,W,origin);
     if(scene)mm6_scene9_paint(out,W,origin);
     if(count)mm6_end9_paint(out,W,origin);
@@ -351,6 +354,7 @@ static int native_meters(uint32_t *out,int W,int H,int origin,const uint32_t *na
             int at=y*W+origin+x;out[at]=s_bg[y*256+x];s_claimed[at]=0;
         }
     }
+    if(s_overlay&128)mm6_liquid7_paint(out,W,origin,s_bg);
     for(int slot=0;slot<64;slot++)if(!meter[slot])sprite(out,W,origin,slot,oam);   /* (only where a meter was) */
     memset(s_claimed,0,(size_t)W*H);
     for(int slot=0;slot<64;slot++)if(meter[slot])sprite(out,W,origin,slot,oam);
@@ -363,7 +367,7 @@ static int render_view(uint32_t *out,int W,int H,int native_x0,const uint32_t *n
     if(mm6_coop_independent() && cyc_render_background(s_bg) && panels(out,W,H))return 1;
     int replace=s_enabled && s_frame.valid && s_frame.body.active==1;
     int adapter=s_enabled && s_frame.valid && s_frame.body.active==2;
-    if((!replace && !adapter && !mm6_bass_objects() && !mm6_coop_has_frame() && !(s_no_flicker && mm6_sprites_ready()) && !s_wide) || W<256 || W>864 || H!=240 || !cyc_render_background(s_bg))return 0;
+    if((!replace && !adapter && !mm6_bass_objects() && !mm6_coop_has_frame() && !(s_no_flicker && mm6_sprites_ready()) && !s_wide && !((s_overlay&128) && mm6_liquid7_paint(NULL,0,0,NULL))) || W<256 || W>864 || H!=240 || !cyc_render_background(s_bg))return 0;
     mm6_world_audit(s_bg);
     int origin=(W-256)/2;
     memset(s_opaque,0,sizeof s_opaque);memset(s_claimed,0,(size_t)W*H);
@@ -375,6 +379,7 @@ static int render_view(uint32_t *out,int W,int H,int native_x0,const uint32_t *n
         memcpy(s_opaque+y*W+origin,opaque+y*256,256);
     }
     if(s_wide)mm6_world_background(out,W,s_bg,s_opaque,&origin);
+    if(s_overlay&128)mm6_liquid7_paint(out,W,origin,NULL);
     const uint8_t *oam=cyc_render_oam();uint8_t counts[240]={0};memset(s_allowed,0,sizeof s_allowed);
     int first=64;
     for(int slot=0;slot<64;slot++) {
@@ -425,7 +430,7 @@ void mm6_view_power(void) {
     s_capture_policy=s_enabled || s_coop || s_no_flicker || s_wide;cyc_render_capture_background(s_capture_policy!=0);
 }
 /* [EN] the Endless overlay draws its teleporter behind the sprites: it needs the background alone too */
-static void capture(int active){int want=active || (s_overlay&8);if(s_capture_policy!=want){cyc_render_capture_background(want);s_capture_policy=want;}}
+static void capture(int active){int want=active || (s_overlay&(8|128));if(s_capture_policy!=want){cyc_render_capture_background(want);s_capture_policy=want;}}
 static void refresh(void) {
     int active=s_enabled || s_coop || s_no_flicker || s_wide;mm6_sprites_active(active);s_chr_ready&=active;
     static const char *const ids[]={"begin","frame","actor","part0","part1","part2","part3","dma","tiles","animation","animation-update","complete","complete-full","hud"};
@@ -443,6 +448,7 @@ void mm6_view_overlay(int on){overlay(1,on);}
 void mm6_view_overlay_select(int on){overlay(2,on);}      /* mm6_select.c: the MM9 page is the select's page */
 void mm6_view_overlay_scene9(int on){overlay(4,on);}      /* mm6_scene9.c: a scene is on */
 void mm6_view_overlay_end9(int on){if(!!(s_overlay&8)!=!!on)overlay(8,on);}   /* mm6_end9.c: a run is on */
+void mm6_view_overlay_liquid7(int on){if(!!(s_overlay&128)!=!!on)overlay(128,on);}   /* mm6_liquid7.c */
 void mm6_view_overlay_wget(int on){if(!!(s_overlay&16)!=!!on)overlay(16,on);}   /* mm6_wget_bass.c */
 void mm6_view_overlay_megal(int on){if(!!(s_overlay&64)!=!!on)overlay(64,on);}   /* mm6_megal.c */
 void mm6_view_overlay_remix(int on){if(!!(s_overlay&32)!=!!on)overlay(32,on);}   /* mm6_remix.c */
