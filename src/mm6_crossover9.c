@@ -303,10 +303,10 @@ static Route k_route[NST] = {   /* (13 up, Endless Attack: end9_routes) */
     /* [MM7] Wily 3: up past the cannons, right over the spikes, up at x 4, right, up and over the platforms' spikes to the restart (page 16). There the way forks: up and
      * over a long bed of spikes (17-22; it takes Rush Jet), or down through the liquid's shaft (23-27) to the crab machine (28) and up the purple one (29-32); both come
      * to (12, 3), right to the boss doors (rows 8-11) and the mask's hall, which has no end in MM7 and is one room here. */
-    [MM7 + 12] = {0, 36, 33, 8, {16, 34}, {4, 7, 9, 12, 14, 17, 21, 24, 28, 31, 34}, {11, 11, 12},
+    [MM7 + 12] = {0, 36, 33, 8, {16, 34}, {4, 7, 9, 12, 13, 17, 21, 24, 28, 31, 34}, {11, 11, 12},
            {{1, 11}, {1, 10}, {1, 9}, {1, 8}, {2, 8}, {3, 8}, {4, 8}, {4, 7}, {4, 6}, {4, 5}, {5, 5}, {6, 5}, {6, 4}, {6, 3}, {7, 3}, {8, 3}, {9, 3},
             {9, 2}, {9, 1}, {10, 1}, {11, 1}, {11, 2}, {12, 2}, {9, 4}, {9, 5}, {9, 6}, {9, 7}, {10, 7}, {11, 7}, {11, 6}, {11, 5}, {11, 4}, {11, 3}, {12, 3}, {13, 3}, {15, 3}},
-           1ull << 16 | 1ull << 27 | 1ull << 32, 4, {{16, 17}, {16, 23}, {22, 33}, {32, 33}}},
+           1ull << 3 | 1ull << 16 | 1ull << 27 | 1ull << 32, 4, {{16, 17}, {16, 23}, {22, 33}, {32, 33}}},
 };
 
 /* [E9] Endless Attack (st0d, MM9 stages 13-54 = crossover 89-130): MM9's segments (DOL $80268C20, 34) and boss arenas ($80268BC0, 8),
@@ -1820,6 +1820,9 @@ static int build_stage7(int s)
             for (int y = 10; y < 12; ++y) { room[y][3] = room[y][4]; room[y][4] = room[y][5]; room[y][5] = 0x181; }
         if (l->stage == 11 && p == 17)                   /* the ladder three rows longer: under this ceiling he comes to it on his way down, and MM6's Mega Man reaches less far up */
             for (int y = 1; y < 4; ++y) for (int x = 1; x < 4; ++x) room[y][x] = room[0][x];
+        if (l->stage == 12 && (p == 1 || p == 8))        /* Wily 3: two ladders longer. In MM7 only Rush Coil takes him up to them, which not everybody has here */
+            for (int y = p == 1 ? 4 : 6; y < (p == 1 ? 7 : 8); ++y) for (int x = 1; x < 15; ++x) if (mm6x7_attr(room[p == 1 ? 3 : 5][x]) == MM7_LADDER) for (int q = x - 1; q < x + 2; ++q) room[y][q] = room[p == 1 ? 3 : 5][q];
+        if (l->stage == 12 && p == 2) { room[4][7] = room[4][5]; room[4][6] = room[4][4]; room[4][5] = room[4][3]; }   /* and a ledge, for the same reason */
         if (l->more.page && p == l->more.page && !mm6x7_more(l->more.pack, l->more.tile)) return nofit(s, __LINE__);
         for (int y = 0; y < 16; ++y)
             for (int x = 0; x < 16; ++x) {
@@ -1853,6 +1856,10 @@ static int build_stage7(int s)
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }
                     if (!l->stage && p == 8 && x == 15 && y < 10) { c->attr = M9_WALL; add_alt_at(s, p, x, y, M7_SW_OUT, room[ry][x]); }   /* the Mad Grinder's room: shut until it is beaten (nothing is to be seen of that) */
+                    if (l->stage == 12 && p == 35) {     /* Wily 3: the mask's hall, closed at both sides (nothing is to be seen of it), its floor a belt */
+                        if (y < 12 && ((!x && y < 8) || x == 15)) c->attr = M9_WALL;
+                        if (y == 12) c->attr = 0x4001;
+                    }
                     if (l->stage == 11 && p == 10 && ((!x && y < 8) || (x == 15 && y < 12))) {   /* Wily 2: what keeps him in Bass's room (nothing is to be seen of it; MM7 holds the picture) */
                         c->attr = M9_WALL; add_alt_at(s, p, x, y, x ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
                     }

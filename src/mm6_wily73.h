@@ -21,4 +21,11 @@ static void ai_scoot(Obj *o)
     en_oneway(o);
     en_carry(o, ride, x0, y0);
 }
-static int wily73_build(int s) { return place(s, T_CRAB, 0, LQ_CRAB3, 192, 164) && need(s, T_RAFT, LQ_CRAB3); }
+static int wily73_build(int s)
+{
+    if (!place(s, T_CRAB, 0, LQ_CRAB3, 192, 164) || !need(s, T_RAFT, LQ_CRAB3)) return 0;
+    s_last = 1;
+    const int ok = mask_build(s);
+    s_last = 0;
+    return ok;
+}
