@@ -35,7 +35,8 @@ enum { M9_AIR = 0, M9_WALL = 1, M9_LADDER = 2, M9_LTOP = 3, M9_FRONT = 0x200, M9
 void mm6x7_page_tiles(int s, int page);                  /* [MM7] a page's own background tiles again */
 int mm6x9_cell(int s, int page, int x16, int y16, uint8_t tiles[4], uint8_t *pal);
 int mm6x9_page_of(int s, int gx, int gy);  /* the MM6 page of a room of the grid, -1 not on the route */
-int mm6x9_door_row(int s);                 /* the first of boss door A's 4 rows */
+int mm6x9_door_row(int s);
+int mm6x9_door_row_b(int s);   /* [MM7] door B's, the same but in Burst Man's stage */                 /* the first of boss door A's 4 rows */
 uint8_t mm6x9_beam_y(int s, int page, int (*solid_top)(int s, int page, int x16, int y16));
 int mm6x9_front(int x, int y);             /* an 8 x 8 sprite part at stage x, screen y is behind what MM9 draws in front */
 int mm6_e10_plug(int x, int y);             /* [MM10] ... but not there: a docked pipe robot closes the water's gap (mm6_e10_pump.h) */

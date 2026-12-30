@@ -121,7 +121,7 @@ static const char *const k_names[MM6X_STAGES] = {"heat","air","wood","bubble","q
                                                  "wily10-1","wily10-2","wily10-3","wily10-4","wily10-5",
                                                  "special10-1","special10-2","special10-3",
                                                  "end10-0","end10-1","end10-2","end10-3","end10-4","end10-5","end10-6","end10-7","end10-8","end10-9","end10-10","end10-11","end10-12","end10-13","end10-14","end10-15","end10-16","end10-17","end10-18","end10-19","end10-20","end10-21","end10-22","end10-23","end10-24","end10-25","end10-26","end10-27","end10-28","end10-29","end10-30","end10-31","end10-32","end10-33","end10-b0","end10-b1","end10-b2","end10-b3","end10-b4","end10-b5","end10-b6","end10-b7",
-                                                 "cloud","freeze","slash","spring","junk","turbo"};   /* [MM10] */   /* [E9] Endless Attack: segments, boss arenas */
+                                                 "cloud","freeze","slash","spring","junk","turbo","burst"};   /* [MM10] */   /* [E9] Endless Attack: segments, boss arenas */
 const char *mm6_crossover_stage_name(int k) { return k >= 0 && k < MM6X_STAGES ? k_names[k] : ""; }
 /* the ROM stage k is converted from */
 static int have_game(int k)
@@ -1088,7 +1088,7 @@ static int convert_stage(int stage, Stage *out)
      * reaches x >= $F0, so the door cells (column 15 of door A's page and of
      * the corridor) become passable. */
     const int nodoor4 = (mm4 || mm1 || mm5 || mm9) && L4->door_page < 0;   /* [S4] MM4 Wily 3 / 4: no boss door pair, no MM6 doors; [S1] MM1 Wily 1-3; [S5] MM5 DM4 / W3 */
-    int door_page = lay ? (nodoor4 ? 0 : L4->door_page) : rooms[nrooms > 2 ? nrooms - 3 : 0].last, door_row = -1, door_rows = 4;
+    int door_page = lay ? (nodoor4 ? 0 : L4->door_page) : rooms[nrooms > 2 ? nrooms - 3 : 0].last, door_row = -1, door_row_b, door_rows = 4;
     if (mm3 && nrooms >= 3) { int t = mm3_door_top(s3, door_page); door_row = t < 0 ? -1 : t / 16; }
     /* [S3] MM3's other shutters (the first Doc Robot's room, the fortress boss rooms): solid
      * background too, without MM6 doors there: column 15 of the page before each horizontal
@@ -1100,6 +1100,7 @@ static int convert_stage(int stage, Stage *out)
     }
     if (mm5 && !nodoor4) { door_row = mm6x5_door_row(s5); door_rows = 3; }   /* MM5's shutters: 3 solid cells ([S5] none on DM4 / W3) */
     if (mm9 && !nodoor4) door_row = mm6x9_door_row(s9);             /* [MM9] 4 cells */
+    door_row_b = mm9 && !nodoor4 ? mm6x9_door_row_b(s9) : -1;       /* [MM7] door B's, when not A's */
     if (mm1) door_row = mm6x1_door_row(s1);             /* MM1's door: 4 cells (an override trigger over air) */
 
     int blank = -1;                                     /* an all-zero BG tile */
@@ -1151,7 +1152,7 @@ static int convert_stage(int stage, Stage *out)
                     /* [D3] Doc stages: every shutter stays solid, a switch cell (SW_SHUT3, mm6_boss3d_door.c opens it) */
                     int shut3 = mm6x_is_doc3(stage) && x16 == 15 && page < 64 && (shut >> page & 1) && y16 >= shut_row[page] && y16 < shut_row[page] + 4;
                     if (door_row >= 0 && x16 == 15 && (page == door_page || (page == door_page + 1 && !mm1)) &&
-                        y16 >= door_row && y16 < door_row + door_rows && !mm6x_is_doc3(stage)) type = T_AIR;
+                        y16 >= (door_row_b >= 0 && page > door_page ? door_row_b : door_row) && y16 < (door_row_b >= 0 && page > door_page ? door_row_b : door_row) + door_rows && !mm6x_is_doc3(stage)) type = T_AIR;
                     if (x16 == 15 && page < 64 && (shut >> page & 1) && y16 >= shut_row[page] && y16 < shut_row[page] + 4 && !shut3) type = T_AIR;
                     /* MM2: the topmost cell of a ladder is the standable top, unless
                      * the ladder runs off the top of the page into the next room.
@@ -1602,9 +1603,9 @@ void mm6_crossover_lend_overrides(int lend)
 static int mm4_floor(int s, int page, int x16, int y16);
 static int mm1_floor(int s, int page, int x16, int y16);
 static int mm9_floor(int s, int page, int x16, int y16);
-static void beam_put(int k, uint8_t y, uint8_t x)      /* the teleport's floor test Y and start x as MM6 reads them */
+static void slot_put(int k, int i0, uint8_t v0, int i1, uint8_t v1)   /* two of the slot's bytes as MM6 reads them */
 {
-    const struct { int i; uint8_t v; } set[2] = {{33, y}, {40, x}};
+    const struct { int i; uint8_t v; } set[2] = {{i0, v0}, {i1, v1}};
     for (int n = 0; n < 2; ++n) {
         const int i = set[n].i;
         if (set[n].v == s_slot_val[k][i]) continue;
@@ -1613,6 +1614,7 @@ static void beam_put(int k, uint8_t y, uint8_t x)      /* the teleport's floor t
         cyc_mod_set_prg_read_override(s_slot_off[i], s_slot_stock[i], set[n].v);
     }
 }
+static void beam_put(int k, uint8_t y, uint8_t x) { slot_put(k, 33, y, 40, x); }   /* the teleport's floor test Y and start x */
 /* MM3-MM5 / MM1: the teleport's floor test Y follows the page the player is on, since
  * checkpoints land on floors at other heights than the start. The page is the player's x page,
  * not the restart page $0684: on a stage reload MM6 may set $0684 to another page (a respawn on
@@ -1632,6 +1634,10 @@ static void mm4_beam(int k)
     { int hy = mm6_wily5h_beam_y(k); if (hy >= 0) y = (uint8_t)hy; }   /* [H5] a pad's landing (MM5 Wily 3, its refights) */
     const int sx = mm6x_is_t9(k) ? mm6x9_start_x(mm6x_t9_stage(k), page) : 0;   /* [MM10] restarts in another column */
     beam_put(k, y, sx ? (uint8_t)sx : s_slot_stock[40]);
+    if (mm6x_is_mm7(k) && mm6x9_door_row_b(mm6x_t9_stage(k)) != mm6x9_door_row(mm6x_t9_stage(k))) {   /* door B at another height: from the middle of its corridor on */
+        const int b = page * 256 + cyc_mod_peek(0x0486) >= (s_pages[k] - 2) * 256 + 0x80, top = 16 * (b ? mm6x9_door_row_b(mm6x_t9_stage(k)) : mm6x9_door_row(mm6x_t9_stage(k)));
+        slot_put(k, 14, (uint8_t)(top + 0x30), 15, (uint8_t)top);
+    }
 }
 static int s_guest_boss = -1;     /* the stage whose boss bytes the slot has, -1 the current's own (mm6_crossover_guest_boss) */
 /* What the slot has besides its stage's own bytes is set at a frame's end and MM6 reads it in the next: a state carries it
@@ -2168,7 +2174,7 @@ static int install_all(void)
         const uint8_t *stock = s_slot_stock;
         uint8_t *v = s_slot_val[k];
         memcpy(v, stock, SLOT_BYTES);                   /* MM3: MM6's boss room, intro and weapon get for now */
-        if (!mm6x_is_wily2(k) && !mm6x_is_wily3(k) && !mm6x_is_break3(k) && !mm6x_is_mm4x(k) && !mm6x_is_wily1(k) && !mm6x_is_hub(k) && !mm6x_is_mm5x(k)) v[38] = boss_walk_x(k, st[k].door_top, stock[38]);   /* [S4] */   /* Wily: no boss room walk-in yet */
+        if (!mm6x_is_wily2(k) && !mm6x_is_wily3(k) && !mm6x_is_break3(k) && !mm6x_is_mm4x(k) && !mm6x_is_wily1(k) && !mm6x_is_hub(k) && !mm6x_is_mm5x(k)) v[38] = boss_walk_x(k, mm6x_is_mm7(k) ? 16 * mm6x9_door_row_b(mm6x_t9_stage(k)) : st[k].door_top, stock[38]);   /* [S4] */   /* Wily: no boss room walk-in yet */
         if (v[38] != stock[38] && getenv("MM6X_LAYOUT")) fprintf(stderr, "[crossover] %s: boss walk-in stops at x $%02X\n", k_names[k], v[38]);
         if (k == METAL || k == MM6X_MM10_FIRST + 7 || k == MM6X_WILY10_FIRST + 1 || mm6x_is_end10(k)) {   /* [MM10] Solar Man, Wily 2, [E10] */ v[34] = 2; v[35] = 0x00; v[36] = 0x00; v[37] = 0x01; if (mm6x_is_mm10(k)) v[SLOT_BYTES - 1] = T_ICE; }   /* belts: -1.00 / +1.00 px/f */
         v[0] = (uint8_t)(tsa_alias(k) + 1); v[1] = 0x00; v[2] = 0xA0;   /* map bank -> $A000, map base */
