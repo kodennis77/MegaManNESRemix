@@ -1,8 +1,8 @@
 # Mega Man 7 stages: what is known, and the plan
 
 Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d947536`; a 512-byte copier header is ignored.
-**State: seven stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's and Burst Man's. Each has its intro, music, terrain, colours,
-ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel). Not done: a play of
+**State: all eight Robot Masters' stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's, Burst Man's and Shade Man's. Each has its intro, music, terrain, colours,
+ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel, Danger Wrap, Noise Crush). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
 
 ```
@@ -133,7 +133,7 @@ Turbo Man's stage (`mm6_turbo7.h`). The truck (T_TRUCK, three fifths of its size
 Falling into a room below with the picture still scrolling: `mm6_en9x_pit_cam` holds him till the camera is there; MM6 alone takes him for fallen.
 
 Turbo Man, measured, 28 energy: calls four flames, jumps, sends them (2, then 1 a hit; where they land they burn on), looks about, draws him in at 2.5 px a frame for 158 frames, folds into a car (4), races across and back. In MM7
-Thunder Bolt and Scorch Wheel do nothing to him (here 1), the others 1; he is weak to Noise Crush, which comes with Shade Man. Here water, ice and magnets do 4 (ours).
+Thunder Bolt and Scorch Wheel do nothing to him (here 1), the others 1; he is weak to Noise Crush. Here water, ice and magnets do 4 (ours).
 Scorch Wheel, weapon 74, MM7's weapon 4, sprite set $3F (table $81:BFC9): two units of energy, four balls 16 px round him for 16 frames, then 4 px a frame along the floor; ends at the first thing it meets. Slash Man 4, Freeze Man 3.
 
 Burst Man's stage (`mm6_burst7.h`, `mm6_liquid7.c`). The liquids: orange on pages 6-13, purple on 13 (once the crab machine is beaten; it rises), 14, and as a tide on 15-17 and 23-27. The original mixes their colour with
@@ -144,6 +144,16 @@ Left out: the letter plates and the two side rooms. The ladder of page 18 is onl
 Burst Man, measured, 28 energy: three soap bubbles, four bubbles that rise under Mega Man and carry him to the spikes, a jump (27 px, 94 high), three mines that home in, close round him and lift him at 2 px a frame unless he
 struggles (10 presses here). In MM7 Freeze Cracker and Scorch Wheel do 4, his own weapon nothing, the others 1.
 Danger Wrap, weapon 75, MM7's weapon 7, sprite set $42 (table $81:C025): two units of energy, a bubble with a mine that drifts up, with Down a mine that goes off after 180 frames. Cloud Man's weakness (4 here, not measured).
+
+Shade Man's stage (`mm6_shade7.h`). Two ways: the pumpkin (page 14) breaks the floor if it falls at the left (down to pages 26-36, the dark hall and the lift) or the right wall (up to pages 15-25, the roof); both meet at
+page 37. In MM7 only fire lights the candles of the dark hall, here any shot does, for 600 frames; the stone ledges are hidden in the dark in the original too. The lift goes on only when its zombies are done. MM6 changes to a room above only from a
+ladder, so where he jumped up out of the picture (page 8 to 9) the ladder runs on, and page 9's floor is level there: `k_put` in `mm6_crossover7.c` sets tile ids by row (rooms show rows 0-14, row 15 is out of sight).
+The moon behind the roof is left out.
+
+Shade Man, measured, 28 energy: rises, glides over to the other side, hangs, swoops down; whom he gets he lifts up and bites. After three swoops he comes down, his eyes send two rays that turn Mega Man to stone for
+110 frames, then his Noise Crush from the ground and the air; when it comes back to him he fires one twice as big. Drawn at three quarters. Wild Coil does 3 to him here.
+Noise Crush, weapon 76, MM7's weapon 6, sprite set $41: it comes back from a wall, and if Mega Man catches it his next shot is the big one, free and of twice the damage. Weak to it: Turbo Man (3), and the bosses weak
+to MM2's Quick Boomerang. A sprite set whose tiles are raw must also be in `k_raw` (`mm6_enemies7x.c`), or it is not drawn; set $41's table has only 7 entries, so `raw_tiles` uses frame 0's. Next free weapon tile: 139.
 
 **Play a new stage with the bot** before giving it out: it found that the lift room could not be left. It searches with forked copies of the running game (a patched `cyc_host.c`, not in the repository), some
 50 tries a second, for a way through given places; the keys it finds are a normal `--input` route.
@@ -171,8 +181,8 @@ pair holds 256 framesets and the fourth (MM1, 9, 10, 7) was full, so weapons fro
 `[weapons] too many frames` means that none of the crossover weapons work.
 
 Stage select (`mm6_select.c` fit_mm7; page 14, as 7 was the rematch room's): the portraits are 48 x 48 px in packed block 26, 16 tiles a row, colour sets 4 and $20
-(`mm6x7_portrait`). Cells: Spring, Freeze, Slash / Cloud, -, Junk / Turbo, Burst, Shade; MM7's stage numbers there 8 1 5 / 2 - 3 / 4 7 6. A stage that is not made
-yet is grey and cannot be chosen; to open one, put our stage number and its picture's colours in `k_mm7_cell`. QA: `MM6_SELECT_PAGE=14`.
+(`mm6x7_portrait`). Cells: Spring, Freeze, Slash / Cloud, -, Junk / Turbo, Burst, Shade; MM7's stage numbers there 8 1 5 / 2 - 3 / 4 7 6. All eight are open. To open a new
+one, put our stage number and its picture's colours in `k_mm7_cell`. QA: `MM6_SELECT_PAGE=14`.
 To see the original's: in a stage, $0B79 = 0, $0B7A = 1, $DF = 4, $E0-$E2 = 0.
 
 Intro (`mm6_intro7.c`, run by `mm6_intro9.c`): the times and speeds are measured. Its border is tiles 400-411 of the same block, the names are sprite set $7F
