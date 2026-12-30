@@ -8,8 +8,8 @@
 enum { MK_PAGE = 35, MK_X0 = 62, MK_X1 = 158, MK_Y0 = 112, MK_FLOOR = 192, MK_TOP = 70 };
 enum { MK_ON = 8, MK_X, MK_Y, MK_DRUM, MK_EYES, MK_LIT, MK_TARGET };   /* stage RAM: on; its place (y + 70); how far the drums are open; the eyes glow; hit; the ray's angle */
 enum { MP_BODY, MP_LEFT, MP_RIGHT = 5, MP_EYES = 9, MP_FLAME = 11, MP_N = 14 };
-enum { RAYS = 8, RAY_H = 100 };                          /* the ray's angles; from its eyes to the floor */
-static int ray_dx(int i) { return -14 + 25 * i; }        /* how far from the eyes it meets the floor */
+enum { RAYS = 9, RAY_H = 100 };                          /* the ray's angles; from its eyes to the floor */
+static int ray_dx(int i) { return -39 + 25 * i; }        /* how far from the eyes it meets the floor */
 static uint8_t s_mk[MP_N][CANVAS][CANVAS];               /* at two thirds, as C_; its middle at MID */
 static uint8_t s_mkscr[240][256];
 static int mask_build(int s)
@@ -39,7 +39,7 @@ static int mask_build(int s)
     }
     return place(s, T_MASK, 0, MK_PAGE, 200, 40) && need(s, T_MROCKET, MK_PAGE) && need(s, T_SKULL, MK_PAGE) && need(s, T_RAY, MK_PAGE);
 }
-static void ray_draw(int i, uint8_t c[CANVAS][CANVAS])   /* 0-7 the thin line, 8-15 the ray; its middle is the object's place */
+static void ray_draw(int i, uint8_t c[CANVAS][CANVAS])   /* 0-8 the thin line, 9-17 the ray; its middle is the object's place */
 {
     const int dx = ray_dx(i % RAYS), wide = i >= RAYS ? 5 : 1, n = 2 * (abs(dx) > RAY_H ? abs(dx) : RAY_H);
     uint8_t rgb[48];
@@ -172,7 +172,7 @@ static void ai_mask(Obj *o)                              /* aux: its looks */
     case MU_LOOK:                                        /* where he stands now is where it burns 44 frames later */
         m[MK_EYES] = t < 60;
         if (t == 10) {
-            int i = (a - (x + 6) + 14 + 12) / 25;
+            int i = (a - (x + 6) + 39 + 12) / 25;
             i = i < 0 ? 0 : i >= RAYS ? RAYS - 1 : i;
             m[MK_TARGET] = (uint8_t)i;
             for (int q = 0; q < 2; ++q) {

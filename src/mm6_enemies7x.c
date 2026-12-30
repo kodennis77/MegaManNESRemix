@@ -238,7 +238,7 @@ static const struct { uint8_t type, set, block; uint16_t pal; const char *name; 
     {T_MASK, 0x7A, 0x75, 0xAA, "The demon mask", 46, 78, 0x1B, 2, 1, {40}, {NO}},   /* mm6_mask7.h */
     {T_MROCKET, 0x7A, 0x75, 0xAA, "Its rocket", 18, 8, 1, 3, 2, {33, 34}, {NO, NO}},
     {T_SKULL, 0x7A, 0x75, 0xAA, "Its bomb", 14, 14, 1, 4, 7, {26, 27, 28, 29, 30, 31, 32}, {NO, NO, NO, NO, NO, NO, NO}},
-    {T_RAY, 0x7A, 0x75, 0xAA, "Its ray", 8, 16, 1, 4, 16, {40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
+    {T_RAY, 0x7A, 0x75, 0xAA, "Its ray", 8, 16, 1, 4, 18, {40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40, 40}, {NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO, NO}},
     {T_SCOOT, 0x3B, 0x48, 0x53, "Rocket platform", 34, 24, 0x7F, 0, 17, {16, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22}, {NO, NO, NO, 29, 30, NO, 29, 30, NO, 29, 30, NO, 29, 30, NO, 29, 30}},   /* stage 3: mm6_wily73.h */
     {T_PUNCH, 0x4B, 0x4F, 104, "His rocket fist", 20, 10, 1, 6, 3, {3, 4, 5}, {NO, NO, NO}},
 };

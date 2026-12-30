@@ -127,9 +127,10 @@ static void ai_crab(Obj *o)
         if (mm6x_group_on(o->stage, M7_SW_OUT)) { o->fate = 2; return; }
         o->phase = 1; o->timer = 0; o->y = 164 << 8; o->right = 0;
     }
-    const int t = o->timer++;
+    const int t = o->timer++ + (o->phase == 2 ? 199 : 0);   /* (the timer is a byte: phase 2 is what comes after the bubbles) */
     int f = 0;
-    if (R(0x56) || !still7()) { o->timer = 0; en_hold(o, 0); return; }
+    if (R(0x56) || !still7()) { o->phase = 1; o->timer = 0; en_hold(o, 0); return; }
+    if (t == 198) { o->phase = 2; o->timer = 0; }
     if (en_take_hits(o) == 2) { crab_beaten(o); o->fate = 3; SOUND(0x35); return; }
     if (t < 36) f = 0;
     else if (t < 101) { f = 8 + (t - 36) / 6 % 6; if (t % 4 == 0 && t < 84) o->x -= 256; }
@@ -148,7 +149,7 @@ static void ai_crab(Obj *o)
         f = frame_at(claws, 8, t - 287);
         if (t == 311 || t == 334 || t == 363) { SOUND(0x3B); fire(o, T_EMBER, -34, 10, -0x380, 0); }
     } else if (t < 447) { f = 13 - (t - 374) / 6 % 6; if (t % 4 == 0 && t < 422) o->x += 256; }
-    else o->timer = 101;                                 /* from the bubbles on, over and over */
+    else { o->phase = 1; o->timer = 101; }                                 /* from the bubbles on, over and over */
     en_hold(o, f);
 }
 /* aux: how long it flies; phase 1: a small one */
