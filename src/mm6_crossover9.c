@@ -1711,8 +1711,8 @@ static int build_stage7(int s)
     memset(tile[0], 0, 16); memset(used, 0, sizeof used); memset(cell, 0, sizeof cell);
     for (int p = 0; p < r->pages; ++p) {
         uint16_t room[16][16], far[16][16];
-        const int zone = mm6x7_zone(l, p), behind = p >= l->far.page && p < l->far.end;
-        if (!mm6x7_room(r->at[p].x, r->at[p].y, room) || (behind && !mm6x7_back(l->far.gx, l->far.gy, far))) return nofit(s, __LINE__);
+        const int zone = mm6x7_zone(l, p), behind = mm6x7_behind(l, p, far);
+        if (!mm6x7_room(r->at[p].x, r->at[p].y, room)) return nofit(s, __LINE__);
         if (l->more.page && p == l->more.page && !mm6x7_more(l->more.pack, l->more.tile)) return nofit(s, __LINE__);
         for (int y = 0; y < 16; ++y)
             for (int x = 0; x < 16; ++x) {
@@ -1735,6 +1735,9 @@ static int build_stage7(int s)
                     if (l->stage == 1 && p == r->pages - 1 && y == 13 && x && x < 15) add_alt_at(s, p, x, y, M7_SW_FLOOR, x & 1 ? 14 : 16);
                     if (l->stage == 3 && room[ry][x] == 3 && p >= J7_LIFT - 1 && p <= J7_LIFT + 1)
                         add_alt_at(s, p, x, y, p < J7_LIFT || (p == J7_LIFT && !x) ? M7_SW_IN : M7_SW_OUT, 0);
+                    if (l->stage == 4 && ((p == 3 && x == 15 && y < 12) || (p == 27 && x == 2 && y < 8))) {   /* what keeps him in the yard, on the trailer (mm6_turbo7.h) */
+                        c->attr = M9_WALL; add_alt_at(s, p, x, y, p == 3 ? M7_SW_OUT : M7_SW_IN, room[ry][x]);
+                    }
                     c->pal = (uint8_t)draw7(l, zone, room[ry][x], behind ? far[ry][x] : -1, t);
                 }
                 for (int q = 0; q < 4; ++q) {
@@ -1751,7 +1754,9 @@ static int build_stage7(int s)
         if (a->page != p) { p = a->page; k = 0; }
         if (k == (ROWS7 - 16) * 16) return nofit(s, __LINE__);
         a->attr = mm6x7_attr(a->block) == MM7_ICE_IN ? M9_ICE : M9_AIR;
-        a->c.pal = (uint8_t)draw7(l, mm6x7_zone(l, p), a->block, -1, t); a->pal9 = (uint8_t)k;   /* (pal9: its place in cell[]) */
+        uint16_t far[16][16];
+        const int behind = mm6x7_behind(l, p, far);
+        a->c.pal = (uint8_t)draw7(l, mm6x7_zone(l, p), a->block, behind ? far[a->y][a->x] : -1, t); a->pal9 = (uint8_t)k;   /* (pal9: its place in cell[]) */
         for (int q = 0; q < 4; ++q) {
             int i = 0;
             while (i < n && memcmp(tile[i], t[q], 16)) ++i;
