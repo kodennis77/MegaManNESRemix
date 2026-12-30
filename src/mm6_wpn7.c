@@ -29,7 +29,12 @@
  * 73 Junk Shield, Junk Man's (weapon number 3, sprite set $43):
  *    - New B press, 3 units: three pieces of scrap, two small ones after each, fly out of him and go round him clockwise, 64 frames a round, 32 px
  *      from him. The next press sends them off, outwards, 4 px a frame.
- *    Differences: 28 px from him (he is smaller). A piece does 2 and is gone with what it hits, or with a small shot it stops. */
+ *    Differences: 28 px from him (he is smaller). A piece does 2 and is gone with what it hits, or with a small shot it stops.
+ * 74 Scorch Wheel, Turbo Man's (weapon number 4, sprite set $3F):
+ *    - New B press, 2 of 28 units; one at a time. Four balls of fire go round him clockwise, 27 frames a round, out to 16 px in 16 frames; then
+ *      the wheel rolls off at 4 px a frame, along the floor, and falls where there is none.
+ *    - What it meets, a wall too, is its end: it closes up in 6 frames. It hits once.
+ *    Differences: 14 px out (he is smaller), 2 to an enemy. MM7's Mega Man lifts his arms and stands still until it rolls. */
 #include "mm6_weapons_ai.h"
 #include <math.h>
 
@@ -366,6 +371,64 @@ static void junk_draw(void)
 }
 static const WpnDef k_junk_shield = {junk_fire, junk_shot, 0, 0, junk_draw, 0};
 const WpnDef *mm6_wpn7_junk(void) { return &k_junk_shield; }
+
+/* ---- Scorch Wheel: one unseen shot, its middle; timer: the angle, 256 a round; aux: how far out the four are */
+#define K_WHEEL 74
+enum { ROUND_HIM, ROLL, CLOSE };
+enum { WHEEL_R = 14, WHEEL_FOOT = 12 };
+static int wheel_fire(int k)
+{
+    int x, y;
+    if (!(wpn_buttons_new() & 0x40) || wpn_energy(k) < 0 || !wpn_can_shoot() || wpn_count(k, -1)) return 0;
+    wpn_player_pos(&x, &y);
+    if (wpn_spawn(k, 0, x, y, wpn_player_right(), 0xE2, wpn_hitbox(20, 20), 1, 7) < 0) return 0;
+    wpn_use(k, 2);
+    return 1;
+}
+static void wheel_shot(Shot *o)
+{
+    o->nohit = 1; o->hidden = 1;
+    o->timer = (o->timer + 10) & 0xFF;
+    if (o->phase == CLOSE) {
+        if (o->aux < 3) o->fate = 2; else o->aux -= 3;
+        return;
+    }
+    if (o->phase == ROUND_HIM) {
+        int px, py;
+        wpn_player_pos(&px, &py);
+        o->x = px * 256; o->y = py * 256;
+        if (o->aux < WHEEL_R) ++o->aux;
+        else { o->phase = ROLL; o->right = wpn_player_right(); o->vy = 0; SOUND(0x25); }
+    } else {
+        o->x += o->right ? 0x400 : -0x400;
+        o->vy += 0x40;
+        if (o->vy > 0x700) o->vy = 0x700;
+        o->y += o->vy;
+    }
+    const int x = wpx(o->x), y = wpx(o->y), t = wpn_target_box(x, y, o->aux + 4, o->aux + 4, 0x15, 0);
+    if (t >= 0) { (void)strike(t, o->shot); o->phase = CLOSE; return; }
+    if (o->phase == ROUND_HIM) return;
+    if (!wpn_on_screen_x(x, 24) || y >= 256) { o->fate = 2; return; }
+    if (y < 8) return;
+    if (wpn_solid(x, y + WHEEL_FOOT)) {
+        int up = 0;
+        while (up < 12 && wpn_solid(x, y + WHEEL_FOOT - 1 - up)) ++up;
+        o->y = (y - up) * 256; o->vy = 0;
+    }
+    if (wpn_solid(x + (o->right ? 10 : -10), wpx(o->y) - 4)) o->phase = CLOSE;
+}
+static void wheel_draw(void)
+{
+    const int s = wpn_find(K_WHEEL, 0, -1);
+    if (s < 0) return;
+    const int cx = R(0x046F + s) << 8 | R(0x0486 + s), cy = R(0x04CB + s), r = R(0x03E5 + s);
+    for (int i = 0; i < 4; ++i) {
+        const double a = (R(0x0624 + s) + 64 * i) * 6.283185307179586 / 256;
+        wpn_draw_frame(K_WHEEL, 0, R(0x0624 + s) >> 5 & 3, cx + (int)lround(cos(a) * r), cy + (int)lround(sin(a) * r), 0);
+    }
+}
+static const WpnDef k_scorch_wheel = {wheel_fire, wheel_shot, 0, 0, wheel_draw, 0};
+const WpnDef *mm6_wpn7_wheel(void) { return &k_scorch_wheel; }
 
 static const WpnDef k_bolt = {bolt_fire, bolt_shot, 0, 0, 0, bolt_set};
 const WpnDef *mm6_wpn7_bolt(void) { return &k_bolt; }

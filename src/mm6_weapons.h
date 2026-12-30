@@ -97,7 +97,7 @@ void mm6_weapons_set_mm9(int mask);
 #define MM6_WEAPONS_DLC10_FIRST 66
 int mm6_weapons_mm10(void);
 void mm6_weapons_set_mm10(int mask);
-/* [MM7] weapons 69- (mm6_wpn7.c), MM6_WEAPONS_MM7_FIRST + the stage slot: 69 Thunder Bolt (Cloud Man), 70 Freeze Cracker (Freeze Man), 71 Slash Claw (Slash Man), 72 Wild Coil (Spring Man), 73 Junk Shield (Junk Man). The mask of its bosses whose
+/* [MM7] weapons 69- (mm6_wpn7.c), MM6_WEAPONS_MM7_FIRST + the stage slot: 69 Thunder Bolt (Cloud Man), 70 Freeze Cracker (Freeze Man), 71 Slash Claw (Slash Man), 72 Wild Coil (Spring Man), 73 Junk Shield (Junk Man), 74 Scorch Wheel (Turbo Man). The mask of its bosses whose
  * weapon is won (bit = stage slot; save file byte 392, mm6_save.c) */
 #define MM6_WEAPONS_MM7_FIRST 69
 int mm6_weapons_mm7(void);

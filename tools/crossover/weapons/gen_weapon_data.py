@@ -574,6 +574,8 @@ def main():
         # 73 Junk Shield, sprite set $43: 0 a big piece (6), 1, 2 small ones (3, 5)
         ("J.SHLD", (0x0F, 0x31, 0x00), 84, [[(0, 2, 2, 0, -8, -8)], [(4, 1, 1, 0, -4, -4)], [(5, 1, 1, 0, -4, -4)]],
             [list(range(6))], [(0, 2, 2, 0, -8, -8)]),
+        # 74 Scorch Wheel, sprite set $3F: a ball of fire, 0, 1 (its pictures 0 and 1), 2, 3 those turned over
+        ("S.WHEEL", (0x0F, 0x27, 0x16), 90, [[(t, 2, 2, f, -8, -8)] for f in (0, HV) for t in (0, 4)], [list(range(8))], [(0, 2, 2, 0, -8, -8)]),
     ]
     for n10, (name, pal, base, frs, tsets, icon) in enumerate(tens):
         first_kind, first_frame, first_set = len(kinds), len(frames), len(sets)
@@ -640,7 +642,7 @@ def main():
         " * Laser Trident, Plug Ball (tile offsets: mm6_en9x_weapon_chr);",
         " * MM10 weapons 58-65: Triple Blade, Water Shield, Chill Spike, Commando Bomb, Thunder Wool, Rebound Striker, Wheel Cutter,",
         " * Solar Blaze (as MM9's: mm6_en9x_weapon_chr from tile 117); 66-68, its DLC's: Mirror Buster, Screw Crusher, Ballade Cracker;",
-        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil, 73 Junk Shield (mm6_en7x_weapon_chr) */",
+        " * MM7 weapons 69 Thunder Bolt, 70 Freeze Cracker, 71 Slash Claw, 72 Wild Coil, 73 Junk Shield, 74 Scorch Wheel (mm6_en7x_weapon_chr) */",
         "#define WPN_COUNT %d" % len(infos),
         "/* Rush Marine's ridden sets: ROM offsets of MM6 sprite tiles WPN_RIDE_FIRST.. */",
         "#define WPN_RIDE_FIRST 0x%02X" % RIDE_FIRST,
