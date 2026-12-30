@@ -4,6 +4,7 @@ Source: the player's own Mega Man 7 (SNES, USA), 2,097,152 bytes, CRC32 `2d94753
 **State: all eight Robot Masters' stages are in the game, chosen on Mega Man 7's page of the stage select: Cloud Man's, Freeze Man's, Slash Man's, Spring Man's, Junk Man's, Turbo Man's, Burst Man's and Shade Man's. Each has its intro, music, terrain, colours,
 ladders, spikes, restart points, boss door, enemies, items, its Robot Master (he can be beaten) and his weapon (Thunder Bolt, Freeze Cracker, Slash Claw, Wild Coil, Junk Shield, Scorch Wheel, Danger Wrap, Noise Crush). Not done: a play of
 any of them from start to end in one go; the music was never judged by ear.**
+**The opening stage is in the game too, in the middle of that page. Next: the Robot Museum (MM7 stage 9), then Wily 1 to 4 (10-13).**
 
 ```
 MegaManNESRemix "Mega Man 6 (USA).nes" ... --mm7-rom "Mega Man 7 (USA).sfc" --mm2-stage cloud        (or freeze, slash, spring, junk, turbo)
@@ -73,6 +74,17 @@ Objects, measured in the running original: slots at $19C0, 64 bytes (type +10, s
 $9489 + 5 * type: block, sprite set, damage, one byte, energy. An object's class in the stage's list: 3 enemies and items, 2 controllers, 1 scenery. The clouds are type 18, moved by the stage's controllers (class 2).
 The enemies' types, colours and behaviour are in `mm6_enemies7x.c`, each measured frame by frame. Simplified there: five chicks an egg, not eight; the
 weather robot does not turn over (nor the weather); the red walker does not come apart; the fan's reach is a guess.
+
+The opening stage (`mm6_open7.h`; slot 8, id 197, MM7 stage 0, 12 pages: rooms (7,2) to (18,2)). Stages without a Robot Master are slots 8 up (`mm6x_is_mm7x`): `mm6_wily7.c` has their flow (which are
+cleared, save version 33 file byte 393, boss down, clear, back to the page; no intro screen: the hook at 3C:80C5 must also stand in `game.toml`), and as the bank aliases $B0-$BF hold eight stages, theirs are a set of
+their own, `MM6X_SET_MM7X`. A stage that is not the first of its kind needs: `MM6X_MM7_STAGES`, a route, `k_look`, `k_colour`, names in `mm6_wily7.c`, `mm6_stats.c`, its song. QA: `MM6_WILY7_CLEAR=N` clears it after N frames.
+A new zone of `k_look` in the middle of a street: the new page comes in with the old zone's colours (they change when the camera's page does), so the rows of both zones must be alike in the same order, or the page
+must begin behind a gate. The pits' dark violet is nearest to a grey: `draw7` makes it $0C.
+The Mad Grinder (page 8), measured: 32 energy, a shot takes 2, only the head can be hurt, the drum turns shots away. Rolls in 1 px a frame; rests about 127 frames; throws its mane (24 frames after the start, 149 in all: an
+arc, over the floor faster and faster, back from the wall); rolls forward 120 px in 80 frames, throws again, rolls back, rests 63, leaps on its jets (17 to crouch, 20 up by 47 px, 9 there, 20 down, 48 rest). In MM7 it
+has two screens, here one, so it goes 90 px. Its body is room 28 of the back map with colour sets 113 and 114, the rest sprite set $4E: nine twentieths of it are 45 sprites. Three Mets first, as in MM7.
+Bass (page 11), measured: comes down as a beam, stands and fires every 30 to 88 frames (4 px a frame), jumps 17 frames after the player's shot (6 px a frame up, 72 px); after nine hits he stops, talks and goes. No words here.
+Songs: 3 the stage, 22 Bass, 30 when he goes (seen in the sound memory of the running original). Left out: the talk, the truck he comes from, Auto's truck, the smoke.
 
 ## Steps
 
